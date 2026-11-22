@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.29
+- **Butter's tooltip says how long it keeps where it is** (TP Core's keeping lines; sandbox *Keeping in item tooltips*).
+  Needs TP Core 0.1.57.
+
 ## 0.0.28
 - **In TP Core's station report** (written on each save, for the long-save log): the Incubator and Crock windows take part
   (`StationReport.add`). Needs TP Core 0.1.56.

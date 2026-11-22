@@ -17,6 +17,7 @@ local CauldronUI = require "TraditionalPreservationCore/CauldronUI"
 local CauldronFluid = require "TraditionalPreservationCore/CauldronFluid"
 local Transfer = require "TraditionalPreservationCore/Transfer"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
+local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local ItemFluidUI = require "TraditionalPreservationCore/ItemFluidUI"
 local Tiles = require "TraditionalPreservationDairy/Tiles"
 
@@ -1496,6 +1497,8 @@ end)
 -- Butter catches up on its keeping whenever it is looked at or moved (TP Core's PlaceKeepingUI); so do kefir grains on
 -- their starving clocks, and grains drying on a cloth.
 PlaceKeepingUI.watch(M.BUTTER_KEEPER, M.BUTTER_DAYS)
+-- Its tooltip says how long it keeps where it is (TP Core's KeepingTooltip).
+KeepingTooltip.add(M.BUTTER_DAYS, function(item) return KeepingTooltip.keeperLines(M.BUTTER_KEEPER, item) end)
 PlaceKeepingUI.watch({ keep = M.keepGrain }, { [M.GRAIN] = true, [M.GRAIN_DRYING] = true })
 -- Frost reaches yogurts and starters the same way (their frost record; their keeping stays vanilla's).
 PlaceKeepingUI.watch({ keep = M.keepFrost }, M.FROST_FOODS)
