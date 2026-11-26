@@ -50,6 +50,13 @@ option TraditionalPreservationDairy.ButterByPlace {
     translation = TraditionalPreservationDairy_ButterByPlace,
 }
 
+option TraditionalPreservationDairy.YoghurtByPlace {
+    type = boolean,
+    default = true,
+    page = TraditionalPreservationDairy,
+    translation = TraditionalPreservationDairy_YoghurtByPlace,
+}
+
 option TraditionalPreservationDairy.FrostDamage {
     type = boolean,
     default = true,

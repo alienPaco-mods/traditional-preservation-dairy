@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.29)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.30)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -101,7 +101,7 @@ If the milk falls under 40 C with no starter in, it is **Too cold** (the lid sli
 ### 4. Collecting
 
 When the status line reads **Ready**:
-- **Collect into a Jar**: each empty jar is filled to its size, 1 L in a glass jar, 2.5 L in a Ceramic Jar or Glazed Ceramic Jar; the last one takes what is left. A **Jar of Yogurt** holds a 250 ml portion per quarter litre (4 in glass, 10 in clay), keeps the yogurt's age, stays fresh 10 days and is rotten at 15.
+- **Collect into a Jar**: each empty jar is filled to its size, 1 L in a glass jar, 2.5 L in a Ceramic Jar or Glazed Ceramic Jar; the last one takes what is left. A **Jar of Yogurt** holds a 250 ml portion per quarter litre (4 in glass, 10 in clay), keeps the yogurt's age, stays fresh 10 days and is rotten at 15 in a cool cellar (Yogurt that keeps).
 - **Fill Empty Yogurt Containers**: 250 ml each, straight into a vanilla Yogurt the same age as the batch.
 
 Eat from the jar: **Eat a Portion** in its right-click menu eats 250 ml, a quarter litre of its milk's food: 153.75 kcal and -12.5 hunger from cow's milk, 205.75 kcal from sheep's, a mixed pot by its shares. A cup filled from the pot or the jar has the same, and vanilla Yogurt found from now on has the cow's figures (it had 30 kcal and -10 hunger); jars, cups and Yogurt from before keep theirs. The game's own Eat, Eat Half and Eat Quarter work too (they eat that share of a full jar). Or **Fill a Yogurt Cup** / **Fill All Cups** spoons portions into Empty Yogurt Containers. The jar gets lighter, its name shows the portions left (a part-portion after Eat Quarter makes a cup with that much food), and the last spoonful gives the empty jar back.
@@ -117,7 +117,7 @@ No yogurt left to start from? Grow a starter.
    *Or* **Load Soured Milk** instead of steps 1 and 2: 0.5 L of soured milk, any warmth, no wheat (a clabber). It already holds lactic bacteria, so the crock goes straight to step 3. Rotten milk is refused.
 3. **Feed Fresh Milk**: 0.5 L of any milk, fresh or scalded, warm or cold, from any container. Soured and rotten milk are refused.
 4. **Developing**: 12 hours at its best.
-5. **Collect 2 Starters**: two **Active Yogurt Starters**, fresh 5 days and rotten at 10. Each sets one batch.
+5. **Collect 2 Starters**: two **Active Yogurt Starters**, fresh 5 days and rotten at 10 in a cool cellar (Yogurt that keeps). Each sets one batch.
 
 The crock is small enough to stand on a kitchen counter or a table, as long as nothing else stands on it, or on the floor.
 
@@ -239,6 +239,18 @@ Vanilla butter keeps for ever. Here it goes rancid by place (TP Core's `PlaceKee
 - Clarified Butter is 0.25 weight with all of the butter's food (the water had none). With Fish & Meat on, Potted Meat seals under it as under Lard.
 - Each butter's clock is `tpdKeep` in its ModData, on the ledger `TraditionalPreservationDairyButter`; a pot's record is TP Core's `tpItemFluid`. The fluids `MeltingButter`, `MeltedClarifiedButter` and `RancidButter` keep their names once the mod is out.
 
+**Yogurt that keeps.** A cup of Yogurt (vanilla's), a **Jar of Yogurt** and an **Active Yogurt Starter** keep by place too (TP Core's `PlaceKeeping`, as butter; sandbox **Yogurt keeps by place**, on). Their days are a 15 C cellar's, vanilla's own for yogurt. Real yogurt is sour, so it keeps a few days warm, about a week cool and two to three weeks cold:
+
+| Kept at | Yogurt, Jar of Yogurt fresh / rotten | Active Yogurt Starter fresh / rotten |
+|---|---|---|
+| A cellar, 15 C | 10 / 15 days | 5 / 10 days |
+| A powered fridge, 4 C | about 25 / 37 | about 12 / 25 |
+| A room at 20 C | about 7 / 10 | about 3 / 7 |
+| 25 C and over | about 5 / 7 | about 2 / 5 |
+| A powered freezer | never | never |
+
+Frost still thaws a yogurt frozen through (Thawed) and wears a starter down (see Frost). The tooltip says how long each keeps where it is. Each one's clock is `tpdYogKeep` in its ModData, on the ledger `TraditionalPreservationDairyYoghurt`.
+
 ### 8. Kefir
 
 Caucasus milk kefir, from grains found as loot (a **Packet of Kefir Grains**: a farm's storage shelves, a Gigamart's farming shelf, very rarely a home fridge or kitchen cupboard). Open it for 10 **Dried Kefir Grains**.
@@ -284,6 +296,7 @@ Under Traditional Preservation (Dairy):
 | Milk goes off | On | Raw milk sours, then spoils; scalded milk spoils without souring |
 | Milk spoiling speed | 1 | 2 goes off twice as fast, 0.5 keeps twice as long; multiplies vanilla's Food Spoilage (`FluidAgeing.foodRotSpeed`) |
 | Butter keeps by place | On | Butter and Salted Butter go rancid by place; off, they never spoil, as vanilla's. Clarified Butter never does |
+| Yogurt keeps by place | On | Yogurt, a Jar of Yogurt and an Active Yogurt Starter keep by place (see Yogurt that keeps); off, vanilla's 10 days anywhere |
 | Frost harms | On | Six hours at 0 C or below turn wet kefir grains Hungry, separate kefir and thaw yogurt; each frozen hour wears an Active Yogurt Starter down (see Frost). Off, the cold does no harm |
 
 ## Tuning
@@ -334,7 +347,7 @@ In debug mode, `TPD.help()` in the Lua console lists commands for testing this m
 ## Known prototype caveats
 
 - **Empty Yogurt Containers can't be made yet**: they come only from eating looted or home-made Yogurt.
-- Vanilla is changed in five places: Yogurt (leaves its cup, and has a cow's milk portion's food), the milk fluids' names ("Cow's Milk (Fresh)"), milk going off, Butter going rancid, and the milk line of five vanilla recipes (Make Cake Batter, Prepare Muffins, Make Bowl of Cereal, Churn Butter, Make Mildew Cure). Another mod that changes the same things may conflict.
+- Vanilla is changed in five places: Yogurt (leaves its cup, has a cow's milk portion's food, and keeps by place), the milk fluids' names ("Cow's Milk (Fresh)"), milk going off, Butter going rancid, and the milk line of five vanilla recipes (Make Cake Batter, Prepare Muffins, Make Bowl of Cereal, Churn Butter, Make Mildew Cure). Another mod that changes the same things may conflict.
 - Several vanilla UI functions are wrapped (the station's right-click entry and the click on a station), so compare them with vanilla after a game update.
 - The tiledef number 5172 must be unique among your active mods.
 - Multiplayer is not supported. This mod is singleplayer only for now.

@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.30
+- **Yogurt keeps by place** (user, 2026-11-26): a cup of Yogurt, a Jar of Yogurt and an Active Yogurt Starter go on TP
+  Core's PlaceKeeping as butter does, on butter's curve: 10 / 15 days in a 15 C cellar (vanilla's own; a starter 5 /
+  10), about 25 / 37 in a fridge, 7 / 10 at 20 C, 5 / 7 at 25 C and up, never frozen. A frozen starter's bite moves its
+  keeping clock with it. The tooltip shows the keeping line. Sandbox **Yogurt keeps by place** (on). Test in
+  `test_yoghurt_keeping.lua`.
+
 ## 0.0.29
 - **Butter's tooltip says how long it keeps where it is** (TP Core's keeping lines; sandbox *Keeping in item tooltips*).
   Needs TP Core 0.1.57.

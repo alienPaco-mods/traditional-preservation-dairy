@@ -165,6 +165,7 @@ end)
 Weather.onReading(function(now, climate)
     M.recordWeather(M.getLedger(), M.getHistory(), now, climate:getTemperature())
     M.BUTTER_KEEPER.recordWeather(now, climate:getTemperature())
+    M.YOGHURT_KEEPER.recordWeather(now, climate:getTemperature())
     -- Kefir a player carries catches up on its frost (TP Core records the frost ledger itself).
     Station.eachPlayer(function(player) M.keepKefirFrostIn(player:getInventory(), now) end)
 end)

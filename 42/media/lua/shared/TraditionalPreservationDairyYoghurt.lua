@@ -13,7 +13,35 @@ local Portions = require "TraditionalPreservationCore/Portions"
 local Frost = require "TraditionalPreservationCore/Frost"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local Weather = require "TraditionalPreservationCore/Weather"
+local PlaceKeeping = require "TraditionalPreservationCore/PlaceKeeping"
 local M = TraditionalPreservationDairy
+
+-- Keeping by place (user, 2026-11-26): a yogurt, a Jar of Yogurt and an Active Yogurt Starter keep by where they are on
+-- TP Core's PlaceKeeping, as butter does: their days (yogurt 10 fresh, 15 to rotten, vanilla's own; a starter 5 / 10)
+-- are a 15 C cellar's, a fridge's 4 C counts 0.4 of a day (about 25 / 37), a 20 C room 1.5 (about 7 / 10), 25 C and up
+-- 2 (5 / 7), frozen nothing. Real yogurt keeps a few days warm, a week or so cool and two to three weeks cold: it is
+-- sour. Sandbox "Yogurt keeps by place" (on); off, vanilla's clock.
+M.YOGHURT_AGE_CURVE = { { -2, 0 }, { 4, 0.4 }, { 15, 1 }, { 20, 1.5 }, { 25, 2 } }
+M.YOGHURT_DAYS = {
+    [M.YOGHURT] = { 10, 15 },
+    [M.YOGHURT_JAR] = { 10, 15 },
+    [M.STARTER] = { 5, 10 },
+}
+M.YOGHURT_LEDGER_KEY = "TraditionalPreservationDairyYoghurt"
+
+function M.yoghurtByPlace()
+    local options = SandboxVars and SandboxVars.TraditionalPreservationDairy
+    return not options or options.YoghurtByPlace ~= false
+end
+
+M.YOGHURT_KEEPER = PlaceKeeping.new({
+    process = "yoghurt", curve = M.YOGHURT_AGE_CURVE, ledgerKey = M.YOGHURT_LEDGER_KEY, modDataKey = "tpdYogKeep",
+    enabled = M.yoghurtByPlace, days = M.YOGHURT_DAYS,
+})
+
+function M.keepYoghurt(item, now, place, ledger)
+    return M.YOGHURT_KEEPER.keep(item, now, place, ledger)
+end
 
 -- Shop yogurt is cow's milk yogurt too (C23): new Yoghurts get a cow's milk portion's food, as script units
 -- (hunger x100). Ones already in a save keep what they were made with; the engine saves each item's values.
@@ -134,10 +162,11 @@ function M.thawYoghurt(item)
 end
 
 -- What hours of frost do to a food of M.FROST_FOODS, its record just brought on by them: a starter moves that much
--- nearer rotten (it keeps vanilla's clock, so no PlaceKeeping clock moves with it), a yogurt frozen through thaws.
+-- nearer rotten (its keeping clock with it, kept by place), a yogurt frozen through thaws.
 function M.frostFood(item, record, hours)
     if M.FROST_FOODS[item:getFullType()] == "bite" then
-        Frost.bite(item, hours, Frost.STARTER_RUIN_HOURS, nil)
+        local clock = M.yoghurtByPlace() and item:getModData()[M.YOGHURT_KEEPER.keepingRules.modDataKey] or nil
+        Frost.bite(item, hours, Frost.STARTER_RUIN_HOURS, clock)
     elseif Frost.frozenThrough(record, hours) then
         M.thawYoghurt(item)
     end
@@ -149,7 +178,7 @@ local function frostProof(item)
 end
 
 -- Brings a yogurt's or a starter's frost up to now at the place it was seen in last, and counts from where it is now
--- (place, or where the item is). Its keeping stays vanilla's. Returns its frost record, or nil when frost never
+-- (place, or where the item is). Its keeping is M.YOGHURT_KEEPER's. Returns its frost record, or nil when frost never
 -- reaches it.
 function M.keepFrost(item, now, place)
     if frostProof(item) then return nil end
