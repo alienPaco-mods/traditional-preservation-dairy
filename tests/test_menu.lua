@@ -336,7 +336,8 @@ check("under Cooking 2 it is refused, saying so", row.notAvailable == true
 
 -- Put Butter in a Pot, on a butter's own menu (TP Core's ItemFluidUI): one row per pot or saucepan in reach
 local inventoryHandlers = H.handlers.OnFillInventoryObjectContextMenu
-local onButterMenu = inventoryHandlers[#inventoryHandlers]
+-- The butter's handler, then the pot's own (vesselTitle), registered last.
+local onButterMenu, onVesselMenu = inventoryHandlers[#inventoryHandlers - 1], inventoryHandlers[#inventoryHandlers]
 local function potMenu(clicked)
     local context = H.menu()
     clicked.class = "InventoryItem"
@@ -359,6 +360,11 @@ local rows = option.subOption.options
 check("a row for each empty pot and saucepan, the pot of water left out", #rows == 2
     and rows[1].name == getText("ContextMenu_TraditionalPreservationDairy_ButterPotRow", "Cooking Pot", "2")
     and rows[1].itemForTexture == pot and not rows[1].notAvailable)
+local ownContext = H.menu()
+saucepan.class = "InventoryItem"
+onVesselMenu(0, ownContext, { saucepan })
+local own = ownContext:getOptionFromName(getText("ContextMenu_TraditionalPreservationDairy_ButterIntoThisPot", "2"))
+check("the saucepan's own menu: Put Butter In, One and All", own and #own.subOption.options == 2)
 picks = rows[2].subOption.options
 picks[1].onSelect(picks[1].target, unpack(picks[1].args))
 queued = ui.queued[#ui.queued]

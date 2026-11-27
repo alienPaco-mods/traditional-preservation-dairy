@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.31
+- **Put Butter In on a pot's or saucepan's own menu** (user, 2026-11-27): the pot route's row on the vessel too, One or
+  All of the butter in reach into it (TP Core's `ItemFluidUI.addPieces` vesselTitle).
+
 ## 0.0.30
 - **Yogurt keeps by place** (user, 2026-11-26): a cup of Yogurt, a Jar of Yogurt and an Active Yogurt Starter go on TP
   Core's PlaceKeeping as butter does, on butter's curve: 10 / 15 days in a 15 C cellar (vanilla's own; a starter 5 /

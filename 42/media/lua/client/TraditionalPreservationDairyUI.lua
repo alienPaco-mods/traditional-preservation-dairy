@@ -1538,10 +1538,12 @@ CauldronUI.addPieces({
 })
 
 -- Put Butter in a Pot on a butter's right-click menu (TP Core's ItemFluidUI.addPieces): a pot or saucepan, the
--- cauldron's route at a smaller size.
+-- cauldron's route at a smaller size; Put Butter In on the pot's or saucepan's own menu.
 ItemFluidUI.addPieces({
     title = getText("ContextMenu_TraditionalPreservationDairy_ButterInPot"),
     icon = "Item_Butter",
+    vesselTitle = function(count) return getText("ContextMenu_TraditionalPreservationDairy_ButterIntoThisPot", tostring(count)) end,
+    vesselIcon = "Item_Butter",
     items = M.CAULDRON_BUTTERS,
     fluid = M.MELTING_BUTTER,
     pieceMl = M.BUTTER_PIECE_ML,
