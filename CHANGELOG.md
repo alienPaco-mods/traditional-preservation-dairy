@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.32
+- **The Culturing Pot needs no skill** (user, 2026-11-27): wrapping the pot in rags and tying them with twine isn't
+  tailoring, so the build lost Tailoring 1 and its Tailoring xp. The pot itself still needs Pottery 2.
+
 ## 0.0.31
 - **Put Butter In on a pot's or saucepan's own menu** (user, 2026-11-27): the pot route's row on the vessel too, One or
   All of the butter in reach into it (TP Core's `ItemFluidUI.addPieces` vesselTitle).

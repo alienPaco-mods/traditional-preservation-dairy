@@ -56,7 +56,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 |---|---|---|---|
 | **Stone Hearth** (TP Core) | Build menu, Masonry | Masonry 2 | 12 Stone Blocks, 12 Clay, a trowel (kept) |
 | **Forged Cauldron** (TP Core), fitted on the Stone Hearth | Forge Cauldron at a forge, then Fit Cauldron on the Stone Hearth's menu | Blacksmith 4 | 2 Steel Sheets, 3 Charcoal, 1 Wire; to fit, 2 Iron Pipes, 1 Heavy Chain, 1 Large Hook, pliers (kept) |
-| **Culturing Pot** | Build menu, Pottery; floor | Tailoring 1 | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine |
+| **Culturing Pot** | Build menu, Pottery; floor | none | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine |
 | **Starter Culture Crock** | Build menu, Pottery; floor, counter or table | Cooking 4 | 1 Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot, 1 Ripped Sheet, 1 Twine |
 
 The **Lidded Clay Pot** is thrown on the pottery wheel (Pottery 2, 6 Clay, a little water) and fired in a kiln. Wrapped in a Sheet and tied with Twine (crafting menu, Cooking) it becomes a **Wrapped Clay Pot**, which carries 5 L of hot milk and loses only about 15 C an hour. Unwrap it when empty to get the pot, sheet and twine back.
@@ -215,7 +215,6 @@ The crock's first stage takes 24 hours by an indoor fire in any month, about 32 
 | Build a Stone Hearth (TP Core) | Masonry 8 |
 | Forge the Forged Cauldron, fit it (TP Core) | Blacksmithing 35, 5 |
 | Throw a Lidded Clay Pot | Pottery 20 |
-| Build a Culturing Pot | Tailoring 5 |
 | Build a Starter Culture Crock | Cooking 10 |
 | Each litre of yogurt collected | Cooking 2 (a cup earns a quarter) |
 | Collect the crock's starters | Cooking 2 |

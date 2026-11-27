@@ -47,7 +47,7 @@ The same Culturing Pot makes **kefir**: grains found on farm shelves, put in mil
 | Build a **Stone Hearth** | 12 Stone Blocks, 12 Clay, a trowel (kept). Masonry 2 | A fireplace that cooks and warms |
 | **Forge Cauldron**, then **Fit Cauldron** on the Stone Hearth | 2 Steel Sheets, 3 Charcoal, 1 Wire at a forge (Blacksmith 4); 2 Iron Pipes, 1 Heavy Chain, 1 Large Hook, pliers (kept) | A 60 L **Forged Cauldron** over the fire |
 | Throw a **Lidded Clay Pot** and fire it | 6 Clay, a little water. Pottery 2, wheel and kiln | The pot |
-| Build a **Culturing Pot** within 2 tiles of the Stone Hearth | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine. Tailoring 1 | The Culturing Pot |
+| Build a **Culturing Pot** within 2 tiles of the Stone Hearth | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine. No skill | The Culturing Pot |
 | **Pour into the Cauldron** and light the fire | Up to 60 L of cow's or sheep's milk, firewood | Steaming milk in **about 1.5 hours** for 10 L, 2¾ for 60 L |
 | **Pour from the Cauldron**, then **Add Starter** | 1 vanilla Yogurt, a portion of a Jar of Yogurt, or 1 Active Yogurt Starter | 5 L cooling in the pot |
 | Wait **about 8 hours** (2 cooling, 6 setting, in a 20 C room) | | 5 L of yogurt |
@@ -440,7 +440,7 @@ Kefir is a fluid, poured, drunk and carried as milk is. It is its milk less the 
 
 | Station | Build menu | Skill | Materials | XP |
 |---|---|---|---|---|
-| **Culturing Pot** | Pottery; floor | Tailoring 1 | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine | Tailoring 5 |
+| **Culturing Pot** | Pottery; floor | none | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine | none |
 | **Starter Culture Crock** | Pottery; floor, counter or table | Cooking 4 | 1 Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot, 1 Ripped Sheet, 1 Twine | Cooking 10 |
 
 The Stone Hearth and the Forged Cauldron are in the Quick Start and TP Core's guide.

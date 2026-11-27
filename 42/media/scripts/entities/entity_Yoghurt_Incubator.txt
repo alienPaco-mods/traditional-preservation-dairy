@@ -29,13 +29,11 @@ module TraditionalPreservationDairy
             }
         }
         /* The fired Lidded Clay Pot (the pot carried its Pottery gate), with cloth to wrap it in and twine to tie
-           the wrap. */
+           the wrap: no skill (user, 2026-11-27: tying a rag with twine isn't tailoring), so no xp either. */
         component CraftRecipe
         {
             timedAction = BuildLowNoTool,
             time = 100,
-            SkillRequired = Tailoring:1,
-            xpAward = Tailoring:5,
             category = Pottery,
             Tooltip = Tooltip_craft_YoghurtIncubatorDesc,
             inputs
