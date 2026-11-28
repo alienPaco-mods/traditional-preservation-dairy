@@ -26,6 +26,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(os.environ.get("TPCORE", Path(__file__).resolve().parents[2] / "TraditionalPreservationCore")) / "tools"))
 import pzart  # noqa: E402
 import cloth_art  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cheese_vat_tiles as vat_art  # noqa: E402
 from pzart import TILE_W, TILE_H, light_at, shrink  # noqa: E402
 from pzart import tint as shade  # noqa: E402
 
@@ -33,7 +35,7 @@ MOD = "TraditionalPreservationDairy"
 NAME = "traditionalpreservationdairy"
 TILESET = NAME + "_01"
 COLUMNS, ROWS = 8, 8
-PAGE_SIZE = 512
+PAGE_SIZE = 1024
 SS = 4  # supersampling
 FOOT_X, FOOT_Y = pzart.FOOT
 SQUASH = 0.5
@@ -49,6 +51,13 @@ OVERLAYS = {
     # The churn: cream in it, or the buttermilk left after churning.
     "churn": {"Cream": 42, "Buttermilk": 44},
 }
+
+# The Stone Hearth with the copper cheese vat fitted (tools/cheese_vat_tiles.py): one tile a facing (S, E) for each look,
+# out, lit or banked, still or steaming, from VAT_FIRST; then the liquid's overlay.
+VAT_FIRST = 46
+VAT_LOOKS = {contents + fire: VAT_FIRST + 2 * i for i, (contents, fire) in
+             enumerate((c, f) for c in vat_art.CONTENTS for f in vat_art.FIRES)}
+VAT_SURFACE = VAT_FIRST + 2 * len(VAT_LOOKS)
 
 # Colours.
 CLAY = (156, 84, 54)           # fired terracotta
@@ -169,6 +178,15 @@ for base, group, custom in ((INCUBATOR, "Yoghurt", "Incubator"), (CROCK, "Starte
         # picking it up gives the same item back, its fluid container moved with it (vanilla's CustomItem).
         if base == SETTING_PAN:
             TILE_PROPS[base + offset].append(("CustomItem", "TraditionalPreservationDairy.SettingPan"))
+# Fireplaces, as TP Core's Stone Hearth (Cauldron) tiles: the fire box stays open under the vat, as on the bare Stone
+# Hearth (capacity 15, TP Core's StoneHearth.FIREBOX_CAPACITY). No GroupName: only the bare Stone Hearth's plain tile
+# carries it.
+for base in VAT_LOOKS.values():
+    for offset, facing in enumerate(FACES):
+        TILE_PROPS[base + offset] = sorted([("BlocksPlacement", ""), ("ContainerCapacity", "15"), ("ContainerPosition", "Low"),
+                                            ("CustomName", "HearthCopperVat"), ("Facing", facing), ("IsMoveAble", ""),
+                                            ("IsoType", "IsoFireplace"), ("PickUpWeight", "100"), ("container", "woodstove"),
+                                            ("solidtrans", "")])
 
 # --- Drawing ----------------------------------------------------------------------------------------------------
 
@@ -1030,6 +1048,9 @@ def lua_tiles():
         "OVERLAYS": OVERLAYS,
         "GRAINS": GRAINS,
         "GRAIN_STATES": {name: index for index, name in enumerate(GRAIN_STATES)},
+        "VAT_LOOKS": VAT_LOOKS,
+        "VAT_SPRITES": [prefix + str(base + offset) for base in VAT_LOOKS.values() for offset in range(len(FACES))],
+        "VAT_SURFACE": VAT_SURFACE,
     }
 
 
@@ -1069,6 +1090,12 @@ def main():
     for state in GRAIN_STATES:
         for lot in range(len(cloth_art.LOTS)):
             tiles[grain_index(lot, state)] = paint_grains(lot, state)
+    for face in range(len(FACES)):
+        for contents in vat_art.CONTENTS:
+            for fire in vat_art.FIRES:
+                tiles[VAT_LOOKS[contents + fire] + face] = vat_art.paint_tile(contents, fire, face)
+        tiles[VAT_SURFACE + face] = vat_art.paint_surface(face)
+    assert max(tiles) < COLUMNS * ROWS, "the tileset is full"
     pzart.write_pack(media / "texturepacks" / f"{NAME}.pack", tiles, NAME, TILESET, PAGE_SIZE)
     pzart.write_tiles(media / f"{NAME}.tiles", [(TILESET, COLUMNS, ROWS)], TILE_PROPS)
     write_geometry(media.parent.parent / "common" / "media" / "tileGeometry.txt")
@@ -1082,6 +1109,14 @@ def main():
     pzart.write_build_icon(tiles[CROCK], media / "textures" / "Item_StarterCultureCrock.png")
     pzart.write_build_icon(tiles[SETTING_PAN], media / "textures" / "Item_SettingPanStation.png")
     pzart.write_build_icon(tiles[CHURN], media / "textures" / "Item_Churn.png")
+    # The copper vat: the item, its menu rows and Fit / Remove (empty, holding), and the Stone Hearth (Copper Vat) out,
+    # lit and banked (its Info, Bank, Stoke).
+    vat_art.paint_icon(False).save(media / "textures" / "Item_TPCopperVat.png")
+    vat_art.paint_icon(True).save(media / "textures" / "Item_TPCopperVatFull.png")
+    pzart.write_build_icon(tiles[VAT_LOOKS["Empty"]], media / "textures" / "Item_TPStoneHearthCopperVat.png")
+    for fire in ("Lit", "Banked"):
+        pzart.write_build_icon(tiles[VAT_LOOKS["Empty" + fire]], media / "textures" / f"Item_TPStoneHearthCopperVat{fire}.png",
+                               vat_art.B.MENU_ICON)
     # The mod list shows the pot wrapped in its cloth, the incubator's most telling stage.
     wrapped = tiles[INCUBATOR].copy()
     wrapped.alpha_composite(tiles[OVERLAYS["incubator"]["Incubating"]])

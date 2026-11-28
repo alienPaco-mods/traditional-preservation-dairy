@@ -1,5 +1,24 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.34
+- **The copper cheese vat** (user, 2026-11-28; ROADMAP §4 "After the churn", first piece of cheese's first slice;
+  art `WIP/TPCore/art/cheese_vat_mock.png`, window `cheese_vat_info_mock.png`). `CopperVat.lua`, a TP Core Stone
+  Hearth attachment: forged from 2 Copper Sheets, 4 quarter bars for its legs (Iron Bar, Steel Bar, Steel Rod, any
+  mix) and 3 charcoal (Forge, Blacksmith 4; taught by the Forged Cauldron's magazine, or researched from the vat), and
+  fitted with nothing else: no tool, no materials (user, 2026-11-28), the vat standing over the hole on its legs. It holds 60 L as the cauldron does (Pour
+  into / Fill from / Empty the Vat, drag containers onto its tank) with its own kettle: banked embers bring it to
+  35 C at tau 0.5 (60 L of milk from 10 to 33 C in about 2 h 20, 20 L in about 1 h 35, then held), a stoked fire to
+  95 C at 0.6 (whey from 33 to 90 C in about 2 h 45 for 60 L), cooling at 1.5 with the fire out. Its whole-hearth
+  tiles (out, lit, banked, still or steaming), the tinted liquid overlay, the item and menu icons, and the ground
+  model are drawn by `tools/cheese_vat_tiles.py` and `tools/copper_vat_model.py`; the tileset page is 1024 now.
+  Console: `TPD.vatInfo()`, `TPD.vat(l, c, f)`, `TPD.fitVat()`, `TPD.give("vat")`, `TPD.kit("vat")`. Needs Core 0.1.80.
+  test_copper_vat, test_console.
+- **The Culturing Pot, the kefir pot and the crock take milk from the vat too** (user, 2026-11-28): wherever they
+  took it from a Stone Hearth's cauldron within 2 tiles they take it from any fitted kettle (`M.kettlesNear`,
+  `Fire.kettleNow`), on the same rules (scalded for yogurt, any milk the grains survive for kefir, 35 to 45 C for the
+  crock). The rows and buttons are named for the one near (Pour from the Vat, Load from the Vat; the vat's icon), its
+  refusals in its words; Stone Hearth Info with the vat has the milk notes the cauldron's has. test_menu.
+
 ## 0.0.33
 - **Butter balance: cream, skim milk and buttermilk** (user, 2026-11-27; ROADMAP §4). Vanilla's churn made a Butter
   (3,200 kcal) from 5 L of milk (3,075), and in the long save butter was about 65% of all food. Now:

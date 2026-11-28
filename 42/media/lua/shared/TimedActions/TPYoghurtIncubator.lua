@@ -1,5 +1,5 @@
 -- Traditional Preservation (Dairy): the hand jobs at a Culturing Pot. "fire" pours milk steaming from a
--- Stone Hearth's cauldron (within 2 tiles) in, "carried" pours scalded milk in from a container, "starter" stirs in a yogurt or an Active Yogurt Starter, "pourOut" takes the milk back out into an empty
+-- Stone Hearth's cauldron or copper vat (within 2 tiles) in, "carried" pours scalded milk in from a container, "starter" stirs in a yogurt or an Active Yogurt Starter, "pourOut" takes the milk back out into an empty
 -- container (still scalded) to reheat it, "collect" fills an empty jar (glass 1 L, clay 2.5 L) with set yogurt,
 -- and "cup" fills an Empty Yogurt Container with a quarter litre.
 require "TimedActions/ISBaseTimedAction"
@@ -10,7 +10,6 @@ TPYoghurtIncubator = ISBaseTimedAction:derive("TPYoghurtIncubator")
 
 local M = TraditionalPreservationDairy
 local Fire = require "TraditionalPreservationCore/Fire"
-local Cauldron = require "TraditionalPreservationCore/Cauldron"
 local Action = require "TraditionalPreservationCore/Action"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 
@@ -23,7 +22,7 @@ end
 local function canDo(self)
     local batch = M.batchOf(self.station)
     if self.mode == "fire" then
-        return M.cauldronScalded(Cauldron.cauldronModData(self.fire:getModData())) and M.milkRoom(batch, 1) > 0
+        return M.cauldronScalded(Fire.kettleOf(self.fire) or {}) and M.milkRoom(batch, 1) > 0
     elseif self.mode == "carried" then
         local container = self.item:getFluidContainer()
         local ml = M.mlIn(container)
@@ -67,7 +66,7 @@ end
 local COMPLETE = {}
 
 function COMPLETE.fire(self, batch, now)
-    M.cauldronToPot(Cauldron.of(self.fire), batch, now)
+    M.cauldronToPot(Fire.kettleNow(self.fire) or {}, batch, now)
     Fire.redraw(self.fire)
 end
 
@@ -143,7 +142,7 @@ function TPYoghurtIncubator:getDuration()
     local container = self.item and self.item:getFluidContainer()
     local litres = 0
     if self.mode == "fire" then
-        local cauldron = Cauldron.cauldronModData(self.fire:getModData())
+        local cauldron = Fire.kettleOf(self.fire) or {}
         local batch = M.batchOf(self.station)
         litres = math.min(cauldron.ml or 0, M.milkRoom(batch, cauldron.ml or 0)) / 1000
     end

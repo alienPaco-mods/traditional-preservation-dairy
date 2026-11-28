@@ -13,6 +13,7 @@ require "TimedActions/TPSkimCream"
 local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local UI = require "TraditionalPreservationCore/UI"
 local Cauldron = require "TraditionalPreservationCore/Cauldron"
+local Fire = require "TraditionalPreservationCore/Fire"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local StationReport = require "TraditionalPreservationCore/StationReport"
 local CauldronUI = require "TraditionalPreservationCore/CauldronUI"
@@ -22,12 +23,28 @@ local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
 local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local ItemFluidUI = require "TraditionalPreservationCore/ItemFluidUI"
 local Tiles = require "TraditionalPreservationDairy/Tiles"
+local CopperVat = require "TraditionalPreservationDairy/CopperVat"
 
 local M = TraditionalPreservationDairy
 local say = UI.say
 local STATION_ICON = "media/textures/Item_YoghurtIncubator.png"
 local CROCK_ICON = "media/textures/Item_StarterCultureCrock.png"
 local CAULDRON_ICON = "media/textures/Item_TPCauldronFull.png" -- TP Core's
+-- What milk is taken from, by the fitted kettle (the cauldron, the copper vat): its rows' and buttons' words and icon.
+local KETTLE_WORDS = {
+    [Cauldron.ID] = { pour = "ContextMenu_TraditionalPreservationDairy_PourFromCauldron",
+        load = "ContextMenu_TraditionalPreservationDairy_LoadFromCauldron",
+        loadButton = "ContextMenu_TraditionalPreservationDairy_LoadCrockFromCauldron",
+        pourTip = "IGUI_TraditionalPreservationDairy_ButtonPourCauldron", loadTip = "IGUI_TraditionalPreservationDairy_ButtonLoadCauldron",
+        noMilk = "IGUI_TraditionalPreservationDairy_CauldronNoMilk", notHot = "IGUI_TraditionalPreservationDairy_CauldronNotHot",
+        icon = CAULDRON_ICON },
+    [CopperVat.ID] = { pour = "ContextMenu_TraditionalPreservationDairy_PourFromVat",
+        load = "ContextMenu_TraditionalPreservationDairy_LoadFromVat",
+        loadButton = "ContextMenu_TraditionalPreservationDairy_LoadCrockFromVat",
+        pourTip = "IGUI_TraditionalPreservationDairy_ButtonPourVat", loadTip = "IGUI_TraditionalPreservationDairy_ButtonLoadVat",
+        noMilk = "IGUI_TraditionalPreservationDairy_VatNoMilk", notHot = "IGUI_TraditionalPreservationDairy_VatNotHot",
+        icon = "media/textures/Item_TPCopperVatFull.png" },
+}
 local STARTER_ICON = "media/textures/Item_ActiveYoghurtStarter.png"
 local JAR_ICON = "media/textures/Item_JarOfYoghurt.png"
 local WHEAT_ICON = "Item_WheatGrains"
@@ -164,26 +181,25 @@ local function addItemMenu(menu, option, playerObj, station, items, mode, label)
     end
 end
 
--- The cauldron's modData, brought up to now when the World runs here.
-local cauldronOf = Cauldron.of
-
--- The first fire near the station whose cauldron passes test, else nil and the nearest one's cauldron.
+-- The first fire near the station whose kettle (the cauldron or the copper vat) passes test, its state brought up to
+-- now, and its words (KETTLE_WORDS); else nil and the nearest one's state and words.
 local function cauldronFor(station, test)
-    local nearest
-    for _, fire in ipairs(M.cauldronsNear(station:getSquare())) do
-        local cauldron = cauldronOf(fire)
-        if test(cauldron) then return fire, cauldron end
-        nearest = nearest or cauldron
+    local nearest, nearestWords
+    for _, fire in ipairs(M.kettlesNear(station:getSquare())) do
+        local cauldron, _, attachment = Fire.kettleNow(fire)
+        local words = KETTLE_WORDS[attachment.id] or KETTLE_WORDS[Cauldron.ID]
+        if test(cauldron) then return fire, cauldron, words end
+        nearest, nearestWords = nearest or cauldron, nearestWords or words
     end
-    return nil, nearest
+    return nil, nearest, nearestWords
 end
 
--- Why the nearest cauldron won't do: none near, no milk in it, too cold, or steaming but not held long enough yet.
-local function cauldronRefusal(cauldron, notHotKey)
+-- Why the nearest kettle won't do: none near, no milk in it, too cold, or steaming but not held long enough yet.
+local function cauldronRefusal(cauldron, words)
     if not cauldron then return getText("IGUI_TraditionalPreservationDairy_NoCauldron") end
-    if not M.MILKS[cauldron.fluid] then return getText("IGUI_TraditionalPreservationDairy_CauldronNoMilk") end
+    if not M.MILKS[cauldron.fluid] then return getText(words.noMilk) end
     if M.cauldronHot(cauldron) then return say("IGUI_TraditionalPreservationDairy_CauldronNotHeld", tostring(M.holdMinutesLeft(cauldron))) end
-    return say(notHotKey, degrees(cauldron.tempC))
+    return say(words.notHot, degrees(cauldron.tempC))
 end
 
 local function onCauldronPour(playerObj, station, fire)
@@ -192,15 +208,16 @@ local function onCauldronPour(playerObj, station, fire)
 end
 
 local function addCauldronPourMenu(menu, playerObj, station, batch)
-    local label = getText("ContextMenu_TraditionalPreservationDairy_PourFromCauldron")
     local room, reason = M.milkRoom(batch, 1)
-    local fire, cauldron
-    if room > 0 then fire, cauldron = cauldronFor(station, M.cauldronScalded) end
+    local fire, cauldron, words
+    if room > 0 then fire, cauldron, words = cauldronFor(station, M.cauldronScalded) end
+    words = words or KETTLE_WORDS[Cauldron.ID]
+    local label = getText(words.pour)
     if fire then label = say("ContextMenu_TraditionalPreservationDairy_MilkItem", label, litresText(cauldron.ml), degrees(cauldron.tempC)) end
     local option = menu:addOption(label, playerObj, onCauldronPour, station, fire)
-    option.iconTexture = getTexture(CAULDRON_ICON)
+    option.iconTexture = getTexture(words.icon)
     if room <= 0 then return disableWith(option, getText(REFUSALS[reason])) end
-    if not fire then return disableWith(option, cauldronRefusal(cauldron, "IGUI_TraditionalPreservationDairy_CauldronNotHot")) end
+    if not fire then return disableWith(option, cauldronRefusal(cauldron, words)) end
 end
 
 -- A submenu's icon: the first item it lists, drawn as the inventory draws it (a bucket of milk shows milk), or
@@ -425,20 +442,20 @@ local function addKefirMilkMenu(menu, playerObj, station, batch)
     local items = findItems(playerObj, function(item) return M.milkIn(item:getFluidContainer()) ~= nil end)
     showFirst(option, items, BUCKET_ICON)
     if room <= 0 then return disableWith(option, getText(REFUSALS[reason])) end
-    local fire, cauldron = cauldronFor(station, function(c) return M.MILKS[c.fluid] ~= nil end)
+    local fire, cauldron, words = cauldronFor(station, function(c) return M.MILKS[c.fluid] ~= nil end)
     if #items == 0 and not cauldron then return disableWith(option, getText("IGUI_TraditionalPreservationDairy_NoKefirMilk")) end
     tooltipFor(option, getText("IGUI_TraditionalPreservationDairy_KefirMilkHelp"))
     local sub = menu:getNew(menu)
     menu:addSubMenu(option, sub)
     if cauldron then
-        local label = getText("ContextMenu_TraditionalPreservationDairy_PourFromCauldron")
+        local label = getText(words.pour)
         if M.MILKS[cauldron.fluid] then label = say("ContextMenu_TraditionalPreservationDairy_MilkItem", label, litresText(cauldron.ml), degrees(cauldron.tempC)) end
         local cauldronOption = sub:addOption(label, playerObj, onKefirAction, station, "fire", fire)
-        cauldronOption.iconTexture = getTexture(CAULDRON_ICON)
+        cauldronOption.iconTexture = getTexture(words.icon)
         if fire then
             heatNote(cauldronOption, batch, cauldron.ml or 0, cauldron.tempC or 0)
         else
-            refuse(cauldronOption, getText("IGUI_TraditionalPreservationDairy_CauldronNoMilk"))
+            refuse(cauldronOption, getText(words.noMilk))
         end
     end
     for _, item in ipairs(items) do
@@ -544,7 +561,7 @@ local function addLoadMenu(menu, playerObj, station)
     if #wheat < M.CROCK_WHEAT then
         return disableWith(option, say("IGUI_TraditionalPreservationDairy_NeedWheat", tostring(M.CROCK_WHEAT), tostring(#wheat)))
     end
-    local fire, cauldron = cauldronFor(station, TPStarterCrock.cauldronReady)
+    local fire, cauldron, words = cauldronFor(station, TPStarterCrock.cauldronReady)
     local milks = findItems(playerObj, function(item) return M.milkIn(item:getFluidContainer()) ~= nil end)
     if not cauldron and #milks == 0 then return disableWith(option, getText("IGUI_TraditionalPreservationDairy_CrockNoWarmMilk")) end
     tooltipFor(option, getText("IGUI_TraditionalPreservationDairy_LoadHelp"))
@@ -552,15 +569,15 @@ local function addLoadMenu(menu, playerObj, station)
     local sub = menu:getNew(menu)
     menu:addSubMenu(option, sub)
     if cauldron then
-        local label = getText("ContextMenu_TraditionalPreservationDairy_LoadFromCauldron")
+        local label = getText(words.load)
         if M.MILKS[cauldron.fluid] then label = say("ContextMenu_TraditionalPreservationDairy_MilkItem", label, litresText(cauldron.ml), degrees(cauldron.tempC)) end
         local cauldronOption = sub:addOption(label, playerObj, onCrockAction, station, "load", nil, picked, fire)
-        cauldronOption.iconTexture = getTexture(CAULDRON_ICON)
+        cauldronOption.iconTexture = getTexture(words.icon)
         if not fire then
             if M.MILKS[cauldron.fluid] then
                 refuseLoad(cauldronOption, cauldron.ml or 0, cauldron.tempC or 0)
             else
-                refuse(cauldronOption, getText("IGUI_TraditionalPreservationDairy_CauldronNoMilk"))
+                refuse(cauldronOption, getText(words.noMilk))
             end
         end
     end
@@ -747,16 +764,17 @@ function PotWindow:cauldronPour()
     if stage == "Incubating" or stage == "Ready" or stage == "KefirReady" then return nil end
     if M.milkRoom(batch, 1) <= 0 then return nil end
     if batch.culture then
-        local fire, cauldron = cauldronFor(self.station, function(c) return M.MILKS[c.fluid] ~= nil end)
+        local fire, cauldron, words = cauldronFor(self.station, function(c) return M.MILKS[c.fluid] ~= nil end)
         if not cauldron then return nil end
-        if not fire then return { cauldron = cauldron, reason = getText(KEY .. "CauldronNoMilk") } end
+        if not fire then return { cauldron = cauldron, words = words, reason = getText(words.noMilk) } end
         local refusal = M.kefirMilkRefusal(batch, cauldron.ml or 0, cauldron.tempC or 0)
-        return { fire = fire, cauldron = cauldron, reason = refusal and say(REFUSALS[refusal], degrees(cauldron.tempC or 0)) or nil }
+        return { fire = fire, cauldron = cauldron, words = words,
+            reason = refusal and say(REFUSALS[refusal], degrees(cauldron.tempC or 0)) or nil }
     end
-    local fire, cauldron = cauldronFor(self.station, M.cauldronScalded)
+    local fire, cauldron, words = cauldronFor(self.station, M.cauldronScalded)
     if not cauldron then return nil end
-    if not fire then return { cauldron = cauldron, reason = cauldronRefusal(cauldron, KEY .. "CauldronNotHot") } end
-    return { fire = fire, cauldron = cauldron }
+    if not fire then return { cauldron = cauldron, words = words, reason = cauldronRefusal(cauldron, words) } end
+    return { fire = fire, cauldron = cauldron, words = words }
 end
 
 -- A starter dragged onto the slot: the first yogurt starter that would take, else every grain item.
@@ -1002,10 +1020,10 @@ function PotWindow:potButtons(y)
     local buttons = {}
     local pour = self.pour
     if pour then
-        local cauldron = pour.cauldron
-        table.insert(buttons, { title = getText("ContextMenu_TraditionalPreservationDairy_PourFromCauldron"), icon = CAULDRON_ICON,
+        local cauldron, words = pour.cauldron, pour.words
+        table.insert(buttons, { title = getText(words.pour), icon = words.icon,
             enabled = pour.reason == nil,
-            tooltip = pour.reason or (M.MILKS[cauldron.fluid] and say(KEY .. "ButtonPourCauldron", litresText(cauldron.ml or 0),
+            tooltip = pour.reason or (M.MILKS[cauldron.fluid] and say(words.pourTip, litresText(cauldron.ml or 0),
                 degrees(cauldron.tempC or 0))) or nil,
             onClick = function()
                 if pour.reason then return end
@@ -1064,15 +1082,17 @@ function PotWindow:render()
     self:drawNotes(y, potNotes(potView))
 end
 
--- Stone Hearth Info (TP Core's) says what the cauldron's milk is for.
-CauldronUI.addNotes(function(fireView, notes)
+-- Stone Hearth Info (TP Core's) says what the milk in its kettle, the cauldron or the copper vat, is for.
+local function kettleNotes(fireView, notes)
     local ml = fireView.part.ml or 0
     if ml <= 0 then
         table.insert(notes, getText("IGUI_TraditionalPreservationDairy_CauldronHelpEmpty"))
     elseif not M.MILKS[fireView.part.fluid] then
         table.insert(notes, getText("IGUI_TraditionalPreservationDairy_CauldronHelpWater"))
     end
-end)
+end
+CauldronUI.addNotes(kettleNotes)
+CauldronUI.addNotes(kettleNotes, CopperVat.ID)
 
 -- Starter Culture Crock Info on the pot's path (art/crock_info_mock.png; user, session 71): a band with the crock's
 -- stage, the Station block, then the wheat's slot, an arrow into the crock's milk (the place's heat as a bar beside it,
@@ -1119,7 +1139,7 @@ end
 -- Returns { fire, cauldron, reason } (reason nil when it loads), or nil with no cauldron near.
 function CrockWindow:cauldronLoad()
     if self.crockView.stage ~= "Empty" then return nil end
-    local fire, cauldron = cauldronFor(self.station, TPStarterCrock.cauldronReady)
+    local fire, cauldron, words = cauldronFor(self.station, TPStarterCrock.cauldronReady)
     if not cauldron then return nil end
     local reason
     if not fire then
@@ -1127,12 +1147,12 @@ function CrockWindow:cauldronLoad()
             local refusal = M.crockLoadRefusal(cauldron.ml or 0, cauldron.tempC or 0)
             reason = refusal and say(LOAD_REFUSALS[refusal], degrees(cauldron.tempC or 0))
         else
-            reason = getText(KEY .. "CauldronNoMilk")
+            reason = getText(words.noMilk)
         end
     elseif #self.crockView.wheat < M.CROCK_WHEAT then
         reason = say(KEY .. "NeedWheat", tostring(M.CROCK_WHEAT), tostring(#self.crockView.wheat))
     end
-    return { fire = fire, cauldron = cauldron, reason = reason }
+    return { fire = fire, cauldron = cauldron, words = words, reason = reason }
 end
 
 -- The warm milk a load would take: the cauldron's when it is ready, else the first carried container that is.
@@ -1321,10 +1341,10 @@ function CrockWindow:crockButtons(y)
     local buttons = {}
     local load = self.load
     if load then
-        local cauldron = load.cauldron
-        table.insert(buttons, { title = getText("ContextMenu_TraditionalPreservationDairy_LoadCrockFromCauldron"), icon = CAULDRON_ICON,
+        local cauldron, words = load.cauldron, load.words
+        table.insert(buttons, { title = getText(words.loadButton), icon = words.icon,
             enabled = load.reason == nil,
-            tooltip = load.reason or say(KEY .. "ButtonLoadCauldron", litresText(cauldron.ml or 0), degrees(cauldron.tempC or 0)),
+            tooltip = load.reason or say(words.loadTip, litresText(cauldron.ml or 0), degrees(cauldron.tempC or 0)),
             onClick = function()
                 if load.reason then return end
                 onCrockAction(playerObj, station, "load", nil, firstOf(window.crockView.wheat, M.CROCK_WHEAT), load.fire)

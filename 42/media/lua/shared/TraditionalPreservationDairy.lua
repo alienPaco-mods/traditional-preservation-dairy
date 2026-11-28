@@ -10,7 +10,6 @@ TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Weather = require "TraditionalPreservationCore/Weather"
 local Fire = require "TraditionalPreservationCore/Fire"
-local Cauldron = require "TraditionalPreservationCore/Cauldron"
 local CauldronFluid = require "TraditionalPreservationCore/CauldronFluid"
 local Station = require "TraditionalPreservationCore/Station"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
@@ -256,9 +255,9 @@ table.insert(M.PLACES, M.EMBERS)
 M.placeTemperature = Weather.placeTemperature
 M.placeOf = Fire.placeOf
 M.noteFire = Fire.noteFire
--- A Stone Hearth with the cauldron fitted, and those near a square.
-function M.cauldronsNear(square) return Fire.fittedNear(square, Cauldron.ID) end
-function M.hasCauldron(isoObject) return Fire.isFitted(isoObject, Cauldron.ID) end
+-- A Stone Hearth with a kettle fitted (the cauldron or the copper vat: milk pours from either), and those near a square.
+M.kettlesNear = Fire.kettlesNear
+function M.hasKettle(isoObject) return Fire.isFire(isoObject) and Fire.kettleOf(isoObject) ~= nil end
 
 -- Temperatures: vanilla's item heat, for milk poured between our stores and the player's containers. Vanilla
 -- cools a container in the player's hands to room heat within seconds, so only the cauldron and the pot keep heat.

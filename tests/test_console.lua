@@ -117,4 +117,18 @@ check("grains says so when there are none", run("grains"):find("No Kefir Grains"
 check("starve starves none", run("starve"):find("0 item(s) by 48.0 hours", 1, true) ~= nil)
 check("frost freezes none here, 6 h by default", run("frost"):find("Froze 0 item(s), 0 Culturing Pot(s) and 0 Drying Cloth(s) for 6 hours", 1, true) ~= nil)
 
+-- The copper vat: its kit, give, and the commands that look for one.
+before = #player.given
+run("kit", "vat")
+check("kit(\"vat\") gives the vat, 2 buckets of 10 L of milk, and what forges another: sheets, 4 mixed quarter bars, charcoal, tools",
+    #player.given == before + 16 and player.given[before + 1] == "TraditionalPreservationDairy.CopperVat"
+    and player.given[before + 2] == "Base.Bucket" and made[#made - 13].fluids.CowMilk == 10
+    and player.given[before + 4] == "Base.CopperSheet" and player.given[before + 6] == "Base.IronBarQuarter"
+    and player.given[before + 9] == "Base.SteelRodQuarter" and player.given[before + 16] == "Base.SmithingMag2")
+run("give", "vat")
+check("give spawns a Copper Vat", player.given[before + 17] == "TraditionalPreservationDairy.CopperVat")
+check("vatInfo says so with no vat near", run("vatInfo"):find("No Stone Hearth with the Copper Vat", 1, true) ~= nil)
+check("vat wants numbers first", run("vat", "CowMilk"):find("numbers first", 1, true) ~= nil)
+check("fitVat says so with no Stone Hearth near", run("fitVat"):find("No Stone Hearth", 1, true) ~= nil)
+
 H.done()

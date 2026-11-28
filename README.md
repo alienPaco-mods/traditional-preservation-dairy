@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.33)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.34)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -61,6 +61,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 | **Forged Cauldron** (TP Core), fitted on the Stone Hearth | Forge Cauldron at a forge, then Fit Cauldron on the Stone Hearth's menu | Blacksmith 4 | 2 Steel Sheets, 3 Charcoal, 1 Wire; to fit, 2 Iron Pipes, 1 Heavy Chain, 1 Large Hook, pliers (kept) |
 | **Culturing Pot** | Build menu, Pottery; floor | none | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine |
 | **Starter Culture Crock** | Build menu, Pottery; floor, counter or table | Cooking 4 | 1 Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot, 1 Ripped Sheet, 1 Twine |
+| **Copper Vat**, fitted on the Stone Hearth | Forge Copper Vat at a forge, then Fit Copper Vat on the Stone Hearth's menu | Blacksmith 4 | 2 Copper Sheets, 4 quarter bars for its legs (Iron Bar, Steel Bar or Steel Rod, any mix), 3 Charcoal; to fit, nothing else |
 | **Setting Pan** | Placed as furniture (vanilla's Place) on a floor, counter or table | none | thrown on the wheel (Pottery 2, 4 Clay, a little water) and fired in a kiln: the fired pan is the station |
 
 The **Lidded Clay Pot** is thrown on the pottery wheel (Pottery 2, 6 Clay, a little water) and fired in a kiln. Wrapped in a Sheet and tied with Twine (crafting menu, Cooking) it becomes a **Wrapped Clay Pot**, which carries 5 L of hot milk and loses only about 15 C an hour. Unwrap it when empty to get the pot, sheet and twine back.
@@ -324,6 +325,20 @@ Everything here freezes at 0 C, on TP Core's frost ledger by place (`Frost`; san
 - A basement never freezes, nor a place by a lit fire or banked embers. A powered fridge never freezes; a powered freezer keeps vanilla's own frozen food rules (no frost hours counted).
 - A thing left alone catches up when next seen: a yogurt, a starter or loose grains when a container showing it opens, as they are moved and every hour you carry them; kefir in a container likewise, every ten minutes carried; a pot or a cloth whenever it is looked at.
 - Off, frost does no harm; the records still run.
+
+### 11. The copper vat
+
+The cheese vat (the first piece of cheese; rennet, the curd and ricotta come next). An open copper bell of 60 L that stands over the Stone Hearth's hole on four legs, in place of the cauldron (one at a time). It is forged from 2 Copper Sheets as the cauldron is from iron, with 4 quarter bars of any kind riveted on for its legs (a forge, Blacksmith 4; the same smithing magazine teaches it, or research it from the vat). Fitting it takes nothing else, no tool either: the vat is lifted onto the stone. Remove lifts it off once it is empty and the fire is out.
+
+It holds one fluid, or the milks that blend, as the cauldron does: **Pour into the Vat**, **Fill from the Vat**, **Empty the Vat**, or drag containers onto its tank in the Stone Hearth window. Copper heats by its own numbers (`CopperVat.KETTLE`, through TP Core's kettle rules):
+
+| Fire | Heads for | How fast |
+|---|---|---|
+| Banked | 35 C, rennet's heat, and holds it | 60 L of milk from 10 to 33 C in about 2 h 20, 20 L in about 1 h 35 (the cauldron settles at 50 C as slowly as it cools) |
+| Stoked | 95 C (water boils) | 60 L of whey from 33 to 90 C in about 2 h 45; a little faster than the cauldron (0.6 against 0.75 h for 10 L) |
+| Out | the air | cools at 1.5 h for 10 L (the cauldron 2.0: thin copper, no stone round it) |
+
+Its milk ages where the Stone Hearth stands, as in the cauldron, and is used the same way: milk scalded in it (held at 85°C or more for 20 minutes, stoked) pours straight into a Culturing Pot within 2 tiles (**Pour from the Vat**), any milk the grains survive into a kefir pot, and milk at 35 to 45°C loads a Starter Culture Crock (**Load from the Vat**); banked, the vat sits at 35°C, the crock's heat. Putting fat, butter or tomatoes in is the cauldron's only.
 
 ## Sandbox options
 

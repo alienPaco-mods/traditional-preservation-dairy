@@ -1,5 +1,5 @@
 -- Traditional Preservation (Dairy): the hand jobs at a Culturing Pot making kefir. "grains" puts kefir grains in
--- (items, one action for them all), "fire" pours milk from a Stone Hearth's cauldron (within 2 tiles), "milk" pours
+-- (items, one action for them all), "fire" pours milk from a Stone Hearth's cauldron or copper vat (within 2 tiles), "milk" pours
 -- milk in from a container, "strain" strains ready kefir into an empty container through a Strainer or a cloth
 -- (twice as long; the grains come out with the first strain), "takeGrains" takes the grains back out of a pot with no milk.
 require "TimedActions/ISBaseTimedAction"
@@ -8,7 +8,6 @@ require "TraditionalPreservationDairy"
 TPKefirIncubator = ISBaseTimedAction:derive("TPKefirIncubator")
 
 local M = TraditionalPreservationDairy
-local Cauldron = require "TraditionalPreservationCore/Cauldron"
 local Fire = require "TraditionalPreservationCore/Fire"
 local Action = require "TraditionalPreservationCore/Action"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
@@ -32,7 +31,7 @@ local function canDo(self)
     if self.mode == "grains" then
         return M.grainRefusal(batch) == nil
     elseif self.mode == "fire" then
-        local cauldron = Cauldron.cauldronModData(self.fire:getModData())
+        local cauldron = Fire.kettleOf(self.fire) or {}
         return M.MILKS[cauldron.fluid] ~= nil and M.kefirMilkRefusal(batch, cauldron.ml or 0, cauldron.tempC or 0) == nil
     elseif self.mode == "milk" then
         local container = self.item:getFluidContainer()
@@ -97,7 +96,7 @@ function COMPLETE.grains(self, batch, hour)
 end
 
 function COMPLETE.fire(self, batch, hour)
-    M.cauldronToKefir(Cauldron.of(self.fire), batch, hour, M.getLedger())
+    M.cauldronToKefir(Fire.kettleNow(self.fire) or {}, batch, hour, M.getLedger())
     Fire.redraw(self.fire)
 end
 
@@ -146,7 +145,7 @@ function TPKefirIncubator:getDuration()
     if self.mode == "grains" or self.mode == "takeGrains" then return Action.duration(self.character, 60) end
     local litres = 0
     if self.mode == "fire" then
-        local cauldron = Cauldron.cauldronModData(self.fire:getModData())
+        local cauldron = Fire.kettleOf(self.fire) or {}
         litres = math.min(cauldron.ml or 0, M.milkRoom(M.batchOf(self.station), cauldron.ml or 0)) / 1000
     elseif self.mode == "milk" then
         litres = self.item:getFluidContainer():getAmount()

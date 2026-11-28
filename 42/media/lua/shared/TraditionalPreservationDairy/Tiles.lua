@@ -42,4 +42,14 @@ return {
         wet = 0,
         dry = 1,
     },
+    VAT_LOOKS = {
+        Empty = 46,
+        EmptyLit = 48,
+        EmptyBanked = 50,
+        Steam = 52,
+        SteamLit = 54,
+        SteamBanked = 56,
+    },
+    VAT_SPRITES = { "traditionalpreservationdairy_01_46", "traditionalpreservationdairy_01_47", "traditionalpreservationdairy_01_48", "traditionalpreservationdairy_01_49", "traditionalpreservationdairy_01_50", "traditionalpreservationdairy_01_51", "traditionalpreservationdairy_01_52", "traditionalpreservationdairy_01_53", "traditionalpreservationdairy_01_54", "traditionalpreservationdairy_01_55", "traditionalpreservationdairy_01_56", "traditionalpreservationdairy_01_57" },
+    VAT_SURFACE = 58,
 }

@@ -46,5 +46,11 @@
   "ContextMenu_TraditionalPreservationDairy_PourOff": "Pour Off",
   "ContextMenu_TraditionalPreservationDairy_PourOffInto": "Into %1 (%2 L)",
   "ContextMenu_TraditionalPreservationDairy_ChurnInfo": "Churn Info",
-  "ContextMenu_TraditionalPreservationDairy_PanInfo": "Setting Pan Info"
+  "ContextMenu_TraditionalPreservationDairy_PanInfo": "Setting Pan Info",
+  "ContextMenu_TraditionalPreservationDairy_PourIntoVat": "Pour into the Vat",
+  "ContextMenu_TraditionalPreservationDairy_FillFromVat": "Fill from the Vat",
+  "ContextMenu_TraditionalPreservationDairy_EmptyVat": "Empty the Vat",
+  "ContextMenu_TraditionalPreservationDairy_PourFromVat": "Pour from the Vat",
+  "ContextMenu_TraditionalPreservationDairy_LoadFromVat": "From the Vat",
+  "ContextMenu_TraditionalPreservationDairy_LoadCrockFromVat": "Load from the Vat"
 }

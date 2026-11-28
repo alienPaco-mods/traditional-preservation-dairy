@@ -1,0 +1,60 @@
+module TraditionalPreservationDairy
+{
+    imports
+    {
+        Base,
+    }
+
+    /* The vat alone on the ground, from tools/copper_vat_model.py, at the Forged Cauldron's scale. */
+    model CopperVatGround
+    {
+        mesh = CopperVat,
+        texture = CopperVatModel,
+        scale = 0.54,
+    }
+
+    /* An open copper bell holding 60 L, with four legs riveted on: the cheese vat. Not a fluid container in the hand:
+       Fit Copper Vat stands it over a Stone Hearth's hole on its legs (TP Core's Fire.attach, CopperVat.lua),
+       where its milk lives in the fireplace's modData. Learned as the Forged Cauldron is (SmithingMag2, added at load),
+       or researched from the vat itself. */
+    item CopperVat
+    {
+        DisplayCategory = Cooking,
+        ItemType = base:normal,
+        Weight = 4.0,
+        Icon = TPCopperVat,
+        WorldStaticModel = TraditionalPreservationDairy.CopperVatGround,
+        MetalValue = 80.0,
+        Tags = base:hasmetal,
+        Tooltip = Tooltip_TraditionalPreservationDairy_CopperVat,
+    }
+
+    /* The Forged Cauldron's recipe in copper: two Copper Sheets for its two sheets of iron, and no wire (no bail): four
+       quarter bars riveted on for legs instead, any mix of iron bar, steel bar and steel rod (the list isn't
+       IsExclusive, so the four may differ). */
+    craftRecipe Forge_TPCopperVat
+    {
+        time = 400,
+        SkillRequired = Blacksmith:4,
+        NeedToBeLearn = true,
+        timedAction = HammerMetalStanding,
+        xpAward = Blacksmith:35,
+        AutoLearnAll = Blacksmith:5;Cooking:2,
+        Tags = Forge,
+        category = Cookware,
+        Tooltip = Tooltip_craft_TPCopperVatDesc,
+        inputs
+        {
+            item 3 tags[base:charcoal],
+            item 2 [Base.CopperSheet],
+            item 4 [Base.IronBarQuarter;Base.SteelBarQuarter;Base.SteelRodQuarter],
+            item 1 tags[base:ballpeenhammer] mode:keep flags[Prop1;MayDegradeLight],
+            item 1 tags[base:metalworkingpliers;base:tongs] mode:keep flags[Prop2;MayDegradeLight],
+            item 1 tags[base:metalworkingchisel] mode:keep flags[MayDegradeLight],
+        }
+        outputs
+        {
+            item 1 TraditionalPreservationDairy.CopperVat,
+        }
+    }
+}

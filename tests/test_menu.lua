@@ -416,4 +416,26 @@ check("not with milk, a starter or kefir grains in", canPickUp(incubator(22, { m
     and canPickUp(incubator(24, { culture = M.KEFIR_CULTURE, grains = { [M.GRAIN_LIVE] = 1 } })) == false)
 check("nor a crock with its culture going", canPickUp(crock(25, { stage = "Cultivating" })) == false)
 
+-- The copper vat: milk pours from it as from the cauldron, the rows named for it.
+local CopperVat = require "TraditionalPreservationDairy/CopperVat"
+local POUR_VAT = "ContextMenu_TraditionalPreservationDairy_PourFromVat"
+local function withVat(vat)
+    return tile(6, 5, "IsoFireplace", CopperVat.sprite("Empty", 0), { [Fire.KEY] = { [CopperVat.ID] = vat } })
+end
+local vatPot = incubator(5)
+withVat({ ml = 4000, fluid = "Water", tempC = 95 })
+sub = open(vatPot)[1]
+check("a vat of water: the row is the vat's, refused in its words", named(sub, POUR) == nil
+    and named(sub, POUR_VAT).isDisabled == true
+    and named(sub, POUR_VAT).toolTip.description == getText("IGUI_TraditionalPreservationDairy_VatNoMilk"))
+withVat({ ml = 4000, fluid = "CowMilk", tempC = 35 })
+check("banked milk at 35 C isn't scalded: greyed with its heat", named(open(vatPot)[1], POUR_VAT).toolTip.description:find("35", 1, true) ~= nil)
+withVat({ ml = 4000, fluid = "CowMilk", tempC = 90, held = 0.5 })
+local fromVat
+for _, option in ipairs(open(vatPot)[1].options) do
+    if option.name:find(getText(POUR_VAT), 1, true) == 1 then fromVat = option end
+end
+check("scalded milk in the vat pours into the pot, with the vat's icon", fromVat.isDisabled == nil and fromVat.onSelect ~= nil
+    and fromVat.name:find("90", 1, true) ~= nil and fromVat.iconTexture == "media/textures/Item_TPCopperVatFull.png")
+
 H.done()

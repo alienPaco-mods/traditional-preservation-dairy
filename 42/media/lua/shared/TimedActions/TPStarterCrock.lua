@@ -1,5 +1,5 @@
 -- Traditional Preservation (Dairy): the hand jobs at a Starter Culture Crock. "load" puts in wheat and half a litre
--- of milk at 35 to 45 C from a Stone Hearth's cauldron (within 2 tiles) or a carried container, "clabber" puts in half a litre
+-- of milk at 35 to 45 C from a Stone Hearth's cauldron or copper vat (within 2 tiles) or a carried container, "clabber" puts in half a litre
 -- of soured milk instead (no wheat, any warmth), "feed" adds half a litre of fresh milk once the culture has taken, and
 -- "collect" takes out the Active Yogurt Starters.
 require "TimedActions/ISBaseTimedAction"
@@ -10,7 +10,6 @@ TPStarterCrock = ISBaseTimedAction:derive("TPStarterCrock")
 local M = TraditionalPreservationDairy
 local Action = require "TraditionalPreservationCore/Action"
 local Fire = require "TraditionalPreservationCore/Fire"
-local Cauldron = require "TraditionalPreservationCore/Cauldron"
 local CauldronFluid = require "TraditionalPreservationCore/CauldronFluid"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local DURATIONS = { load = 120, clabber = 60, feed = 60, collect = 60 }
@@ -53,7 +52,7 @@ function TPStarterCrock:isValid()
         if not self.started and not hasWheat(self) then return false end
         if stage ~= "Empty" then return false end
         if self.item then return inInventory(self, self.item) and itemReady(self) end
-        return self.fire:getSquare() ~= nil and cauldronReady(Cauldron.cauldronModData(self.fire:getModData()))
+        return self.fire:getSquare() ~= nil and cauldronReady(Fire.kettleOf(self.fire) or {})
     elseif self.mode == "clabber" then
         return stage == "Empty" and inInventory(self, self.item) and M.clabberRefusal(self.item:getFluidContainer()) == nil
     elseif self.mode == "feed" then
@@ -76,7 +75,7 @@ function TPStarterCrock:complete()
     local crock = crockNow(self)
     local ledger = M.getLedger()
     if self.mode == "load" then
-        local cauldron = not self.item and Cauldron.of(self.fire)
+        local cauldron = not self.item and (Fire.kettleNow(self.fire) or {})
         local ready = self.item and itemReady(self) or cauldron and cauldronReady(cauldron)
         if ready and hasWheat(self) and M.loadCrock(crock, ledger) then
             for _, seed in ipairs(self.wheat) do Action.removeItem(seed) end

@@ -8,6 +8,9 @@ local Station = require "TraditionalPreservationCore/Station"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
 local Frost = require "TraditionalPreservationCore/Frost"
 local DryingCloth = require "TraditionalPreservationCore/DryingCloth"
+local Fire = require "TraditionalPreservationCore/Fire"
+local CauldronFluid = require "TraditionalPreservationCore/CauldronFluid"
+local CopperVat = require "TraditionalPreservationDairy/CopperVat"
 TPD = {}
 
 local function say(text) print("[TPD] " .. text) end
@@ -19,10 +22,13 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
+    say(string.format("TPD.vatInfo()        the nearest Stone Hearth with the Copper Vat within %d tiles: fire (lit, banked or out), fuel, the vat, its heat", Fire.FIRE_RADIUS))
+    say(string.format("TPD.vat(l, c, f)     fill its vat: l litres (0 empties it) of fluid f at c degrees (default 20 L CowMilk at 10 C; it holds %g)", CopperVat.KETTLE.ml / 1000))
+    say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
     say("TPD.ages()           every container of milk you carry: fluid, stage, age, hours to the next stage, place")
     say("TPD.sour(hours)      age the milk and kefir you carry by this many hours at 20 C (milk sours at 36, spoils at 72; kefir separates at 72, rots at 240)")
@@ -150,10 +156,11 @@ local GIVES = {
     end,
     pan = function(inventory) inventory:AddItem("TraditionalPreservationDairy.SettingPan") end,
     unfired = function(inventory) inventory:AddItem("TraditionalPreservationDairy.SettingPanUnfired") end,
+    vat = function(inventory) inventory:AddItem(CopperVat.ITEM) end,
 }
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
@@ -224,6 +231,25 @@ local KITS = {
             end
         end,
     },
+    vat = {
+        about = "the copper vat: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one; it needs nothing else), 2 buckets of 10 L of cow's milk (raw) to pour in; and 2 Copper Sheets, 4 quarter bars for legs (an Iron Bar, a Steel Bar and 2 Steel Rod quarters, mixed), 3 charcoal, a ball-peen hammer, tongs, a chisel and the magazine to forge another (a Forge, Blacksmith 4)",
+        give = function(inventory)
+            inventory:AddItem(CopperVat.ITEM)
+            for _ = 1, 2 do
+                local bucket = inventory:AddItem("Base.Bucket")
+                bucket:getFluidContainer():Empty()
+                bucket:getFluidContainer():addFluid("CowMilk", 10)
+            end
+            for _ = 1, 2 do inventory:AddItem("Base.CopperSheet") end
+            for _, leg in ipairs({ "Base.IronBarQuarter", "Base.SteelBarQuarter", "Base.SteelRodQuarter", "Base.SteelRodQuarter" }) do
+                inventory:AddItem(leg)
+            end
+            for _ = 1, 3 do inventory:AddItem("Base.Charcoal") end
+            for _, tool in ipairs({ "Base.BallPeenHammer", "Base.Tongs", "Base.MetalworkingChisel", "Base.SmithingMag2" }) do
+                inventory:AddItem(tool)
+            end
+        end,
+    },
     wrap = {
         about = "a Lidded Clay Pot, a Sheet and Twine, to make a Wrapped Clay Pot",
         give = function(inventory)
@@ -245,6 +271,58 @@ function TPD.kit(kind)
     end
     kit.give(getPlayer():getInventory())
     say("Gave " .. kit.about .. ".")
+end
+
+-- The Stone Hearth with the Copper Vat fitted
+
+local function nearestVat()
+    local fire = Fire.fittedNear(getPlayer():getSquare(), CopperVat.ID)[1]
+    if not fire then return say(string.format("No Stone Hearth with the Copper Vat within %d tiles.", Fire.FIRE_RADIUS)) end
+    Fire.World.track(fire)
+    return fire
+end
+
+function TPD.vatInfo()
+    local fire = nearestVat()
+    if not fire then return end
+    local vat = CopperVat.of(fire)
+    local fireModData = Fire.fireModData(fire:getModData())
+    say(string.format("%d,%d,%d %s, fuel %d min, sprite %s; vat %.1f L %s at %.1f C (%s), heading for %s, fire until %s",
+        fire:getX(), fire:getY(), fire:getZ(),
+        Fire.isBanked(fire) and string.format("banked (%.1f min reckoned)", fireModData.fuel or 0)
+            or fire:isLit() and "lit" or "out", fire:getFuelAmount(), fire:getSprite():getName(),
+        (vat.ml or 0) / 1000, tostring(vat.fluid), vat.tempC or 0, CauldronFluid.look(vat),
+        Fire.isBurning(fire) and string.format("%g C", CauldronFluid.fireTarget(vat, fireModData.banked, CopperVat.KETTLE)) or "the air",
+        fireModData.fireUntil and string.format("%.2f", fireModData.fireUntil) or "-"))
+end
+
+function TPD.vat(litres, celsius, fluid)
+    if (litres ~= nil and type(litres) ~= "number") or (celsius ~= nil and type(celsius) ~= "number") then
+        return say("TPD.vat(litres, celsius, fluid): numbers first, e.g. TPD.vat(20, 10, \"CowMilk\")")
+    end
+    if fluid and not Fluid.Get(fluid) then
+        return say(string.format("No fluid named %s. Milk is CowMilk, SheepMilk or AnimalMilk", tostring(fluid)))
+    end
+    local fire = nearestVat()
+    if not fire then return end
+    local vat = CopperVat.of(fire)
+    CauldronFluid.take(vat)
+    litres = litres or 20
+    if litres > 0 then
+        CauldronFluid.pourInto(vat, fluid or "CowMilk", math.floor(litres * 1000), celsius or 10, getGameTime():getWorldAgeHours(),
+            CopperVat.KETTLE)
+    end
+    Fire.World.refresh(fire)
+    TPD.vatInfo()
+end
+
+function TPD.fitVat(on)
+    local fire = Fire.near(getPlayer():getSquare(), Fire.isFire)[1]
+    if not fire then return say(string.format("No Stone Hearth within %d tiles.", Fire.FIRE_RADIUS)) end
+    Fire.World.track(fire)
+    if on == false then Fire.unfit(fire) else Fire.fit(fire, CopperVat.ID) end
+    Fire.World.refresh(fire)
+    say(on == false and "Took off what was fitted." or "Fitted the Copper Vat.")
 end
 
 local function crocks()
@@ -476,7 +554,7 @@ end
 
 function TPD.tiles()
     local stations = Station.near(getPlayer():getSquare(), TILES_RADIUS, function(isoObject)
-        return M.stationKind(isoObject) ~= nil or M.hasCauldron(isoObject)
+        return M.stationKind(isoObject) ~= nil or M.hasKettle(isoObject)
     end)
     for _, station in ipairs(stations) do
         local square = station:getSquare()

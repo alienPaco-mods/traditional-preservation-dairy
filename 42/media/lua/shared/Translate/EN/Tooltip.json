@@ -16,5 +16,7 @@
   "Tooltip_TraditionalPreservationDairy_KefirGrainsOnCloth": "Kefir grains drying on a cloth where it is left: about 2 days at 25°C, 5 at 10°C, never in a shut room (open a window). Dry, collect them as Dried Kefir Grains and the cloth comes back.",
   "Tooltip_TraditionalPreservationDairy_SettingPanUnfired": "Fire it in a kiln.",
   "Tooltip_TraditionalPreservationDairy_SettingPan": "A wide, shallow milk pan that holds 5 litres. Place it on a counter, a table or the floor: raw milk poured in and left untouched sets all its cream in 24 hours whatever the warmth, where a deep bucket or pot needs 36 hours at 15°C and 48 at 20°C or warmer. Then right-click it to Skim the Cream.",
-  "Tooltip_craft_ChurnDesc": "A standing dash churn of wood, in place of the churn bucket. Pour in 1.5 to 6 litres of cream (skim it off raw milk), then right-click it to Churn Butter: a Butter and a litre of buttermilk for each 1.5 litres. Pour the buttermilk off before the next cream."
+  "Tooltip_craft_ChurnDesc": "A standing dash churn of wood, in place of the churn bucket. Pour in 1.5 to 6 litres of cream (skim it off raw milk), then right-click it to Churn Butter: a Butter and a litre of buttermilk for each 1.5 litres. Pour the buttermilk off before the next cream.",
+  "Tooltip_TraditionalPreservationDairy_CopperVat": "A 60 L cheese vat of copper on four legs. Fit it over a Stone Hearth's hole from the hearth's menu: it needs nothing else.",
+  "Tooltip_craft_TPCopperVatDesc": "A 60 L cheese vat for the Stone Hearth: two copper sheets beaten into an open bell, four quarter bars riveted on for legs. Fit it from the Stone Hearth's menu."
 }
