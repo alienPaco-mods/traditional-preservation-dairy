@@ -1,5 +1,76 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.33
+- **Butter balance: cream, skim milk and buttermilk** (user, 2026-11-27; ROADMAP §4). Vanilla's churn made a Butter
+  (3,200 kcal) from 5 L of milk (3,075), and in the long save butter was about 65% of all food. Now:
+  - Raw cow's or sheep's milk, fresh or soured, left untouched 24 h sets its cream (`TraditionalPreservationDairyCream.lua`,
+    record `tpdCream`): the full share (cow's 15%, sheep's 25%) in a Setting Pan anywhere, or in a deep vessel at
+    10 C or colder; three quarters at 15 C, half at 20 C or warmer (the mean over the hours, ledger processes
+    `creamRise` and `creamShare`). Scalded milk throws no cream. Tooltip: "Cream rising" / "Cream risen".
+  - **Skim the Cream** (Cooking 1, 2 XP; the milk's or the pan's menu, `TPSkimCream`) into a carried empty container;
+    what stays is Skim Milk, with whole milk where part of the fat stayed down. Calories kept.
+  - **The churn** (user, 2026-11-28; art `WIP/TPCore/art/churn_mock.png`, window `churn_info_mock.png`), in place of
+    vanilla's churn bucket and its Churn Butter (both hidden: needToBeLearn, CannotBeResearched, and the bucket left
+    out of the Build menu's list, which still showed it under See not learnt recipes; churn buckets
+    already built are left, the user deletes the long save's): a standing dash churn of wood (entity `Churn`, built
+    as vanilla's: hammer, 2 planks, 2 nails, Woodwork XP 10, no skill, Build menu Farming), a 6 L vanilla fluid
+    container, tiles 40-41 with Cream and Buttermilk overlays (42, 44). Cream, fresh or soured, is poured in (or
+    dragged onto its tank in Churn Info); **Churn Butter** (Cooking XP 2 a Butter, `TPChurnButter`, one timed action
+    a Butter, vanilla's 500 each) churns all of it from 1.5 L: a Butter for each 1.5 L, the remainder a smaller
+    Butter by its share (food and weight), and 1 L of Buttermilk for each 1.5 L left in the churn, soured if the
+    cream was. Cancelling keeps what is made; once begun, any cream left churns. The churn takes only cream and its
+    buttermilk (a whitelist set from Lua) and nothing while buttermilk is in it (input locked): **Pour Off** into a
+    carried empty container. Its menu and **Churn Info** (band, Station block, the tank with its keeping line, lore,
+    Churn Butter and Pour Off buttons) are `TraditionalPreservationDairyButterUI.lua`; it stays put while it holds
+    anything. `TraditionalPreservationDairyChurn.lua`. Whole milk no longer churns (`SCALDED_ONLY` is the mildew
+    cure's only).
+  - **A part butter counts for its share** (user, 2026-11-28): Salt Butter took any butter as one whole item and Put
+    Butter In as a full 250 ml, so a small churned Butter (or one partly used in baking) gave a whole Salted or
+    Clarified Butter. Now a butter's share is its hunger against a whole one's (`M.butterShare`; `M.butterOfShare`
+    shrinks the Salted Butter's food and weight) and it melts in at that share (TP Core 0.1.79's piece shares).
+    Vanilla's recipes already take butter by use. **Strain Clarified Butter** strains all of a container at once, a
+    Clarified Butter a quarter litre and the last at its share (user: 0.5 L two, 0.6 L two and a part; OnCreate
+    `M.onStrainClarified`, the fluid line a token 0.01 L). test_butter, test_churn.
+  - The Setting Pan, as the crock, can't be put down on a stove, a fridge, a freezer or a sink (it could, picked up
+    and set down; the build refused already).
+  - **The crock and the Setting Pan cast no see-through shadow** (user's screenshot, 2026-11-28): on a counter where
+    the game drew the pan before the counter, its soft shadow let the wall behind show through the counter top. Both
+    now sit on a fully opaque dark rim at the foot, part of their art (`on_foot_rim`; mock
+    `WIP/TPCore/art/setting_pan_shadow_mock.png`); no tile of theirs, overlays included, has a see-through pixel.
+  - The Setting Pan and the crock go on top of a counter's pieces in the square's list (tile flag
+    `IgnoreSurfaceSnap`): vanilla put a table-top piece right after the first counter piece, under a second one, which
+    drew over it. Their menu looks through the squares clicked: the click hands over only the object under the
+    pointer, and a station raised onto a counter never is (a Setting Pan's click gave only the counter). The cream kit's filled milk and
+    cream come in buckets (a cooking pot holds 1.5 L).
+  - Skim the Cream from a carried container no longer throws an error at its end (it asked the container for a
+    station's tile to redraw it; only a placed Setting Pan redraws).
+  - **Deep vessels take longer, never give less** (user, 2026-11-28: the skim-and-whole-milk mixture read badly):
+    every vessel gives the full share, so what stays is plain Skim Milk; a deep vessel needs 24 rising hours at 10 C,
+    about 36 at 15 C, 48 at 20 C and warmer (`DEEP_RISE_CURVE`, ledger process `creamDeep`), the pan 24 anywhere.
+    The hours to go are at the speed where it stands; frozen it waits. `TPD.rise()` with no number goes straight to
+    risen. Setting Pan Info's row reads "Cream rises in: 24 h". Skimming into a container too small for all the cream
+    leaves the rest on the skim as cream (`M.creamRestIn`), skimmed again into another container; nothing is mixed
+    back down as whole milk. `TPD.rise(hours)` ages the milk those hours where it stands too (it may sour first). `TPD.age(hours)` ages the fluid in loaded
+    churns and Setting Pans those hours too.
+  - Churn Info and Setting Pan Info name their contents as the game names the fluid ("Buttermilk (Rotten)"); what has
+    gone off reads Gone off and offers Empty (vanilla's) in place of Pour Off, in the window and the menu; a churn holding
+    anything gone off stays shut to cream until emptied.
+  - New fluids on the milk clock: Cream, Skim Milk (cow's, sheep's; scalded and soured), Buttermilk, and skim kefir.
+    Per litre: cream 2,330 kcal, skim 312 / 321, buttermilk 300, skim kefir 287 / 296.
+  - Skim milk and buttermilk bake as milk; scalded skim sets in the Culturing Pot (**Yogurt (Skim)**, **Jar of Yogurt
+    (Skim)** when more than half skim, `tpdSkim`) and ferments into **Kefir (Skim, Fresh)**, with the skim's food.
+  - **Setting Pan**: thrown on the wheel (Pottery 2, 4 Clay, 20 XP), fired, and placed on a
+    floor, counter or table: furniture straight out of the kiln (`ItemType = base:moveable`, placed with vanilla's Place, picked up as the same item through the tiles' `CustomItem`; user, 2026-11-28: no Build-menu step that only takes the pan), a 5 L fluid container in its item script, tiles 34-35 with Milk and Cream
+    overlays (art as `WIP/TPCore/art/setting_pan_mock.png`). Its menu shows the cream and has Skim the Cream; it
+    stays put while it holds anything. **Setting Pan Info** (art `WIP/TPCore/art/setting_pan_info_mock.png`): a band
+    (empty, setting, risen, skimmed), the Station block with the cream share, the milk as a tank with the cream as
+    layers once risen, lore, Skim the Cream (the containers to skim into) and Pour Off (as the churn's) as buttons; raw
+    milk dragged onto the tank pours in. Its menu gains Setting Pan Info and Pour Off; the churn's UI file is now
+    `TraditionalPreservationDairyButterUI.lua`, for both stations.
+  - Console: `TPD.kit("cream")`, `TPD.cream()`, `TPD.rise(hours)`, `TPD.give("pan" / "unfired")`; `TPD.milk` takes
+    the new fluids; the cream kit adds the churn's wood and 5 L of cream. Tests: test_cream, test_churn, test_baking,
+    test_kefir.
+
 ## 0.0.32
 - **The Culturing Pot needs no skill** (user, 2026-11-27): wrapping the pot in rags and tying them with twine isn't
   tailoring, so the build lost Tailoring 1 and its Tailoring xp. The pot itself still needs Pottery 2.

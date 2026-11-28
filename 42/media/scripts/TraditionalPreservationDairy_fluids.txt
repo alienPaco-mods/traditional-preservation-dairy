@@ -500,4 +500,460 @@ module Base
         }
     }
 
+    /* Butter balance (0.0.33): raw milk left still sets its cream (TraditionalPreservationDairyCream.lua), skimmed off as
+       Cream; what stays is Skim Milk, cow's or sheep's. Churning takes Cream (1.5 L a Butter) and leaves 1 L of
+       Buttermilk. Per litre: cream 2,330 kcal, cow's skim 312, sheep's 321, buttermilk 300, so 10 L of cow's milk
+       (6,150) is 1.5 L of cream (3,495) and 8.5 L of skim (2,652), and 1.5 L of cream is a Butter (3,200) and a litre of
+       buttermilk. Cream's lipids are a Butter's over 1.5 L (vanilla's milk macros don't add up to its butter; calories
+       are what balance). All go off on the milk clock (TP Core's FluidAgeing, Dairy's milk kind): each sours to its
+       twin and rots. Skim rots to its milk's rotten fluid; cream and buttermilk to their own. Skim has a scalded name,
+       as the Culturing Pot takes it; scalded cream and buttermilk keep their names (they never sour). Never rename them
+       once the mod is out: saves hold the names. */
+    fluid Cream
+    {
+        ColorReference = Cornsilk,
+        DisplayName = Fluid_Name_Cream,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -40.0,
+            ThirstChange = -10.0,
+            Calories = 2330.0,
+            Carbohydrates = 30.0,
+            Lipids = 235.0,
+            Proteins = 20.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SourCream
+    {
+        ColorReference = LemonChiffon,
+        DisplayName = Fluid_Name_SourCream,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -40.0,
+            ThirstChange = -5.0,
+            UnhappyChange = 10.0,
+            Calories = 2330.0,
+            Carbohydrates = 30.0,
+            Lipids = 235.0,
+            Proteins = 20.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid RottenCream
+    {
+        ColorReference = Khaki,
+        DisplayName = Fluid_Name_RottenCream,
+        Categories
+        {
+            Beverage,
+            Hazardous,
+        }
+        Properties
+        {
+            ThirstChange = -20.0,
+            UnhappyChange = 30.0,
+        }
+        Poison
+        {
+            maxEffect = Mild,
+            minAmount = 0.1,
+            diluteRatio = 0.2,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SkimCowMilk
+    {
+        ColorReference = GhostWhite,
+        DisplayName = Fluid_Name_SkimCowMilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -55.0,
+            Calories = 312.0,
+            Carbohydrates = 49.0,
+            Lipids = 1.0,
+            Proteins = 35.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid ScaldedSkimCowMilk
+    {
+        ColorReference = GhostWhite,
+        DisplayName = Fluid_Name_ScaldedSkimCowMilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -55.0,
+            Calories = 312.0,
+            Carbohydrates = 49.0,
+            Lipids = 1.0,
+            Proteins = 35.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SourSkimCowMilk
+    {
+        ColorReference = OldLace,
+        DisplayName = Fluid_Name_SourSkimCowMilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -45.0,
+            UnhappyChange = 10.0,
+            Calories = 312.0,
+            Carbohydrates = 49.0,
+            Lipids = 1.0,
+            Proteins = 35.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SkimSheepMilk
+    {
+        ColorReference = GhostWhite,
+        DisplayName = Fluid_Name_SkimSheepMilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -55.0,
+            Calories = 321.0,
+            Carbohydrates = 28.0,
+            Lipids = 1.0,
+            Proteins = 28.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid ScaldedSkimSheepMilk
+    {
+        ColorReference = GhostWhite,
+        DisplayName = Fluid_Name_ScaldedSkimSheepMilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -55.0,
+            Calories = 321.0,
+            Carbohydrates = 28.0,
+            Lipids = 1.0,
+            Proteins = 28.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SourSkimSheepMilk
+    {
+        ColorReference = OldLace,
+        DisplayName = Fluid_Name_SourSkimSheepMilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -45.0,
+            UnhappyChange = 10.0,
+            Calories = 321.0,
+            Carbohydrates = 28.0,
+            Lipids = 1.0,
+            Proteins = 28.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid Buttermilk
+    {
+        ColorReference = Linen,
+        DisplayName = Fluid_Name_Buttermilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -30.0,
+            ThirstChange = -50.0,
+            Calories = 300.0,
+            Carbohydrates = 45.0,
+            Lipids = 5.0,
+            Proteins = 30.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SourButtermilk
+    {
+        ColorReference = Linen,
+        DisplayName = Fluid_Name_SourButtermilk,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -30.0,
+            ThirstChange = -45.0,
+            UnhappyChange = 10.0,
+            Calories = 300.0,
+            Carbohydrates = 45.0,
+            Lipids = 5.0,
+            Proteins = 30.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid RottenButtermilk
+    {
+        ColorReference = Khaki,
+        DisplayName = Fluid_Name_RottenButtermilk,
+        Categories
+        {
+            Beverage,
+            Hazardous,
+        }
+        Properties
+        {
+            ThirstChange = -20.0,
+            UnhappyChange = 30.0,
+        }
+        Poison
+        {
+            maxEffect = Mild,
+            minAmount = 0.1,
+            diluteRatio = 0.2,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    /* Skim kefir (butter balance): kefir from Skim Milk, its food the skim's as whole kefir's is its milk's (
+       its milk less the lactose the grains eat, 25 kcal and 6 g a litre: cow's 287, sheep's 296). Separates and rots as
+       kefir does; rots to its milk's rotten kefir. */
+    fluid SkimCowKefir
+    {
+        ColorReference = Ivory,
+        DisplayName = Fluid_Name_SkimCowKefir,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -50.0,
+            Calories = 287.0,
+            Carbohydrates = 43.0,
+            Lipids = 1.0,
+            Proteins = 35.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SeparatedSkimCowKefir
+    {
+        ColorReference = Beige,
+        DisplayName = Fluid_Name_SeparatedSkimCowKefir,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -40.0,
+            UnhappyChange = 10.0,
+            Calories = 287.0,
+            Carbohydrates = 43.0,
+            Lipids = 1.0,
+            Proteins = 35.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SkimSheepKefir
+    {
+        ColorReference = Ivory,
+        DisplayName = Fluid_Name_SkimSheepKefir,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -50.0,
+            Calories = 296.0,
+            Carbohydrates = 22.0,
+            Lipids = 1.0,
+            Proteins = 28.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
+    fluid SeparatedSkimSheepKefir
+    {
+        ColorReference = Beige,
+        DisplayName = Fluid_Name_SeparatedSkimSheepKefir,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -35.0,
+            ThirstChange = -40.0,
+            UnhappyChange = 10.0,
+            Calories = 296.0,
+            Carbohydrates = 22.0,
+            Lipids = 1.0,
+            Proteins = 28.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
+
 }

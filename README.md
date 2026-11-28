@@ -1,10 +1,12 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.30)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.33)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
 Set your own yogurt the old way: milk brought to the steam in a Stone Hearth's cauldron, cooled in a lidded clay pot, then wrapped in cloth to set overnight. It ends in the same vanilla Yogurt you find in fridges, and every Yogurt eaten leaves its cup behind to fill again. When the last yogurt is gone, a crock of wheat and warm milk, or of soured milk, grows a new starter.
 
 Milk goes off now, by the temperature of where it is kept: fresh milk sours, then rots. Soured milk still bakes cakes, muffins and cereal. Milk held at the steam is Scalded, which doesn't sour, and any pot, jar or bucket can be wrapped in cloth to carry its milk warm.
+
+Butter comes from cream, as on a farm: raw milk left still for a day sets its cream, which is skimmed off and churned. The skim milk and buttermilk left over drink, bake and set into yogurt and kefir.
 
 ## History
 
@@ -25,6 +27,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 5. **Save your Empty Yogurt Containers and jars.** Each cup of yogurt needs a container; a glass jar holds a litre, a ceramic jar 2.5 L, and you eat from the jar itself.
 6. **Set it by the fire in winter.** A lit fire within 2 tiles indoors (the Stone Hearth, a fireplace, an antique stove) keeps the pot at 28 C: it sets in about 6 hours in any month. A porch fire or a campfire outside gives less in the cold months.
 7. **Mind the milk.** Raw milk sours in about a day and a half in a warm room; scald it or keep it cold (see Milk goes off).
+8. **For butter, set the cream first.** Leave raw milk untouched for 24 hours, skim the cream off, and churn the cream (see Cream, skim milk and churning). A Setting Pan gives the full cream in a warm room; a bucket does as well only in the cold.
 
 ## The loop at a glance
 
@@ -58,6 +61,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 | **Forged Cauldron** (TP Core), fitted on the Stone Hearth | Forge Cauldron at a forge, then Fit Cauldron on the Stone Hearth's menu | Blacksmith 4 | 2 Steel Sheets, 3 Charcoal, 1 Wire; to fit, 2 Iron Pipes, 1 Heavy Chain, 1 Large Hook, pliers (kept) |
 | **Culturing Pot** | Build menu, Pottery; floor | none | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine |
 | **Starter Culture Crock** | Build menu, Pottery; floor, counter or table | Cooking 4 | 1 Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot, 1 Ripped Sheet, 1 Twine |
+| **Setting Pan** | Placed as furniture (vanilla's Place) on a floor, counter or table | none | thrown on the wheel (Pottery 2, 4 Clay, a little water) and fired in a kiln: the fired pan is the station |
 
 The **Lidded Clay Pot** is thrown on the pottery wheel (Pottery 2, 6 Clay, a little water) and fired in a kiln. Wrapped in a Sheet and tied with Twine (crafting menu, Cooking) it becomes a **Wrapped Clay Pot**, which carries 5 L of hot milk and loses only about 15 C an hour. Unwrap it when empty to get the pot, sheet and twine back.
 
@@ -67,7 +71,7 @@ A wrapped container **looks bundled in towels**: its icon is its own vanilla ico
 
 **Keep the cloth off the heat.** A wrapped pot, jar or bucket (or a Wrapped Clay Pot) in a hot stove, oven, barbecue, fireplace, Stone Hearth or campfire burns its wrap within a game minute: the sheet and twine are gone. On a stove, oven or barbecue that sets the kitchen alight, as burnt food does; in an open fire it burns away in the flames. A Wrapped Clay Pot burns down to a bare Lidded Clay Pot, which holds no fluid, so its milk is lost.
 
-You can walk through the Culturing Pot and the crock. Both work anywhere, but pouring straight from the cauldron needs the Stone Hearth within 2 tiles.
+You can walk through the Culturing Pot, the crock and the Setting Pan. Both work anywhere, but pouring straight from the cauldron needs the Stone Hearth within 2 tiles.
 
 ## How it works
 
@@ -107,6 +111,8 @@ When the status line reads **Ready**:
 Eat from the jar: **Eat a Portion** in its right-click menu eats 250 ml, a quarter litre of its milk's food: 153.75 kcal and -12.5 hunger from cow's milk, 205.75 kcal from sheep's, a mixed pot by its shares. A cup filled from the pot or the jar has the same, and vanilla Yogurt found from now on has the cow's figures (it had 30 kcal and -10 hunger); jars, cups and Yogurt from before keep theirs. The game's own Eat, Eat Half and Eat Quarter work too (they eat that share of a full jar). Or **Fill a Yogurt Cup** / **Fill All Cups** spoons portions into Empty Yogurt Containers. The jar gets lighter, its name shows the portions left (a part-portion after Eat Quarter makes a cup with that much food), and the last spoonful gives the empty jar back.
 
 Every vanilla Yogurt eaten, or stirred into oatmeal, leaves an **Empty Yogurt Container**, so the cups go round.
+
+**Skim milk sets too** (butter balance): scalded Skim Milk goes into the pot as milk does, and its yogurt has the skim's food, about half a whole milk portion's calories (78 kcal a cup of cow's). A pot that was more than half skim gives **Yogurt (Skim)** and **Jar of Yogurt (Skim)**, the same items under that name (`tpdSkim` in their ModData; a cup spooned from such a jar is one too).
 
 ### 5. The Starter Culture Crock
 
@@ -148,7 +154,8 @@ Sheep's and the game's generic animal milk go the same way under their own names
 - Sealed store milk (carton, bottle, personal size) doesn't age until it is poured out; then it counts as scalded.
 - Milk left in the cauldron ages there too. A cauldron that has steamed for 20 minutes scalds what is in it.
 - A pot on a stove or fire counts its own minutes at 85 C (TP Core's `FluidAgeing`, `tpHeldHot` in its ModData): from the last time it was seen hot to the next, so time while you were away counts if it is still hot when seen again (in passing, or taken off the stove). If the fire went out and it cooled first, that stretch is lost. Taken off and put back, the minutes add up. Raw milk poured in starts them over.
-- Any milk bakes: vanilla Make Cake Batter, Prepare Muffins and Make Bowl of Cereal take cow's, sheep's or animal milk, fresh, scalded or soured (vanilla took cow's only, cereal sheep's too). Churn Butter and Make Mildew Cure take their milks scalded as well as fresh.
+- Any milk bakes: vanilla Make Cake Batter, Prepare Muffins and Make Bowl of Cereal take cow's, sheep's or animal milk, fresh, scalded or soured (vanilla took cow's only, cereal sheep's too), and skim milk and buttermilk the same way. Make Mildew Cure takes its milks scalded as well as fresh. Churn Butter takes cream (see Cream, skim milk and churning).
+- Cream, skim milk and buttermilk go off on the same clock as milk: each sours (Cream (Soured), Cow's Skim Milk (Soured), Buttermilk (Soured)) and rots. Skim milk scalds as milk does (Cow's Skim Milk (Scalded, Fresh)); scalded cream and buttermilk keep their names and never sour.
 
 ## What the stations show
 
@@ -218,8 +225,42 @@ The crock's first stage takes 24 hours by an indoor fire in any month, about 32 
 | Build a Starter Culture Crock | Cooking 10 |
 | Each litre of yogurt collected | Cooking 2 (a cup earns a quarter) |
 | Collect the crock's starters | Cooking 2 |
+| Throw a Setting Pan | Pottery 20 |
+| Skim the Cream (Cooking 1 needed) | Cooking 2 |
 
-### 7. Butter that keeps
+### 7. Cream, skim milk and churning
+
+Vanilla's churn made a Butter (3,200 kcal) out of 5 L of whole milk (3,075 kcal), so churning made food out of nothing, and butter became most of a homestead's calories. Real butter takes only the fat, about half of milk's energy; the rest stays in the skim milk. So here:
+
+1. **The cream rises.** Raw cow's or sheep's milk, fresh or soured, left untouched (nothing poured in or out; carrying it is fine) sets all its cream: cow's **15%** of the milk, sheep's **25%**. The tooltip reads *Cream rising: 7 hours to go*, then *Cream risen: skim it (about 1.5 L of cream)*. Frozen, nothing rises and the hours wait. Scalded milk throws no cream, nor does milk mixed with anything else, or milk already skimmed.
+2. **How long it takes** depends on the vessel and the warmth (it always gives all its cream, and what stays is plain Skim Milk):
+
+| Where it stands | Cream rises in | 10 L of cow's milk gives |
+|---|---|---|
+| A **Setting Pan**, anywhere above freezing | 24 hours | 1.5 L of cream, 1 Butter |
+| A deep vessel (bucket, pot, jar) at 10 C or colder: winter, a cold cellar, a fridge | 24 hours | 1.5 L, 1 Butter |
+| A deep vessel at 15 C | about 36 hours | 1.5 L, 1 Butter |
+| A deep vessel at 20 C or warmer | 48 hours | 1.5 L, 1 Butter |
+
+   Each hour counts at the place's temperature (TP Core's places), so a bucket moved partway counts each part where it stood; the tooltip's hours to go are at where it stands now. Raw milk sours in about 36 hours at 20 C, so warm deep-set milk sours before its cream is up: the cream still rises, soured (it churns as well), and the skim is soured. Why: cold milk clumps its fat globules (a natural antibody, IgM, clear at 5 C, weak at 15, gone at 20) and clumps rise fast, so cold deep setting was the most thorough of the old ways; warm milk creams slowly over a deep vessel's height, which is what a wide, shallow pan avoids.
+3. **Skim the Cream** (the milk's right-click menu, or the Setting Pan's; **Cooking 1**, 2 Cooking XP): the cream goes into an empty container you carry, one row a container, biggest first. A smaller container takes what it holds, and the rest stays on the skim as cream (*Cream risen: skim it*) for another container. Cream (Fresh), or Cream (Soured) from soured milk.
+4. **Churn Butter** at the **churn** (below), which replaces vanilla's churn bucket: **1.5 L of Cream**, fresh or soured (ripened cream churns, as it always did), gives a Butter and **1 L of Buttermilk**, left in the churn. Whole milk no longer churns.
+5. **Skim milk and buttermilk** drink, bake as milk does, and (skim) set into yogurt and kefir. Skim yogurt and kefir have the skim's food.
+
+| Per litre | kcal | | Per litre | kcal |
+|---|---|---|---|---|
+| Cow's milk | 615 | | Cream | 2,330 |
+| Sheep's milk | 823 | | Cow's skim milk | 312 |
+| Butter (one) | 3,200 | | Sheep's skim milk | 321 |
+| | | | Buttermilk | 300 |
+
+Nothing is made from nothing: 10 L of cow's milk (6,150 kcal) is 1.5 L of cream (3,495) and 8.5 L of skim (2,652), and 1.5 L of cream is a Butter (3,200) and a litre of buttermilk (300). The long-keeping fat from a given herd is half what vanilla's churn gave; the other half is skim milk, which sours as milk does and has to be drunk, cultured or fed to pigs soon.
+
+**The Setting Pan** is a wide, shallow glazed pan (5 L), thrown on the wheel and fired. The fired pan is furniture: place it (vanilla's Place) on a floor, a counter or a table, and pick it up again to carry it; not on a stove, a fridge, a freezer or a sink. Its milk is a plain fluid container: pour into it and out of it as into any container. Its right-click menu shows how the cream is doing and has Skim the Cream. It shows the milk standing in it, and the cream once risen. It can't be picked up while it holds anything. **Setting Pan Info** (its menu, and the main menu's bottom) shows its state at a glance (empty, setting with the hours to go, risen with the cream to skim, skimmed), the cream share it gives (full, any warmth), the milk as a tank with the risen cream as a band on top, and Skim the Cream and Pour Off as buttons; raw milk dragged onto the tank pours in.
+
+**The churn** is a standing dash churn of wood, in place of vanilla's churn bucket (whose build and Churn Butter are hidden; a churn bucket already built does nothing more). It is built as that was: a hammer, 2 planks and 2 nails, no skill, Woodwork XP 10, from the Build menu (Farming). It holds up to 6 L: pour cream in as into any container, or drag a container of cream onto its tank in Churn Info. **Churn Butter** churns all of it, from 1.5 L: a Butter for each 1.5 L, the remainder a smaller Butter (its share of the food and weight), and a litre of buttermilk for each 1.5 L, which stays in the churn, soured if the cream was. Each Butter is its own action (vanilla's churning time each, 2 Cooking XP), so cancelling keeps the Butters made and the cream not yet churned; whatever cream is left then churns, however little. The churn takes only cream, and nothing while buttermilk is in it: **Pour Off** fills an empty container you carry (or pour it out as from any container). Its menu and **Churn Info** show what it holds, how long that keeps where it stands, and what it waits on. It shows its cream or its buttermilk, and can't be picked up while it holds anything.
+
+### 8. Butter that keeps
 
 Vanilla butter keeps for ever. Here it goes rancid by place (TP Core's `PlaceKeeping`, as Fish & Meat's Potted Meat; sandbox **Butter keeps by place**, on by default). Its days are a 15 C cellar's; a colder place counts a day as less, a warmer as more. Store or churned, a Butter gets them the first time it is seen.
 
@@ -234,6 +275,7 @@ Vanilla butter keeps for ever. Here it goes rancid by place (TP Core's `PlaceKee
 - **Salt Butter**: a Butter and a salt (anything tagged salt) make a **Salted Butter**, starting as far into its days as the butter was.
 - **Clarify**: **Put Butter in a Pot** (a butter's right-click menu, a row per vessel, One or All; TP Core's `ItemFluid`): each Butter or Salted Butter goes into an empty Pot, Forged Pot, Saucepan or Copper Saucepan (or one holding melting butter) as a quarter litre of **Butter (Melting)**, 6 to a pot, 2 to a saucepan; no kettle. Kept steaming an hour on any stove or fire it is **Clarified Butter (Melted)**: **Strain Clarified Butter** through a cloth or a Strainer (Cheese Cloth, Dish Towel, Ripped Sheets, Sheet; kept), a quarter litre to a **Clarified Butter**. An hour more steaming burns it: the vessel becomes a burnt **Pot of Butter** / **Saucepan of Butter**, and **Scrape Out Burnt Butter** gives it back. Raw, it can't be poured into another container (Empty throws it away), and goes rancid when its oldest butter would have.
 - **Many at once in the cauldron** (the same route at a bigger size): on a Stone Hearth with TP Core's cauldron, **Put Butter in the Cauldron** (one butter, the oldest, or all you carry, a quarter litre each, up to 240). Kept steaming an hour over a lit fire it is **Clarified Butter (Melted)**: fill any container from the cauldron and **Strain Clarified Butter** through a cloth, a quarter litre to a Clarified Butter. Left raw it goes rancid when its oldest butter would have (Empty the Cauldron). The Stone Hearth window says how it is doing.
+- **A part butter counts for what is left of it**, by its uses (a food's uses are its hunger): a Butter partly used in baking, or the churn's last, smaller one. It salts into that share of a Salted Butter and goes into a pot or the cauldron as that share of a quarter litre (`M.butterShare`; TP Core's pieces take a share each). **Strain Clarified Butter** strains all the container holds at once: a Clarified Butter a quarter litre, the last a smaller one at its share (0.6 L: two and two fifths of one; `M.clarifiedShares`, the recipe's OnCreate; its fluid line asks a token 0.01 L).
 - Every step but scraping a burnt pot takes **Cooking 2**. It never goes off, as Lard. The cauldron never burns. Salted butter clarifies too.
 - Clarified Butter is 0.25 weight with all of the butter's food (the water had none). With Fish & Meat on, Potted Meat seals under it as under Lard.
 - Each butter's clock is `tpdKeep` in its ModData, on the ledger `TraditionalPreservationDairyButter`; a pot's record is TP Core's `tpItemFluid`. The fluids `MeltingButter`, `MeltedClarifiedButter` and `RancidButter` keep their names once the mod is out.
@@ -250,7 +292,7 @@ Vanilla butter keeps for ever. Here it goes rancid by place (TP Core's `PlaceKee
 
 Frost still thaws a yogurt frozen through (Thawed) and wears a starter down (see Frost). The tooltip says how long each keeps where it is. Each one's clock is `tpdYogKeep` in its ModData, on the ledger `TraditionalPreservationDairyYoghurt`.
 
-### 8. Kefir
+### 9. Kefir
 
 Caucasus milk kefir, from grains found as loot (a **Packet of Kefir Grains**: a farm's storage shelves, a Gigamart's farming shelf, very rarely a home fridge or kitchen cupboard). Open it for 10 **Dried Kefir Grains**.
 
@@ -258,13 +300,13 @@ Caucasus milk kefir, from grains found as loot (a **Packet of Kefir Grains**: a 
 - **Speed**: a live grain to every 40 ml (125 for 5 L) ferments it in 24 hours at 18 to 25 C; fewer take longer, more go no faster. Hungry and dried grains count half. By the place's temperature: 0.15 at 4 C, 0.35 at 10, 0.6 at 15, 1.3 at 28, 1.5 at 30 to 35, paused frozen. Indoors in a Kentucky winter it doesn't finish in 3 days (`tools/season_report.lua`).
 - **Grains**: live ones grow a tenth a batch, by the share done at 15 to 28 C (the part-grain stays with the pot); hungry ones come back Live; dried ones come back over 2 batches. They are never made by a recipe and can't be eaten.
 - **Strain Kefir** into empty containers through a Strainer, or a cloth at twice the time; the grains come out with the first strain. **Take Out Kefir Grains** works before the milk goes in.
-- **Kefir** is a fluid: its milk's food less the lactose (cow's about 590 kcal a litre), cow's and sheep's mixed by share, both called Kefir (Fresh). It ages as milk does, from the moment it is ready: **Kefir (Separated)** at about 3 days at 20 C (a little unhappiness), **Kefir (Rotten)** at about 10.
+- **Kefir** is a fluid: its milk's food less the lactose (cow's about 590 kcal a litre), cow's and sheep's mixed by share, both called Kefir (Fresh). Skim milk makes **Kefir (Skim, Fresh)**, the skim's food less the lactose (cow's 287 kcal a litre); a pot of whole and skim milk strains a mix of both. It ages as milk does, from the moment it is ready: **Kefir (Separated)** at about 3 days at 20 C (a little unhappiness), **Kefir (Rotten)** at about 10.
 - **Fresh kefir eases food sickness**, 10 a litre drunk, only while sick, then not again for 3 game hours.
 - **Grains starve out of milk**: on their own, in a pot with no milk, or left in a finished batch (from the moment it is ready), each grain on its own clock. They go **Hungry** at about 2 days and die at about 7 at 20 C, on milk's curve: a fridge about 5 times as long, frozen they don't starve (but frost turns them Hungry: see Frost). A place over 35 C turns live grains Hungry, over 45 C kills them. The name says the state: *Kefir Grains (Live)*, *(Hungry)*, *(Reviving)*, *(Dead)*. Grains coming back from dried don't go Hungry, but die at 7 days.
 - **Dry them on TP Core's Drying Cloth** (a Sheet and 2 Stones in the inventory: right-click the floor, *Spread Drying Cloth*; TP Core's README, "The Drying Cloth"): right-click it, *Lay Kefir Grains on the Cloth* (One or All, as many as there is room for): a cloth takes fifty grains, or any mix with yeast cakes (a batch takes the room of ten grains); each lay is a lot with its own clock. They dry by the air where the cloth lies, about 2 days at 25 C, 2.5 at 20, 5 at 10, paused frozen, and wait in a shut room for a window. *Take Off the Finished Lots* gives Dried Kefir Grains, to keep or to bring back over 2 batches; taken off early they come back as live grains. Dead grains aren't laid. A Kefir Grains on a Cloth from an older save still dries where it lies, and **Collect Dried Kefir Grains** takes it up as before. The kind is registered in `TraditionalPreservationDairyKefir.lua` (`M.GRAINS_ON_CLOTH`, `M.GRAIN_ROOM` 1 of the cloth's 50), the grains' overlays are tiles 24 to 33.
 - **Separated kefir bakes** as soured milk does: cake batter, muffins and cereal take it in place of milk.
 
-### 9. Frost
+### 10. Frost
 
 Everything here freezes at 0 C, on TP Core's frost ledger by place (`Frost`; sandbox **Frost harms**, on by default). Six hours at or below it in all freeze a thing through (`Frost.THROUGH_HOURS`), and that changes it once:
 
@@ -327,12 +369,26 @@ Volumes, temperatures, cooling times, the setting and culture curves, the crock'
   lives in the container's ModData (`tpFluidAge`, TP Core's key) and on Dairy's weather ledger (`milkOpen` and so on).
 - Any milk bakes, fresh, scalded or soured: vanilla Make Cake Batter, Prepare Muffins and Make Bowl of Cereal take all
   three milks and their scalded and soured twins (`SOUR_BAKING`, `bakingMilks`; TP Core's `Recipes.addFluids` widens
-  their fluid line at `OnInitWorld`). Vanilla took cow's only (cereal sheep's too). Churn Butter and Make Mildew Cure
-  take their milks scalded too, never soured (`SCALDED_ONLY`, `scaldedMilks`): store milk poured out is scalded.
+  their fluid line at `OnInitWorld`). Vanilla took cow's only (cereal sheep's too). Make Mildew Cure takes its milks
+  scalded too, never soured (`SCALDED_ONLY`, `scaldedMilks`): store milk poured out is scalded.
+- Cream rising (`TraditionalPreservationDairyCream.lua`): 24 rising hours, always the full share; a pan counts every
+  unfrozen hour (ledger process `creamRise`, record `hours`), a deep vessel each hour at `DEEP_RISE_CURVE` (1 at 10 C,
+  2/3 at 15 C, 1/2 at 20 C; ledger process `creamDeep`, record `work`). Real gravity creaming took 12 to 36 hours (shallow pans 24 to 36 in a cool dairy, deep cans in
+  cold water about 24); old trials measured about 0.44% fat left in shallow-pan skim and 0.17% in cold deep setting.
+  Heat over about 62 C kills the antibody, and milk held at 63 C for 30 minutes already creamed slowly and
+  incompletely: here scalded milk throws none.
+- Churning (`TraditionalPreservationDairyChurn.lua`, `TPChurnButter`, `TraditionalPreservationDairyButterUI.lua`):
+  entity `Churn`, a 6 L vanilla fluid container; its whitelist (creams and buttermilks, each gone off too, as the milk
+  clock turns them in place) is set from Lua on each look, since a script whitelist resolves fluid names as scripts
+  load; input-locked while it holds buttermilk (TP Core's FluidAgeing unlocks for its swap). One timed action a
+  Butter, the plan from `M.churnPlan`. Vanilla's `Base.ChurnBucket` build and `Base.churn_butter` are hidden at
+  `OnInitWorld`: `needToBeLearn = true` and the `CannotBeResearched` tag (the build list leaves out recipes not
+  learned). Pour Off and the tank's drag use TP Core's `Pour.queue` (vanilla's pour).
 
 ## Engineering notes
 
 - The pot's milk, temperature, starter, stage and set hours live in the station's ModData (`tpdIncubator`), the crock's in `tpdCrock`, and hot milk carried in a container in `tpdCarry` (`ml`, `c`, `hour`, `scalded`). Never rename them once the mod is out.
+- Cream rising: a container's or a Setting Pan's record is `tpdCream` in its ModData (`litres`, `hours`, `work`, `pan`, the ledger marks); a pour that changes the amount starts it again. The Setting Pan is the item `SettingPan`, `ItemType = base:moveable` with `WorldObjectSprite` tile 34 (34 and 35, overlays Milk 36, Cream 38, which name it as their `CustomItem`), and a 5 L `FluidContainer` component in its item script that vanilla's placing moves onto the station and its pick-up back; its milk's age is TP Core's `tpFluidAge` on the object. The fluids `Cream`, `SourCream`, `RottenCream`, `SkimCowMilk`, `SkimSheepMilk`, their `Scalded` and `Sour` twins, `Buttermilk`, `SourButtermilk`, `RottenButtermilk`, `SkimCowKefir`, `SkimSheepKefir` and their `Separated` twins keep their names once the mod is out.
 - Weather is TP Core's shared ledger; a pot catches up hour by hour over the two weeks of kept weather, and the hours before that as one spell.
 - A Jar of Yogurt keeps its jar type in its ModData (`tpdJar`); its portions are its own food values (hunger, calories and so on, which the engine saves), and `tpdFood` marks a jar that has them. `tpdPortion` holds one portion's food, a quarter litre of the batch's milk by its shares (C23). Vanilla Yogurt's script food is set to a cow's milk portion at load, beside its `ReplaceOnUse`. A jar never filled at a pot (a debug spawn) gets a glass jar's four portions of vanilla Yogurt's food (30 kcal each) the first time it is touched. Its weight is a custom weight the engine saves. Vanilla's eat action is wrapped (`complete`, `serverStop`) to relabel the jar and give the empty jar back.
 - Every vanilla Yogurt gets `ReplaceOnUse` = Empty Yogurt Container at load, so eating or oatmeal leaves the cup.
@@ -346,7 +402,7 @@ In debug mode, `TPD.help()` in the Lua console lists commands for testing this m
 ## Known prototype caveats
 
 - **Empty Yogurt Containers can't be made yet**: they come only from eating looted or home-made Yogurt.
-- Vanilla is changed in five places: Yogurt (leaves its cup, has a cow's milk portion's food, and keeps by place), the milk fluids' names ("Cow's Milk (Fresh)"), milk going off, Butter going rancid, and the milk line of five vanilla recipes (Make Cake Batter, Prepare Muffins, Make Bowl of Cereal, Churn Butter, Make Mildew Cure). Another mod that changes the same things may conflict.
+- Vanilla is changed in six places: Yogurt (leaves its cup, has a cow's milk portion's food, and keeps by place), the milk fluids' names ("Cow's Milk (Fresh)"), milk going off, Butter going rancid, the milk line of four vanilla recipes (Make Cake Batter, Prepare Muffins, Make Bowl of Cereal, Make Mildew Cure), and vanilla's churn bucket and Churn Butter hidden for the churn. Another mod that changes the same things may conflict.
 - Several vanilla UI functions are wrapped (the station's right-click entry and the click on a station), so compare them with vanilla after a game update.
 - The tiledef number 5172 must be unique among your active mods.
 - Multiplayer is not supported. This mod is singleplayer only for now.

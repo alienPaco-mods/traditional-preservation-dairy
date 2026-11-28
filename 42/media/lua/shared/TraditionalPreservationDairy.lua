@@ -108,9 +108,24 @@ M.SCALDED_STATE = "Scalded"
 M.SCALDED = {}
 for _, scalded in pairs(M.SCALDED_MILKS) do M.SCALDED[scalded] = true end
 M.STORE_MILK = { ["Base.Milk"] = true, ["Base.MilkBottle"] = true, ["Base.Milk_Personalsized"] = true }
+-- Butter balance: raw milk left still sets its cream (TraditionalPreservationDairyCream), skimmed off as Cream; what
+-- stays is Skim Milk, cow's or sheep's; churning cream leaves Buttermilk. All on the milk clock: each sours to its twin
+-- and rots, skim to its milk's rotten fluid. Skim has a scalded name (the Culturing Pot takes it); scalded cream and
+-- buttermilk keep their names and never sour. Kept apart from SOUR_MILKS, which stays whole milk (baking, churning).
+M.CREAM = "Cream"
+M.BUTTERMILK = "Buttermilk"
+M.SKIM_MILKS = { CowMilk = "SkimCowMilk", SheepMilk = "SkimSheepMilk" }
+M.SOUR_PRODUCTS = { Cream = "SourCream", SkimCowMilk = "SourSkimCowMilk", SkimSheepMilk = "SourSkimSheepMilk",
+    Buttermilk = "SourButtermilk" }
+M.ROTTEN_PRODUCTS = { Cream = "RottenCream", SkimCowMilk = "RottenCowMilk", SkimSheepMilk = "RottenSheepMilk",
+    Buttermilk = "RottenButtermilk" }
+M.SCALDED_SKIMS = { SkimCowMilk = "ScaldedSkimCowMilk", SkimSheepMilk = "ScaldedSkimSheepMilk" }
+for _, scalded in pairs(M.SCALDED_SKIMS) do M.SCALDED[scalded] = true end
 M.SOURED, M.ROTTEN = {}, {}
 for milk, sour in pairs(M.SOUR_MILKS) do M.SOURED[sour], M.ROTTEN[M.ROTTEN_MILKS[milk]] = true, true end
-CauldronFluid.blend("SourCowMilk", "SourSheepMilk", "SourAnimalMilk")
+for product, sour in pairs(M.SOUR_PRODUCTS) do M.SOURED[sour], M.ROTTEN[M.ROTTEN_PRODUCTS[product]] = true, true end
+-- Soured skim is clabber as soured milk is; soured cream and buttermilk are one fluid each.
+CauldronFluid.blend("SourCowMilk", "SourSheepMilk", "SourAnimalMilk", "SourSkimCowMilk", "SourSkimSheepMilk")
 -- Souring speed against 20 C. Mesophilic bacteria: frozen milk stops, a fridge crawls, best near blood heat; past
 -- 50 C the heat starts to kill them.
 local MILK_CURVE = { { 0, 0 }, { 2, 0.12 }, { 4, 0.19 }, { 10, 0.33 }, { 15, 0.5 }, { 20, 1 }, { 25, 1.25 }, { 30, 1.5 },
@@ -131,14 +146,33 @@ M.MILK_FOOD = {
     SheepMilk = { hunger = -0.5, calories = 823, carbohydrates = 23, lipids = 17, proteins = 23 },
     AnimalMilk = { hunger = -0.5, calories = 615, carbohydrates = 46, lipids = 22, proteins = 33 },
 }
+M.MILK_FOOD.SkimCowMilk = { hunger = -0.35, calories = 312, carbohydrates = 49, lipids = 1, proteins = 35 }
+M.MILK_FOOD.SkimSheepMilk = { hunger = -0.35, calories = 321, carbohydrates = 28, lipids = 1, proteins = 28 }
 for milk, scalded in pairs(M.SCALDED_MILKS) do M.MILK_FOOD[scalded] = M.MILK_FOOD[milk] end
+for skim, scalded in pairs(M.SCALDED_SKIMS) do M.MILK_FOOD[scalded] = M.MILK_FOOD[skim] end
 
 -- Items and fluids. Only animal milk sets: a cow's, a sheep's, or the game's generic AnimalMilk (debug spawns and
 -- some loot, which vanilla's own milking and cheese accept as milk). Yogurt is yogurt, so they may share a
 -- cauldron, a container and a pot, as a mixed herd's milk always did. Scalded milk is milk too.
 M.MILKS = { CowMilk = true, SheepMilk = true, AnimalMilk = true }
 for milk, scalded in pairs(M.SCALDED_MILKS) do M.MILKS[scalded] = true end
-CauldronFluid.blend("CowMilk", "SheepMilk", "AnimalMilk", "ScaldedCowMilk", "ScaldedSheepMilk", "ScaldedAnimalMilk")
+-- Skim milk sets and ferments as milk does (real skim yogurt and kefir), with the skim's food (MILK_FOOD).
+M.SKIMS = {}
+for _, skim in pairs(M.SKIM_MILKS) do M.MILKS[skim], M.SKIMS[skim] = true, true end
+for _, scalded in pairs(M.SCALDED_SKIMS) do M.MILKS[scalded], M.SKIMS[scalded] = true, true end
+
+-- True when more than half of a pot's milk (parts: { name = ml or share }) is skim: its yogurt is Yogurt (Skim).
+function M.isSkimParts(parts)
+    local skim, total = 0, 0
+    for name, part in pairs(parts or {}) do
+        total = total + part
+        if M.SKIMS[name] then skim = skim + part end
+    end
+    return total > 0 and skim > total / 2
+end
+-- Skim shares the cauldron with milk: a deep vessel's part skimming leaves the two mixed.
+CauldronFluid.blend("CowMilk", "SheepMilk", "AnimalMilk", "ScaldedCowMilk", "ScaldedSheepMilk", "ScaldedAnimalMilk",
+    "SkimCowMilk", "SkimSheepMilk", "ScaldedSkimCowMilk", "ScaldedSkimSheepMilk")
 M.STARTER = "TraditionalPreservationDairy.ActiveYoghurtStarter"
 M.YOGHURT = "Base.Yoghurt"    -- vanilla's cup of Yogurt
 -- A Jar of Yogurt gives one portion, as much as a Yogurt cup holds, and keeps the rest (M.isStarter).
@@ -163,6 +197,10 @@ M.CROCK_SPRITE = Tiles.CROCK
 M.FACE_COUNT = Tiles.FACE_COUNT
 M.INCUBATOR_OVERLAYS = Tiles.OVERLAYS and Tiles.OVERLAYS.incubator or {}
 M.CROCK_OVERLAYS = Tiles.OVERLAYS and Tiles.OVERLAYS.crock or {}
+M.SETTING_PAN_SPRITE = Tiles.SETTING_PAN
+M.PAN_OVERLAYS = Tiles.OVERLAYS and Tiles.OVERLAYS.pan or {}
+M.CHURN_SPRITE = Tiles.CHURN
+M.CHURN_OVERLAYS = Tiles.OVERLAYS and Tiles.OVERLAYS.churn or {}
 
 function M.spriteName(index)
     return Tiles.PREFIX .. index
@@ -184,8 +222,9 @@ end
 -- Only empty containers take milk or yogurt out, so nothing is ever topped up into a mixture (TP Core's).
 M.isEmptyContainer = Container.isEmptyVessel
 
--- Which station this is ("incubator" or "crock") and which way it faces, or nil for anything else.
-M.stationKind = Station.kinds(Tiles.PREFIX, M.FACE_COUNT, { incubator = M.INCUBATOR_SPRITE, crock = M.CROCK_SPRITE })
+-- Which station this is ("incubator", "crock", "pan" or "churn") and which way it faces, or nil for anything else.
+M.stationKind = Station.kinds(Tiles.PREFIX, M.FACE_COUNT, { incubator = M.INCUBATOR_SPRITE, crock = M.CROCK_SPRITE,
+    pan = M.SETTING_PAN_SPRITE, churn = M.CHURN_SPRITE })
 
 function M.isIncubator(isoObject)
     return M.stationKind(isoObject) == "incubator"
@@ -193,6 +232,17 @@ end
 
 function M.isCrock(isoObject)
     return M.stationKind(isoObject) == "crock"
+end
+
+-- The Setting Pan (butter balance): its milk is a vanilla fluid container on the object (TraditionalPreservationDairyCream).
+function M.isSettingPan(isoObject)
+    return M.stationKind(isoObject) == "pan"
+end
+
+-- The churn (butter balance): its cream and buttermilk are a vanilla fluid container on the object
+-- (TraditionalPreservationDairyChurn).
+function M.isChurn(isoObject)
+    return M.stationKind(isoObject) == "churn"
 end
 
 M.SENSITIVITY = 1
@@ -256,7 +306,10 @@ local PROCESSES = { [CROCK_PROCESS] = function(celsius) return M.cultureRate(cel
     [M.KEFIR_GROW] = function(celsius) return M.kefirGrowRate(celsius) end,
     [M.GRAIN_HOT] = function(celsius) return M.grainHotRate(celsius) end,
     [M.GRAIN_KILL] = function(celsius) return M.grainKillRate(celsius) end,
-    [M.GRAIN_DRY] = function(celsius) return M.grainDryRate(celsius) end }
+    [M.GRAIN_DRY] = function(celsius) return M.grainDryRate(celsius) end,
+    -- Cream rising (TraditionalPreservationDairyCream): hours not frozen, and each at a deep vessel's share.
+    creamRise = function(celsius) return M.creamRiseRate(celsius) end,
+    creamDeep = function(celsius) return M.deepRiseRate(celsius) end }
 
 function M.newLedger(now)
     return Weather.newLedger(now, PROCESSES)
@@ -272,6 +325,18 @@ function M.getHistory()
     return dairyModData.history
 end
 
+-- The milk kind's fluids: whole milk and what the butter balance makes of it, one clock for all (pouring cream back
+-- into milk keeps one age).
+local function merged(a, b)
+    local all = {}
+    for k, v in pairs(a) do all[k] = v end
+    for k, v in pairs(b) do all[k] = v end
+    return all
+end
+M.MILK_TWINS = merged(M.SOUR_MILKS, M.SOUR_PRODUCTS)
+M.MILK_ENDS = merged(M.ROTTEN_MILKS, M.ROTTEN_PRODUCTS)
+M.MILK_SCALDED = merged(M.SCALDED_MILKS, M.SCALDED_SKIMS)
+
 FluidAgeing.register({
     process = M.MILK_PROCESS,
     scaldHeat = CauldronFluid.itemHeat(M.HOT_C),
@@ -279,10 +344,10 @@ FluidAgeing.register({
     rate = M.milkRate,
     turnHours = M.MILK_TURN_HOURS,
     spoilHours = M.MILK_SPOIL_HOURS,
-    fresh = M.SOUR_MILKS,
-    spoiled = M.ROTTEN_MILKS,
+    fresh = M.MILK_TWINS,
+    spoiled = M.MILK_ENDS,
     -- Scalded milk is milk in a state made by heat: it never sours and keeps the plain milk's spoilHours.
-    states = { [M.SCALDED_STATE] = { fluids = M.SCALDED_MILKS, heat = true } },
+    states = { [M.SCALDED_STATE] = { fluids = M.MILK_SCALDED, heat = true } },
     sealed = M.STORE_MILK,
     getLedger = function() return M.getLedger() end,
     enabled = function() return M.MILK_SPOILS end,
@@ -547,9 +612,10 @@ local function collect(batch, now, want)
     if M.stage(batch) ~= "Ready" then return 0 end
     local ml = math.min(want, batch.ml)
     local age, food = M.ageDays(batch, now), M.portionFood(batch)
+    local skim = M.isSkimParts(CauldronFluid.partsOf(batch, 1))
     batch.ml = batch.ml - ml
     if batch.ml <= 0 then clear(batch, BATCH_FIELDS) end
-    return ml, age, food
+    return ml, age, food, skim
 end
 
 -- Fills one jar of the given type to its size.
@@ -810,11 +876,12 @@ Events.OnInitGlobalModData.Add(M.applySandbox)
 
 -- Any milk bakes, and soured milk bakes as fresh does (clabbered milk was the old baker's buttermilk), so vanilla's
 -- cake batter, muffins and cereal take all three milks (vanilla: cow's only, cereal sheep's too), fresh, scalded or
--- soured. Butter and mildew cure want fresh milk and keep their milks, scalded or not: store milk poured out is
--- scalded, so without that they would refuse what they took before. Separated kefir, curds and whey, bakes as soured
--- milk does.
+-- soured. Mildew cure wants fresh milk and keeps its milks, scalded or not: store milk poured out is scalded, so
+-- without that it would refuse what it took before. Separated kefir, curds and whey, bakes as soured milk does, and
+-- skim milk and buttermilk bake as milk, fresh, scalded or soured. Butter churns from cream now
+-- (TraditionalPreservationDairyButter).
 M.SOUR_BAKING = { "Base.MakeCakeBatter", "Base.PrepareMuffins", "Base.MakeBowlOfCereal" }
-M.SCALDED_ONLY = { "Base.churn_butter", "Base.MakeMildewCure" }
+M.SCALDED_ONLY = { "Base.MakeMildewCure" }
 
 -- What a line naming any milk should also take: every milk, its scalded and its soured twin, and separated kefir.
 function M.bakingMilks()
@@ -828,6 +895,14 @@ function M.bakingMilks()
     for _, kefir in pairs(M.SEPARATED_KEFIRS or {}) do separated[#separated + 1] = kefir end
     table.sort(separated)
     for _, kefir in ipairs(separated) do all[#all + 1] = kefir end
+    local skims = {}
+    for _, skim in pairs(M.SKIM_MILKS) do skims[#skims + 1] = skim end
+    table.sort(skims)
+    for _, skim in ipairs(skims) do all[#all + 1] = skim end
+    for _, skim in ipairs(skims) do all[#all + 1] = M.SCALDED_SKIMS[skim] end
+    for _, skim in ipairs(skims) do all[#all + 1] = M.SOUR_PRODUCTS[skim] end
+    all[#all + 1] = M.BUTTERMILK
+    all[#all + 1] = M.SOUR_PRODUCTS[M.BUTTERMILK]
     for milk in pairs(M.SOUR_MILKS) do extra[milk] = all end
     return extra
 end
@@ -853,4 +928,6 @@ Events.OnInitWorld.Add(M.applyBaking)
 require "TraditionalPreservationDairyWrap"
 require "TraditionalPreservationDairyCarry"
 require "TraditionalPreservationDairyButter"
+require "TraditionalPreservationDairyCream"
+require "TraditionalPreservationDairyChurn"
 require "TraditionalPreservationDairyKefir"

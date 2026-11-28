@@ -105,23 +105,25 @@ function COMPLETE.pourOut(self, batch, now)
 end
 
 function COMPLETE.cup(self, batch, now)
-    local ml, age, portion = M.collectCup(batch, now)
+    local ml, age, portion, skim = M.collectCup(batch, now)
     if ml > 0 then
         Action.removeItem(self.item)
         -- The milk's food; the pot's last cup may be short, and holds only what it took.
         local yogurt = give(self, M.YOGHURT)
         yogurt:setAge(age)
         M.setPortions(yogurt, ml / M.CUP_ML, 1, portion)
+        M.markSkim(yogurt, skim)
         self.character:getXp():AddXP(Perks.Cooking, M.COLLECT_XP * ml / 1000)
     end
 end
 
 function COMPLETE.collect(self, batch, now)
     local jarType = self.item:getFullType()
-    local ml, age, portion = M.collectJar(batch, now, jarType)
+    local ml, age, portion, skim = M.collectJar(batch, now, jarType)
     if ml > 0 then
         local jar = give(self, M.YOGHURT_JAR)
         Action.removeItem(self.item)
+        if skim then jar:getModData()[M.SKIM_KEY] = true end
         M.fillJar(jar, jarType, ml, age, portion)
         self.character:getXp():AddXP(Perks.Cooking, M.COLLECT_XP * ml / 1000)
     end

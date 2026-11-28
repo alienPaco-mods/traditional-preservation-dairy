@@ -25,6 +25,45 @@ module TraditionalPreservationDairy
         }
     }
 
+    /* Butter balance: the Setting Pan, as the Lidded Clay Pot: less clay, wide and low. */
+    craftRecipe MakeSettingPan
+    {
+        timedAction = Craft_PotteryWheel,
+        time = 120,
+        Tags = PotteryWheel,
+        SkillRequired = Pottery:2,
+        xpAward = Pottery:20,
+        category = Pottery,
+        inputs
+        {
+            item 4 [Base.Clay],
+            item 1 [*] mode:keep flags[ItemIsFluid;HandcraftOnly],
+            -fluid 0.25 categories[Water] mode:mixture,
+        }
+        outputs
+        {
+            item 1 TraditionalPreservationDairy.SettingPanUnfired,
+        }
+    }
+
+    craftRecipe FireSettingPan
+    {
+        time = 20,
+        timedAction = Making_With_Kiln,
+        Tags = KilnSmall;KilnLarge,
+        category = Pottery,
+        inputs
+        {
+            item 1 [TraditionalPreservationDairy.SettingPanUnfired],
+            item 1 tags[base:startfire],
+            item 1 tags[base:log;base:charcoal],
+        }
+        outputs
+        {
+            item 1 TraditionalPreservationDairy.SettingPan,
+        }
+    }
+
     craftRecipe FireYoghurtPot
     {
         time = 20,
@@ -144,8 +183,9 @@ module TraditionalPreservationDairy
         }
     }
 
-    /* Clarified butter melted in a pot, a saucepan or the Stone Hearth's cauldron, in whatever holds it: a quarter
-       litre strains through a cloth or a Strainer (kept, as the container is) to a Clarified Butter. */
+    /* Clarified butter melted in a pot, a saucepan or the Stone Hearth's cauldron, in whatever holds it, strains
+       through a cloth or a Strainer (kept, as the container is): all of it at once, a Clarified Butter a quarter
+       litre and the last at its share (OnCreate). The fluid line asks only a token amount, so any is enough. */
     craftRecipe StrainClarifiedButter
     {
         timedAction = MixingBowl,
@@ -158,12 +198,13 @@ module TraditionalPreservationDairy
         {
             item 1 [Base.CheeseCloth;Base.DishCloth;Base.RippedSheets;Base.Sheet;Base.Strainer] mode:keep,
             item 1 [*],
-            -fluid 0.25 [MeltedClarifiedButter],
+            -fluid 0.01 [MeltedClarifiedButter],
         }
         outputs
         {
             item 1 TraditionalPreservationDairy.ClarifiedButter,
         }
+        OnCreate = TraditionalPreservationDairy.onStrainClarified,
     }
 
     /* The only way to get the vessel back from burnt butter, its condition kept. */

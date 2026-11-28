@@ -1,0 +1,12 @@
+module Base
+{
+    xuiSkin default
+    {
+        entity ES_Churn
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = Churn,
+            Icon = Item_Churn,
+        }
+    }
+}

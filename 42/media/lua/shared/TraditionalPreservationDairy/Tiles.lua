@@ -9,9 +9,11 @@ return {
         },
     },
     FACE_COUNT = 2,
-    STATIONS = { "traditionalpreservationdairy_01_0", "traditionalpreservationdairy_01_1", "traditionalpreservationdairy_01_2", "traditionalpreservationdairy_01_3" },
+    STATIONS = { "traditionalpreservationdairy_01_0", "traditionalpreservationdairy_01_1", "traditionalpreservationdairy_01_2", "traditionalpreservationdairy_01_3", "traditionalpreservationdairy_01_34", "traditionalpreservationdairy_01_35", "traditionalpreservationdairy_01_40", "traditionalpreservationdairy_01_41" },
     INCUBATOR = 0,
     CROCK = 2,
+    SETTING_PAN = 34,
+    CHURN = 40,
     OVERLAYS = {
         incubator = {
             Cooling = 4,
@@ -25,6 +27,14 @@ return {
             Cultivating = 10,
             Developing = 12,
             Ready = 14,
+        },
+        pan = {
+            Milk = 36,
+            Cream = 38,
+        },
+        churn = {
+            Cream = 42,
+            Buttermilk = 44,
         },
     },
     GRAINS = 24,

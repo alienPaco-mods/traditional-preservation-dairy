@@ -35,7 +35,7 @@ for milk, kefir in pairs(M.KEFIRS) do
     local food, k = M.MILK_FOOD[milk], fluids[kefir]
     check(kefir .. ": its milk's food less the lactose, hunger and thirst as milk",
         k and k.Calories == food.calories - LACTOSE_KCAL and k.Carbohydrates == food.carbohydrates - LACTOSE_G
-        and k.Lipids == food.lipids and k.Proteins == food.proteins and k.HungerChange == -50 and k.ThirstChange == -50
+        and k.Lipids == food.lipids and k.Proteins == food.proteins and k.HungerChange == food.hunger * 100 and k.ThirstChange == -50
         and not k.UnhappyChange and not k.hazardous)
     local separated = fluids[M.SEPARATED_KEFIRS[kefir]]
     check(kefir .. ": separated keeps the food with a little unhappiness, as soured milk",
@@ -133,11 +133,18 @@ for milk, kefir in pairs(M.KEFIRS) do kinds[kefir] = true end
 local count = 0
 for kefir in pairs(kinds) do
     count = count + 1
-    check(kefir .. ": called Kefir (Fresh), (Separated), (Rotten)", names:find('"Fluid_Name_' .. kefir .. '": "Kefir (Fresh)"', 1, true)
-        and names:find('"Fluid_Name_Separated' .. kefir .. '": "Kefir (Separated)"', 1, true)
-        and names:find('"Fluid_Name_Rotten' .. kefir .. '": "Kefir (Rotten)"', 1, true))
+    if kefir:find("^Skim") then
+        -- Skim kefir (butter balance) says so, and rots to its milk's rotten kefir.
+        check(kefir .. ": called Kefir (Skim, Fresh), (Skim, Separated)", names:find('"Fluid_Name_' .. kefir .. '": "Kefir (Skim, Fresh)"', 1, true)
+            and names:find('"Fluid_Name_Separated' .. kefir .. '": "Kefir (Skim, Separated)"', 1, true)
+            and M.ROTTEN_KEFIRS[kefir] == M.ROTTEN_KEFIRS[kefir:gsub("^Skim", "")])
+    else
+        check(kefir .. ": called Kefir (Fresh), (Separated), (Rotten)", names:find('"Fluid_Name_' .. kefir .. '": "Kefir (Fresh)"', 1, true)
+            and names:find('"Fluid_Name_Separated' .. kefir .. '": "Kefir (Separated)"', 1, true)
+            and names:find('"Fluid_Name_Rotten' .. kefir .. '": "Kefir (Rotten)"', 1, true))
+    end
 end
-check("two kefirs only: animal's milk (cow's food) makes the cow's", count == 2 and M.KEFIRS.AnimalMilk == "CowKefir"
+check("four kefirs only, whole and skim: animal's milk (cow's food) makes the cow's", count == 4 and M.KEFIRS.AnimalMilk == "CowKefir"
     and M.MILK_FOOD.AnimalMilk.calories == M.MILK_FOOD.CowMilk.calories and not fluids.AnimalKefir)
 check("scalded milk makes its milk's kefir", M.KEFIRS.ScaldedSheepMilk == "SheepKefir" and M.KEFIRS.ScaldedAnimalMilk == "CowKefir")
 

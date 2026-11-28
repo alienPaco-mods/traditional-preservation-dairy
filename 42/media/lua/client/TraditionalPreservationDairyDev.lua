@@ -16,10 +16,12 @@ function TPD.help()
     say("TPD.weather()        the temperature by place, and how fast milk sets there")
     say("TPD.here()           which place you're standing in (open air, an open roof, indoors, a basement or by a fire)")
     say("TPD.pots()           every loaded Culturing Pot: stage, litres, milk temperature, what's next")
-    say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature)")
+    say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
-    say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh))")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet). TPD.give() lists them")
+    say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire). TPD.give() lists them")
+    say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
+    say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
     say("TPD.ages()           every container of milk you carry: fluid, stage, age, hours to the next stage, place")
@@ -109,8 +111,8 @@ function TPD.fast(hours)
 end
 
 function TPD.milk(litres, celsius, fluid)
-    if fluid and not M.MILKS[fluid] and not M.SEPARATED_KEFIRS[fluid] then
-        return say("Milks: CowMilk, SheepMilk, AnimalMilk; kefirs: CowKefir, SheepKefir")
+    if fluid and not M.MILKS[fluid] and not M.SEPARATED_KEFIRS[fluid] and fluid ~= M.CREAM and fluid ~= M.BUTTERMILK then
+        return say("Milks: CowMilk, SheepMilk, AnimalMilk, SkimCowMilk, SkimSheepMilk; Cream, Buttermilk; kefirs: CowKefir, SheepKefir, SkimCowKefir, SkimSheepKefir")
     end
     local pot = getPlayer():getInventory():AddItem("Base.Pot")
     local container = pot:getFluidContainer()
@@ -146,10 +148,12 @@ local GIVES = {
             FluidAgeing.placeOfItem(item) or FluidAgeing.DEFAULT_PLACE)
         M.keepDrying(item, now)
     end,
+    pan = function(inventory) inventory:AddItem("TraditionalPreservationDairy.SettingPan") end,
+    unfired = function(inventory) inventory:AddItem("TraditionalPreservationDairy.SettingPanUnfired") end,
 }
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
@@ -197,6 +201,27 @@ local KITS = {
             inventory:AddItem("Base.RippedSheets")
             inventory:AddItem("Base.Sheet")
             for _ = 1, 2 do inventory:AddItem("Base.Stone2") end
+        end,
+    },
+    cream = {
+        about = "the butter balance: a Setting Pan to place, buckets of 10 L and 5 L of cow's milk (raw), a bucket of 4 L of sheep's milk, two empty cooking pots and a saucepan to skim into, a jar for buttermilk; place the pan, pour 5 L in, TPD.rise() to set the cream, Skim the Cream (Cooking 1); and a hammer, 2 planks and 2 nails to build the churn (Build menu, Farming) and a bucket of 5 L of cream to churn at once: 4 Butters, the last smaller",
+        give = function(inventory)
+            inventory:AddItem("TraditionalPreservationDairy.SettingPan")
+            inventory:AddItem("Base.Hammer")
+            for _ = 1, 2 do
+                inventory:AddItem("Base.Plank")
+                inventory:AddItem("Base.Nails")
+            end
+            -- Buckets: a cooking pot holds only 1.5 L.
+            for _, fill in ipairs({ { "Base.Bucket", "CowMilk", 10 }, { "Base.Bucket", "CowMilk", 5 },
+                    { "Base.Bucket", "SheepMilk", 4 }, { "Base.Bucket", M.CREAM, 5 } }) do
+                local vessel = inventory:AddItem(fill[1])
+                vessel:getFluidContainer():Empty()
+                vessel:getFluidContainer():addFluid(fill[2], fill[3])
+            end
+            for _, empty in ipairs({ "Base.Pot", "Base.Pot", "Base.Saucepan", "Base.EmptyJar" }) do
+                inventory:AddItem(empty):getFluidContainer():Empty()
+            end
         end,
     },
     wrap = {
@@ -252,10 +277,30 @@ end
 
 -- Every loaded station on by this many hours: an incubator runs them again from the recorded weather, a crock's
 -- stage takes them as hours at the best temperature.
+-- The fluid in every loaded churn and Setting Pan aged hours at where each stands (the milk clock: cream, buttermilk,
+-- milk and skim sour and go off), then redrawn.
+local function ageFluidStations(hours)
+    local now, count = getGameTime():getWorldAgeHours(), 0
+    for _, kind in ipairs({ "churn", "pan" }) do
+        for _, station in ipairs(TraditionalPreservationDairyWorld.stations(kind)) do
+            local keeping = FluidAgeing.forecast(station, now)
+            local fluidAge, fluidKind = FluidAgeing.look(station, now)
+            if keeping and keeping.rate and fluidAge and fluidKind then
+                fluidAge.age = fluidAge.age + hours * keeping.rate
+                FluidAgeing.apply(station:getFluidContainer(), fluidAge, fluidKind)
+                TraditionalPreservationDairyWorld.refresh(station)
+                count = count + 1
+            end
+        end
+    end
+    say(string.format("Aged the fluid in %d churn(s) and Setting Pan(s) by %.1f hours where each stands.", count, hours))
+end
+
 function TPD.age(hours)
     hours = hours or 1
     agePots(hours)
     ageCrocks(hours)
+    ageFluidStations(hours)
     TPD.pots()
     TPD.crocks()
 end
@@ -431,7 +476,7 @@ end
 
 function TPD.tiles()
     local stations = Station.near(getPlayer():getSquare(), TILES_RADIUS, function(isoObject)
-        return M.isIncubator(isoObject) or M.isCrock(isoObject) or M.hasCauldron(isoObject)
+        return M.stationKind(isoObject) ~= nil or M.hasCauldron(isoObject)
     end)
     for _, station in ipairs(stations) do
         local square = station:getSquare()
@@ -448,3 +493,64 @@ function TPD.tiles()
 end
 
 say("Debug commands loaded. Type TPD.help() in the Lua console.")
+
+-- Cream rising (butter balance): each container of raw milk carried, and every loaded Setting Pan.
+local function creamOwners()
+    local owners = {}
+    local items = getPlayer():getInventory():getAllEvalRecurse(function(item) return item:getFluidContainer() ~= nil end)
+    for i = 0, items:size() - 1 do table.insert(owners, items:get(i)) end
+    for _, pan in ipairs(TraditionalPreservationDairyWorld.stations("pan")) do table.insert(owners, pan) end
+    return owners
+end
+
+local function ownerName(owner)
+    if instanceof(owner, "InventoryItem") then return owner:getDisplayName() end
+    return string.format("Setting Pan at %d,%d,%d", owner:getX(), owner:getY(), owner:getZ())
+end
+
+function TPD.cream()
+    local now, count = getGameTime():getWorldAgeHours(), 0
+    for _, owner in ipairs(creamOwners()) do
+        local record, found = M.creamLook(owner, now)
+        if record then
+            count = count + 1
+            local forecast = M.creamForecast(owner, now)
+            say(string.format("%s: %.1f L, %s, %.1f of %d rising hours (%s%s), %s, cream %.2f L",
+                ownerName(owner), record.litres, tostring(M.creamPlaceOf(owner) or record.place), M.creamCount(record),
+                M.CREAM_HOURS, M.creamRisen(record) and "risen" or "rising", record.pan and ", pan" or ", deep",
+                forecast and (forecast.frozen and "frozen: waiting" or string.format("%.0f h to go at %.2f an hour",
+                    forecast.hoursLeft, forecast.rate)) or "?", (M.creamSplit(found, 1))))
+        end
+    end
+    if count == 0 then say("No raw milk carried or in a loaded Setting Pan. Right-click a pan once to start tracking it.") end
+end
+
+-- hours: clock hours more at where each stands, the milk ageing those hours there too (it may sour first, as it would
+-- waiting); none: straight to risen, the milk's age left alone.
+function TPD.rise(hours)
+    local now, ledger, count = getGameTime():getWorldAgeHours(), M.getLedger(), 0
+    for _, owner in ipairs(creamOwners()) do
+        local record = M.creamLook(owner, now)
+        if record then
+            if hours then
+                local keeping = FluidAgeing.forecast(owner, now)
+                local fluidAge, fluidKind = FluidAgeing.look(owner, now)
+                if keeping and keeping.rate and fluidAge and fluidKind then
+                    fluidAge.age = fluidAge.age + hours * keeping.rate
+                    FluidAgeing.apply(owner:getFluidContainer(), fluidAge, fluidKind)
+                end
+                local place = M.creamPlaceOf(owner) or record.place
+                local celsius = place == FluidAgeing.FRIDGE and FluidAgeing.FRIDGE_C or M.placeTemperature(ledger, place)
+                record.hours = record.hours + hours * M.creamRiseRate(celsius)
+                record.work = record.work + hours * M.deepRiseRate(celsius)
+            else
+                record.hours = math.max(record.hours, M.CREAM_HOURS)
+                record.work = math.max(record.work, M.CREAM_HOURS)
+            end
+            count = count + 1
+            if not instanceof(owner, "InventoryItem") then TraditionalPreservationDairyWorld.refresh(owner) end
+        end
+    end
+    say(string.format("Cream %s in %d container(s) and pan(s). TPD.cream() to see them.",
+        hours and ("rose " .. tostring(hours) .. " hours more") or "risen", count))
+end

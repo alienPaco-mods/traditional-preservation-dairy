@@ -242,6 +242,38 @@ Soured milk and yogurt are both milk turned by lactic bacteria. They're not the 
 - **Rotten milk won't do.** By then other things are living in it.
 - **Backslopping** is the old word for starting a batch with a little of the last one. Every yogurt you set from a cup of the last pot is backslopped, and so is every crock you start from soured milk.
 
+### Butter from cream
+
+On a farm, butter never came straight from milk. The milk stood still in a cool dairy until its cream rose; the cream was skimmed off and churned, and the skim milk went to the table, the baking and the pigs. So it goes here. (Vanilla's churn made a Butter from 5 litres of whole milk, more food out than went in.)
+
+1. **Let it stand.** Raw cow's or sheep's milk, fresh or soured, left **untouched for 24 hours** sets its cream. Carry it about if you like, but pour nothing in or out, or the day starts again. Hover the container: *Cream rising: 7 hours to go*, then *Cream risen: skim it*. **Scalded milk throws no cream**: scald for yogurt, keep raw milk for butter.
+2. **Mind the warmth, or use a Setting Pan.** Milk always gives all its cream; warm milk in a bucket just takes longer, and may sour first.
+
+| Where the milk stands | Cream rises in |
+|---|---|
+| **Setting Pan**, anywhere | 24 hours |
+| Bucket or pot at 10 C or colder (winter, a cold cellar, a fridge) | 24 hours |
+| Bucket or pot at 15 C | about 36 hours |
+| Bucket or pot at 20 C or warmer | 48 hours |
+
+   Raw milk sours in about a day and a half in a warm room, so in summer a bucket's cream comes up soured. It still churns; the Setting Pan just beats the souring.
+   Sheep's milk is richer: a quarter of it is cream, so 6 litres in a pan make a Butter.
+3. **Skim the Cream** (right-click the milk or the pan; **Cooking 1**): pick an empty container you carry and the cream goes into it. What stays is **Skim Milk**. If the container is too small, the rest of the cream waits on the skim: skim it again into another.
+4. **Churn** it. Build a **churn** (Build menu, Farming: a hammer, 2 planks, 2 nails; it replaces the old churn bucket), pour in 1.5 to 6 litres of cream, fresh or soured, and right-click it to **Churn Butter**: each **1.5 L of Cream** gives a **Butter** and **1 L of Buttermilk**, and a last bit under 1.5 L a smaller Butter. The buttermilk stays in the churn: **Pour Off** into an empty container before the next cream.
+5. **Use the rest.** Skim Milk and Buttermilk drink and bake like milk, and scalded skim sets into **Yogurt (Skim)** in the Culturing Pot or ferments into **Kefir (Skim, Fresh)**, with about half the calories of whole milk's. They go off on the milk clock: drink them, culture them or feed them to the pigs.
+
+| Per litre | Calories |
+|---|---|
+| Cow's milk / sheep's milk | 615 / 823 |
+| Cream | 2,330 |
+| Skim milk, cow's / sheep's | 312 / 321 |
+| Buttermilk | 300 |
+| (a Butter) | 3,200 |
+
+**The Setting Pan.** Throw it on the pottery wheel (Pottery 2, 4 Clay and a little water), fire it in a kiln, and place it like furniture on a floor, a counter or a table. Pour up to 5 litres of raw milk in as into any container. In a wide, shallow pan the cream has only a few inches to rise, so it gives the full share even in a July kitchen. Its menu says how the cream is doing.
+
+> *Margin note:* why does cold milk cream better in a deep can? Raw milk carries an antibody that sticks its fat globules together when it is cold, and a clump rises far faster than a lone globule. Above about 20 C the clumping stops, and the cream creeps up on its own. Victorian dairies set milk in shallow pans in a cool room for a day or a day and a half; the American "deep setting" can, stood in ice water, got even more of the cream out. Heat the milk past about 63 C and the antibody is gone: pasteurised milk barely throws a cream line at all.
+
 ### Butter
 
 Vanilla butter keeps for ever. Here it goes **rancid**, as real butter does: fresh for about a month in a cool cellar, much less in a warm kitchen. Store butter and churned butter alike.
@@ -442,12 +474,14 @@ Kefir is a fluid, poured, drunk and carried as milk is. It is its milk less the 
 |---|---|---|---|---|
 | **Culturing Pot** | Pottery; floor | none | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine | none |
 | **Starter Culture Crock** | Pottery; floor, counter or table | Cooking 4 | 1 Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot, 1 Ripped Sheet, 1 Twine | Cooking 10 |
+| **Setting Pan** | Pottery; floor, counter or table | none | 1 Setting Pan | none |
 
 The Stone Hearth and the Forged Cauldron are in the Quick Start and TP Core's guide.
 
 | Item | Made | Skill | XP |
 |---|---|---|---|
 | **Lidded Clay Pot** | pottery wheel, 6 Clay + a little water, then the kiln | Pottery 2 | Pottery 20 |
+| **Setting Pan** | pottery wheel, 4 Clay + a little water, then the kiln | Pottery 2 | Pottery 20 |
 | **Wrapped Clay Pot** | crafting menu (Cooking): Lidded Clay Pot + Sheet + Twine | | |
 | **Wrapped Pot, Jar or Bucket** | crafting menu (Cooking), **Wrap**: an empty cooking pot, forged pot, jar, ceramic jar or bucket + Sheet + Twine. It keeps its own capacity, and looks bundled in towels: in your bag and on the floor | | |
 
@@ -455,8 +489,9 @@ The Stone Hearth and the Forged Cauldron are in the Quick Start and TP Core's gu
 |---|---|
 | Each litre of yogurt collected | Cooking 2 (a cup earns a quarter) |
 | Collecting the crock's starters | Cooking 2 |
+| Skimming the cream (Cooking 1 needed) | Cooking 2 |
 
-You can walk through the Culturing Pot and the crock. **Culturing Pot Info** and **Starter Culture Crock Info** (in the menu) show the stage, contents, temperature, place, progress, working speed and the time to the next change. A kefir pot's also shows its grains, what they count for, and the speed they give this milk.
+You can walk through the Culturing Pot, the crock and the Setting Pan. **Culturing Pot Info** and **Starter Culture Crock Info** (in the menu) show the stage, contents, temperature, place, progress, working speed and the time to the next change. A kefir pot's also shows its grains, what they count for, and the speed they give this milk.
 
 ### What the stations show
 
@@ -686,9 +721,11 @@ Each process laid out as the game's planting seasons: the months it works unheat
 | `TPD.pots()` | Every loaded Culturing Pot: stage, litres, milk temperature, what's next; a kefir pot's grains, speed and hours to ready. |
 | `TPD.age(hours)` | Moves every loaded Culturing Pot and crock on by this many hours (1 if left out): a Culturing Pot replays the recorded weather, a crock's stage takes them as hours at the best temperature. |
 | `TPD.fast(hours)` | Test timer for setting. `TPD.fast()` goes back to the sandbox time. |
-| `TPD.milk(litres, c, fluid)` | A cooking pot of milk (default 5 L of cow's), at c degrees if given; fluid `"SheepMilk"` or `"AnimalMilk"` for the others, `"CowKefir"` or `"SheepKefir"` for kefir. At 85 C or more it counts as having had its 20-minute hold. |
-| `TPD.give(name, n, option)` | Spawns `jar` (a full Jar of Yogurt; option `"clay"` or `"glazed"`), `starter`, `cup`, `butter`, `salted`, `clarified`, `packet` (of kefir grains), `dried`, `grains` (live) or `cloth` (an older save's 10 grains drying); no name lists them. |
-| `TPD.kit(kind)` | What a test needs: yogurt (default), `"crock"`, `"wrap"`, `"butter"` (nine Butter, a Salt, a pot, a saucepan, a Ripped Sheet, a burnt pot) or `"kefir"` (a packet, 25 live grains, 2 L of kefir, 1 L of milk, a Strainer, a Ripped Sheet); `"?"` lists them. |
+| `TPD.milk(litres, c, fluid)` | A cooking pot of milk (default 5 L of cow's), at c degrees if given; fluid `"SheepMilk"` or `"AnimalMilk"` for the others, `"SkimCowMilk"`, `"SkimSheepMilk"`, `"Cream"` or `"Buttermilk"`, `"CowKefir"` or `"SheepKefir"` for kefir (`"SkimCowKefir"`, `"SkimSheepKefir"`). At 85 C or more it counts as having had its 20-minute hold. |
+| `TPD.give(name, n, option)` | Spawns `jar` (a full Jar of Yogurt; option `"clay"` or `"glazed"`), `starter`, `cup`, `butter`, `salted`, `clarified`, `packet` (of kefir grains), `dried`, `grains` (live), `cloth` (an older save's 10 grains drying), `pan` (a Setting Pan to build) or `unfired`; no name lists them. |
+| `TPD.kit(kind)` | What a test needs: yogurt (default), `"crock"`, `"wrap"`, `"butter"` (nine Butter, a Salt, a pot, a saucepan, a Ripped Sheet, a burnt pot) `"kefir"` (a packet, 25 live grains, 2 L of kefir, 1 L of milk, a Strainer, a Ripped Sheet) or `"cream"` (a Setting Pan, 10 L and 5 L of cow's milk, 4 L of sheep's, empty pots, a saucepan and a jar); `"?"` lists them. |
+| `TPD.cream()` | The cream rising in each container of raw milk you carry and every loaded Setting Pan: its rising hours, the hours to go and speed where it stands, litres of cream. |
+| `TPD.rise(hours)` | Their cream rises this many clock hours more, at the speed where each stands; with no number, straight to risen. |
 | `TPD.crocks()` | Every loaded crock: stage, progress, place. |
 | `TPD.ages()` | Each container of milk or kefir you carry: fluid, stage, age, hours to the next stage, place. |
 | `TPD.sour(hours)` | Ages the milk and kefir you carry by this many hours at 20 C (36 if left out: one souring). Kefir separates at 72, rots at 240. |

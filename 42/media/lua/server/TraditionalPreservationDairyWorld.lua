@@ -12,6 +12,7 @@ local Weather = require "TraditionalPreservationCore/Weather"
 local Tiles = require "TraditionalPreservationDairy/Tiles"
 local log = require "TraditionalPreservationCore/Log"
 local Pour = require "TraditionalPreservationCore/Pour"
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 
 -- Each pot stage has its own look, by its name (M.INCUBATOR_OVERLAYS): an empty pot has its lid on the floor, one too
 -- cold for a starter has it slid half off. A crock waiting for its feed still shows the cloth.
@@ -69,9 +70,40 @@ local function walkThrough(station)
     end
 end
 
+-- The Setting Pan: its milk's age (TP Core's FluidAgeing) and cream brought up to now; it shows milk, or its cream
+-- risen. A pan with no milk-kind fluid shows bare.
+function World.updatePan(station, now)
+    now = now or getGameTime():getWorldAgeHours()
+    FluidAgeing.look(station, now)
+    local record = M.creamLook(station, now)
+    if (record and M.creamRisen(record)) or M.creamRestIn(station:getFluidContainer()) then return "Cream" end
+    local container = station:getFluidContainer()
+    if container and not container:isEmpty() then return "Milk" end
+    return nil
+end
+
+-- The churn: its fluid's age brought up to now and its fluid rules set again (TraditionalPreservationDairyChurn); it
+-- shows its cream while it holds more cream than buttermilk, else the buttermilk, bare when empty.
+function World.updateChurn(station, now)
+    now = now or getGameTime():getWorldAgeHours()
+    FluidAgeing.look(station, now)
+    local container = station:getFluidContainer()
+    M.fitChurn(container)
+    local held = M.churnContents(container)
+    if held.total <= 0.001 then return nil end
+    if held.cream + held.rotten >= held.buttermilk then return "Cream" end
+    return "Buttermilk"
+end
+
 local function refresh(station, sessionState)
     local overlay
-    if sessionState.crock then
+    if sessionState.kind == "pan" then
+        local stage = World.updatePan(station)
+        overlay = stage and M.PAN_OVERLAYS[stage]
+    elseif sessionState.kind == "churn" then
+        local stage = World.updateChurn(station)
+        overlay = stage and M.CHURN_OVERLAYS[stage]
+    elseif sessionState.crock then
         overlay = M.CROCK_OVERLAYS[CROCK_SPRITES[M.crockStage(World.updateCrock(station))]]
     else
         local batch = World.updateIncubator(station, getGameTime():getWorldAgeHours())
@@ -88,7 +120,7 @@ end
 local function newSessionState(station)
     local kind, face = M.stationKind(station)
     if not kind then return nil end
-    return { faceIndex = face, crock = kind == "crock" }
+    return { faceIndex = face, crock = kind == "crock", kind = kind }
 end
 
 -- A pot or crock just built or put down isn't known to the map loader, and its bare base must never show, so the
@@ -103,11 +135,44 @@ function World.refresh(station)
     if sessionState then refresh(station, sessionState) end
 end
 
--- Every tracked station of the kind that is loaded, for the dev console: incubators, or crocks if crock is true.
+-- A Setting Pan redraws as its milk changes: skimmed (TPSkimCream), or poured into or out of with vanilla's pour.
+function M.afterPanChange(station)
+    if M.isSettingPan(station) then World.refresh(station) end
+end
+
+-- A churn redraws and sets its fluid rules again as its fluid changes: churned (TPChurnButter), or poured into or out
+-- of (pouring the buttermilk off unlocks it for cream).
+function M.afterChurnChange(station)
+    if M.isChurn(station) then World.refresh(station) end
+end
+
+-- A pour's side that is a Setting Pan or a churn.
+local function stationOf(fluidObject)
+    local owner = fluidObject and fluidObject:getOwner()
+    if not owner or instanceof(owner, "InventoryItem") then return nil end
+    local kind = M.stationKind(owner)
+    return (kind == "pan" or kind == "churn") and owner or nil
+end
+
+local function afterStationPour(action)
+    for _, side in ipairs({ action.source, action.target }) do
+        local station = stationOf(side)
+        if station then World.refresh(station) end
+    end
+end
+
+Pour.after("stop", afterStationPour)
+Pour.after("complete", afterStationPour)
+
+-- Every tracked station of the kind that is loaded, for the dev console: incubators, or crocks if crock is true, or
+-- Setting Pans if crock is "pan", churns if "churn".
 function World.stations(crock)
+    local kind = (crock == "pan" or crock == "churn") and crock or (crock and "crock" or "incubator")
     local stations = {}
     for station, sessionState in pairs(tracker.tracked) do
-        if Station.isLoaded(station) and sessionState.crock == (crock or false) then table.insert(stations, station) end
+        if Station.isLoaded(station) and (sessionState.kind or (sessionState.crock and "crock" or "incubator")) == kind then
+            table.insert(stations, station)
+        end
     end
     return stations
 end
@@ -168,6 +233,8 @@ Weather.onReading(function(now, climate)
     M.YOGHURT_KEEPER.recordWeather(now, climate:getTemperature())
     -- Kefir a player carries catches up on its frost (TP Core records the frost ledger itself).
     Station.eachPlayer(function(player) M.keepKefirFrostIn(player:getInventory(), now) end)
+    -- Milk a player carries keeps its cream rising up to date (TraditionalPreservationDairyCream).
+    Station.eachPlayer(function(player) M.creamLookIn(player:getInventory(), now) end)
 end)
 
 -- A vanilla pour carries the heat: what goes in mixes, by volume, with what was there, so a pot just off the stove

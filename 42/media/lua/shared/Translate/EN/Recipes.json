@@ -18,5 +18,10 @@
   "StrainClarifiedButter": "Strain Clarified Butter",
   "TraditionalPreservationDairy.StrainClarifiedButter": "Strain Clarified Butter",
   "OpenKefirGrainsPacket": "Open Packet of Kefir Grains",
-  "TraditionalPreservationDairy.OpenKefirGrainsPacket": "Open Packet of Kefir Grains"
+  "TraditionalPreservationDairy.OpenKefirGrainsPacket": "Open Packet of Kefir Grains",
+  "SettingPan": "Setting Pan",
+  "MakeSettingPan": "Make Setting Pan",
+  "FireSettingPan": "Fire Setting Pan",
+  "Churn": "Churn",
+  "TraditionalPreservationDairy.Churn": "Churn"
 }

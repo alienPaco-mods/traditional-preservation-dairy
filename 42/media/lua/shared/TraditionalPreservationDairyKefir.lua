@@ -18,10 +18,16 @@ local Drink = require "TraditionalPreservationCore/Drink"
 local Frost = require "TraditionalPreservationCore/Frost"
 
 -- Kefir fluids: each milk (scalded too) to the kefir it makes; each kefir to its separated and rotten ones.
+-- Skim milk (butter balance) makes skim kefir, its own fluid so its food is the skim's; a pot of whole and skim milk
+-- strains a mix of both.
 M.KEFIRS = { CowMilk = "CowKefir", SheepMilk = "SheepKefir", AnimalMilk = "CowKefir",
-    ScaldedCowMilk = "CowKefir", ScaldedSheepMilk = "SheepKefir", ScaldedAnimalMilk = "CowKefir" }
-M.SEPARATED_KEFIRS = { CowKefir = "SeparatedCowKefir", SheepKefir = "SeparatedSheepKefir" }
-M.ROTTEN_KEFIRS = { CowKefir = "RottenCowKefir", SheepKefir = "RottenSheepKefir" }
+    ScaldedCowMilk = "CowKefir", ScaldedSheepMilk = "SheepKefir", ScaldedAnimalMilk = "CowKefir",
+    SkimCowMilk = "SkimCowKefir", ScaldedSkimCowMilk = "SkimCowKefir", SkimSheepMilk = "SkimSheepKefir",
+    ScaldedSkimSheepMilk = "SkimSheepKefir" }
+M.SEPARATED_KEFIRS = { CowKefir = "SeparatedCowKefir", SheepKefir = "SeparatedSheepKefir",
+    SkimCowKefir = "SeparatedSkimCowKefir", SkimSheepKefir = "SeparatedSkimSheepKefir" }
+M.ROTTEN_KEFIRS = { CowKefir = "RottenCowKefir", SheepKefir = "RottenSheepKefir", SkimCowKefir = "RottenCowKefir",
+    SkimSheepKefir = "RottenSheepKefir" }
 -- Hours at 20 C (milk's curve: a fridge about 5 times as long, a 15 C basement twice).
 M.KEFIR_SEPARATE_HOURS = 72
 M.KEFIR_ROT_HOURS = 240

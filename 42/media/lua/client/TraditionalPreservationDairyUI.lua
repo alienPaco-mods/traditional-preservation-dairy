@@ -9,6 +9,8 @@ require "TimedActions/TPStarterCrock"
 require "TimedActions/TPFillYoghurtCup"
 require "TimedActions/TPKefirIncubator"
 require "TimedActions/TPKefirGrains"
+require "TimedActions/TPSkimCream"
+local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local UI = require "TraditionalPreservationCore/UI"
 local Cauldron = require "TraditionalPreservationCore/Cauldron"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
@@ -692,7 +694,7 @@ end
 function PotWindow.open(playerObj, station)
     InfoWindow.open(PotWindow, playerObj, station)
 end
-StationReport.add(PotWindow, function(isoObject) return M.stationKind(isoObject) and not M.isCrock(isoObject) and isoObject or nil end)
+StationReport.add(PotWindow, function(isoObject) return M.isIncubator(isoObject) and isoObject or nil end)
 
 -- Days since it set, and how long it stays fresh: the jar's own shelf life, which the age carries into.
 local function ageText(batch)
@@ -1372,15 +1374,24 @@ end
 
 -- Clicking a pot opens Incubator Info, and clicking a crock Crock Info, as clicking a door opens it (a Stone Hearth's click
 -- is TP Core's).
--- The crock stands on a counter or a table, never on a stove, a fridge or a freezer.
-local crockFaces = {}
-for face = 0, M.FACE_COUNT - 1 do crockFaces[M.spriteName(M.CROCK_SPRITE + face)] = true end
-UI.offAppliances(crockFaces)
+-- The crock and the Setting Pan stand on a counter or a table, never on a stove, a fridge, a freezer or a sink, when
+-- put down as when built (the entity's OnIsValid).
+local tableTopFaces = {}
+for face = 0, M.FACE_COUNT - 1 do
+    tableTopFaces[M.spriteName(M.CROCK_SPRITE + face)] = true
+    tableTopFaces[M.spriteName(M.SETTING_PAN_SPRITE + face)] = true
+end
+UI.offAppliances(tableTopFaces)
 -- A pot or crock with anything in it stays where it is: milk, a starter, kefir grains or a culture, its time goes by
 -- its place (user, 2026-11-19: no station is moved mid-process; hot milk travels in a Wrapped Clay Pot, an item).
 -- Empty, it picks up as any moveable.
 UI.keepInPlace(function(isoObject)
     local kind = M.stationKind(isoObject)
+    -- A Setting Pan or a churn holding anything: its fluid is in its fluid container, not its movableData.
+    if kind == "pan" or kind == "churn" then
+        local container = isoObject:getFluidContainer()
+        return (container ~= nil and not container:isEmpty()) or nil
+    end
     if not kind or not isoObject:hasModData() then return nil end
     local movableData = isoObject:getModData().movableData
     if kind == "crock" then
@@ -1393,23 +1404,142 @@ end)
 -- No station, the incubator or the crock, is put down in front of a door (TP Core's Doors).
 UI.keepDoorsFree(Tiles.STATIONS)
 
+-- Skim the Cream (butter balance, TraditionalPreservationDairyCream): on a container of raw milk, or a Setting Pan,
+-- whose cream has risen, one row a carried empty container to skim into, biggest first. Cooking 1. Greyed with the
+-- hours still to go while it rises.
+local CREAM_ICON = "media/textures/Item_SettingPan.png"
+local PAN_ICON = "media/textures/Item_SettingPanStation.png"
+
+local function onSkimCream(playerObj, source, target)
+    if instanceof(source, "InventoryItem") then
+        ISInventoryPaneContextMenu.transferIfNeeded(playerObj, source)
+    elseif not ISEntityUI.WalkToEntity(playerObj, source) then
+        return
+    end
+    ISInventoryPaneContextMenu.transferIfNeeded(playerObj, target)
+    ISTimedActionQueue.add(TPSkimCream:new(playerObj, source, target))
+end
+
+-- The Skim the Cream row (with its submenu) for source, an item or a Setting Pan; nil when it holds no raw milk.
+-- One row a container to skim into (Skim the Cream's submenu, the Setting Pan window's button).
+local function addSkimTargets(menu, playerObj, source, forecast, targets)
+    for _, target in ipairs(targets) do
+        local capacity = target:getFluidContainer():getCapacity()
+        local row = menu:addOption(say("ContextMenu_TraditionalPreservationDairy_SkimInto", UI.itemName(target),
+            litresText(math.min(forecast.litres, capacity) * 1000)), playerObj, onSkimCream, source, target)
+        row.itemForTexture = target
+        if capacity < forecast.litres then
+            tooltipFor(row, say("IGUI_TraditionalPreservationDairy_SkimPart", litresText(forecast.litres * 1000)))
+        end
+    end
+end
+
+-- "Cream rising: 30 hours to go" at the speed where it stands now, or that it waits frozen.
+local function creamRisingText(forecast)
+    if forecast.frozen then return getText("IGUI_TraditionalPreservationDairy_CreamFrozen") end
+    return say("IGUI_TraditionalPreservationDairy_CreamRising", hoursText(forecast.hoursLeft))
+end
+
+-- Whether source's cream can be skimmed now: its forecast (nil: no raw milk in it), then the reason it can't (finished
+-- text) or nil and the containers to skim into, biggest first.
+local function skimCheck(playerObj, source)
+    local forecast = M.creamForecast(source, now())
+    if not forecast then return nil end
+    if not forecast.risen then return forecast, creamRisingText(forecast) end
+    if playerObj:getPerkLevel(Perks.Cooking) < M.SKIM_SKILL then return forecast, getText("IGUI_TraditionalPreservationDairy_SkimSkill") end
+    local targets = findItems(playerObj, function(item)
+        local container = item ~= source and item:getFluidContainer()
+        return container ~= nil and container ~= false and container:isEmpty() and container:getCapacity() > 0 and container:canPlayerEmpty()
+    end)
+    if #targets == 0 then return forecast, getText("IGUI_TraditionalPreservationDairy_SkimNoContainer") end
+    table.sort(targets, function(a, b) return a:getFluidContainer():getCapacity() > b:getFluidContainer():getCapacity() end)
+    return forecast, nil, targets
+end
+
+local function addSkimOption(menu, playerObj, source)
+    local forecast, reason, targets = skimCheck(playerObj, source)
+    if not forecast then return nil end
+    local option = menu:addOption(getText("ContextMenu_TraditionalPreservationDairy_SkimCream"))
+    option.iconTexture = getTexture(CREAM_ICON)
+    if reason then
+        disableWith(option, reason)
+        return option
+    end
+    local sub = menu:getNew(menu)
+    menu:addSubMenu(option, sub)
+    addSkimTargets(sub, playerObj, source, forecast, targets)
+    return option
+end
+
+-- The Setting Pan's menu: its state (empty, milk standing, cream rising, risen, skimmed milk), and Skim the Cream.
+-- Pouring milk in and out is vanilla's (the pan is a fluid container).
+local function panStatus(station)
+    local container = station:getFluidContainer()
+    if not container or container:isEmpty() then return getText("IGUI_TraditionalPreservationDairy_PanEmpty") end
+    local forecast = M.creamForecast(station, now())
+    if not forecast then return getText("IGUI_TraditionalPreservationDairy_PanNoCream") end
+    if forecast.risen then return say("IGUI_TraditionalPreservationDairy_CreamRisen", litresText(forecast.litres * 1000)) end
+    return creamRisingText(forecast)
+end
+
+-- For the Setting Pan window (TraditionalPreservationDairyButterUI): Skim the Cream's check and its rows.
+TraditionalPreservationDairyUI.skimCheck = skimCheck
+TraditionalPreservationDairyUI.addSkimTargets = addSkimTargets
+
+local function addPanMenu(context, playerObj, station)
+    if TraditionalPreservationDairyWorld and TraditionalPreservationDairyWorld.updatePan then
+        TraditionalPreservationDairyWorld.updatePan(station)
+    else
+        M.creamLook(station, now())
+    end
+    local option = context:addOption(getText("IGUI_CraftingWindow_SettingPan"))
+    option.iconTexture = getTexture(PAN_ICON)
+    local menu = context:getNew(context)
+    context:addSubMenu(option, menu)
+    local status = menu:addOption(panStatus(station))
+    status.isDisabled = true
+    tooltipFor(status, getText("IGUI_TraditionalPreservationDairy_PanHelp"))
+    local ButterUI = TraditionalPreservationDairyButterUI
+    local info = menu:addOption(getText("ContextMenu_TraditionalPreservationDairy_PanInfo"), playerObj, ButterUI.PanWindow.open, station)
+    info.iconTexture = getTexture(PAN_ICON)
+    UI.topInfo(context, getText("ContextMenu_TraditionalPreservationDairy_PanInfo"), getTexture(PAN_ICON), playerObj,
+        ButterUI.PanWindow.open, station)
+    addSkimOption(menu, playerObj, station)
+    ButterUI.addPourOffOption(menu, playerObj, station)
+end
+
 -- Every pot and crock the click took in gets its own menu. With more than one, each is named with its status
--- ("Culturing Pot (Cooling: 2.0 L at 60 C)"), so the player picks the right one.
+-- ("Culturing Pot (Cooling: 2.0 L at 60 C)"), so the player picks the right one. The click hands over only the object
+-- under the pointer, and a table-top station raised onto a counter never is (in game 2026-11-28: a click on a Setting
+-- Pan gave only the counter), so the squares clicked are looked through too, as vanilla's own fluid row does.
 local function onFillContextMenu(playerNum, context, worldobjects, test)
-    local stations, seen = {}, {}
-    for _, isoObject in ipairs(worldobjects) do
+    local stations, seen, squares = {}, {}, {}
+    local function consider(isoObject)
         if M.stationKind(isoObject) and not seen[isoObject] then
-            -- Vanilla's probe for a controller's prompt: say there is a menu, do no work.
-            if test then return ISWorldObjectContextMenu.setTest() end
             seen[isoObject] = true
             table.insert(stations, isoObject)
         end
     end
+    for _, isoObject in ipairs(worldobjects) do
+        consider(isoObject)
+        local square = isoObject.getSquare and isoObject:getSquare()
+        if square and square.getObjects then squares[square] = true end
+    end
+    for square in pairs(squares) do
+        local isoObjects = square:getObjects()
+        for index = 0, isoObjects:size() - 1 do consider(isoObjects:get(index)) end
+    end
+    -- Vanilla's probe for a controller's prompt: say there is a menu, do no work.
+    if #stations > 0 and test then return ISWorldObjectContextMenu.setTest() end
     local playerObj = getSpecificPlayer(playerNum)
     for _, station in ipairs(stations) do
         -- A station built or placed this session isn't tracked until its area reloads, so its menu starts it.
         TraditionalPreservationDairyWorld.track(station)
-        if M.isCrock(station) then
+        if M.isSettingPan(station) then
+            addPanMenu(context, playerObj, station)
+        elseif M.isChurn(station) then
+            TraditionalPreservationDairyButterUI.addMenu(context, playerObj, station)
+        elseif M.isCrock(station) then
             addCrockMenu(context, playerObj, station, #stations > 1)
         else
             addIncubatorMenu(context, playerObj, station, #stations > 1)
@@ -1454,6 +1584,28 @@ local function onFillInventoryMenu(playerNum, context, items)
 end
 
 Events.OnFillInventoryObjectContextMenu.Add(onFillInventoryMenu)
+
+local function onFillCreamMenu(playerNum, context, items)
+    -- Raw milk setting its cream, or the cream a smaller container left on its skim.
+    local source = UI.firstSelected(items, function(item)
+        local container = item:getFluidContainer()
+        return M.wholeMilkIn(container) ~= nil or M.creamRestIn(container) ~= nil
+    end)
+    if not source then return end
+    M.creamLook(source, now())
+    addSkimOption(context, getSpecificPlayer(playerNum), source)
+end
+
+Events.OnFillInventoryObjectContextMenu.Add(onFillCreamMenu)
+
+-- The tooltip of a container of raw milk: its cream rising, or risen and how much.
+ItemTooltip.add(function(item)
+    if not item.getFluidContainer or not item:getFluidContainer() or not KeepingTooltip.shown() then return nil end
+    local forecast = M.creamForecast(item)
+    if not forecast then return nil end
+    if not forecast.risen then return creamRisingText(forecast) end
+    return say("IGUI_TraditionalPreservationDairy_CreamRisen", litresText(forecast.litres * 1000))
+end)
 
 -- Kefir grains dry on TP Core's Drying Cloth (its own menu lays them). A Kefir Grains on a Cloth from an old save is
 -- still collected here once dry: Collect Dried Kefir Grains.
@@ -1510,11 +1662,17 @@ PlaceKeepingUI.watch({ keep = M.keepFrost }, M.FROST_FOODS)
 Events.OnRefreshInventoryWindowContainers.Add(function(page, reason)
     if reason ~= "end" or page.onCharacter then return end
     local now = getGameTime():getWorldAgeHours()
-    for _, button in ipairs(page.backpacks or {}) do M.keepKefirFrostIn(button.inventory, now) end
+    for _, button in ipairs(page.backpacks or {}) do
+        M.keepKefirFrostIn(button.inventory, now)
+        M.creamLookIn(button.inventory, now)
+    end
 end)
 
 Transfer.before(function(_, item)
-    if item:getFluidContainer() then M.keepKefirFrost(item, getGameTime():getWorldAgeHours()) end
+    if not item:getFluidContainer() then return end
+    local now = getGameTime():getWorldAgeHours()
+    M.keepKefirFrost(item, now)
+    M.creamLook(item, now)
 end)
 
 -- Every step of clarifying takes Cooking 2.
@@ -1529,6 +1687,7 @@ CauldronUI.addPieces({
     icon = "Item_Butter",
     pieceMl = M.BUTTER_PIECE_ML,
     hoursLeft = M.butterHoursLeft,
+    share = M.butterShare,
     fluidRows = { { fluid = M.MELTING_BUTTER, items = M.CAULDRON_BUTTERS, label = function(count)
         return getText("ContextMenu_TraditionalPreservationDairy_ButterPieces", tostring(count))
     end } },
@@ -1548,6 +1707,7 @@ ItemFluidUI.addPieces({
     fluid = M.MELTING_BUTTER,
     pieceMl = M.BUTTER_PIECE_ML,
     hoursLeft = M.butterHoursLeft,
+    share = M.butterShare,
     vessels = M.BUTTER_VESSELS,
     label = function(pot, count)
         return getText("ContextMenu_TraditionalPreservationDairy_ButterPotRow", pot:getDisplayName(), tostring(count))

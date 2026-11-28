@@ -57,6 +57,40 @@ module TraditionalPreservationDairy
         scale = 0.336,
     }
 
+    /* Butter balance: a wide, shallow milk pan, glazed inside, thrown on the wheel (Pottery 2) and fired. Fired, it is
+       furniture straight out of the kiln (as vanilla's tanned hides are rugs): placed with vanilla's Place on a floor,
+       counter or table it is the Setting Pan station (tiles 34-35, which name this item as their CustomItem, so picking
+       it up gives it back), where cream rises the full share at any warmth. Its 5 L fluid container is in this script:
+       placing moves it onto the station, picking up moves it back. */
+    item SettingPanUnfired
+    {
+        DisplayCategory = Material,
+        ItemType = base:normal,
+        Weight = 1.2,
+        Icon = SettingPanUnfired,
+        StaticModel = BowlCraftedUnfired,
+        WorldStaticModel = BowlCraftedUnfired,
+        Tooltip = Tooltip_TraditionalPreservationDairy_SettingPanUnfired,
+    }
+
+    item SettingPan
+    {
+        DisplayCategory = Furniture,
+        ItemType = base:moveable,
+        WorldObjectSprite = traditionalpreservationdairy_01_34,
+        Weight = 1.2,
+        Icon = SettingPan,
+        StaticModel = BowlCraftedFired,
+        WorldStaticModel = BowlCraftedFired,
+        Tooltip = Tooltip_TraditionalPreservationDairy_SettingPan,
+        component FluidContainer
+        {
+            ContainerName = SettingPan,
+            Capacity = 5.0,
+            RainFactor = 0.0,
+        }
+    }
+
     /* Thrown like a vanilla clay pot, but lower and wider, with a lid. Pottery 2. */
     item YoghurtPotUnfired
     {

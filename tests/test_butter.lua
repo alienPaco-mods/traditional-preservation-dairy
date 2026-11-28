@@ -14,7 +14,16 @@ local keeper = M.BUTTER_KEEPER
 
 local function food(fullType, offAge, offAgeMax, age)
     local self = { fullType = fullType, offAge = offAge or 1e9, offAgeMax = offAgeMax or 1e9, age = age or 0, modData = {},
-        weight = 1.3, condition = 10 }
+        weight = 1.3, actual = 1.3, condition = 10, hunger = -0.24, calories = 3200, lipids = 352, carbohydrates = 0, proteins = 0 }
+    for _, name in ipairs({ "HungChange", "Calories", "Carbohydrates", "Lipids", "Proteins" }) do
+        local field = name == "HungChange" and "hunger" or name:lower()
+        self["get" .. name] = function(item) return item[field] end
+        self["set" .. name] = function(item, v) item[field] = v end
+    end
+    function self:setBaseHunger(x) self.baseHunger = x end
+    function self:getActualWeight() return self.actual end
+    function self:getWeight() return self.weight end
+    function self:setWeight(x) self.weight = x end
     function self:getFullType() return self.fullType end
     function self:getOffAge() return self.offAge end
     function self:getOffAgeMax() return self.offAgeMax end
@@ -27,7 +36,7 @@ local function food(fullType, offAge, offAgeMax, age)
     function self:getWorldItem() return nil end
     function self:getDisplayName() return self.fullType end
     function self:getScriptItem() return { getActualWeight = function() return 1.3 end } end
-    function self:setActualWeight(x) self.weight = x end
+    function self:setActualWeight(x) self.actual = x end
     function self:setCustomWeight(x) self.custom = x end
     function self:getCondition() return self.condition end
     function self:setCondition(x) self.condition = x end
@@ -66,11 +75,20 @@ check("clarified butter is not kept: it never spoils", M.BUTTER_DAYS[M.CLARIFIED
 check("a butter half through its fresh days salts half through the salted ones", near(M.carryAge(15, { 30, 45 }, { 90, 120 }), 45))
 check("a stale one as far through the stale days", near(M.carryAge(40, { 30, 45 }, { 90, 120 }), 110))
 check("a rotten one stays rotten", near(M.carryAge(60, { 30, 45 }, { 90, 120 }), 120))
+-- A whole one of each kind, as the game makes it fresh: what a butter's share is of.
+instanceItem = function(fullType) return food(fullType) end
 local old = food(M.BUTTER, 30, 45, 10)
 local made = food(M.SALTED_BUTTER)
 M.onSaltButter(craft({ old }, { made }))
 check("Salt Butter: its days and a third of them gone, as the butter's", made.offAge == 90 and made.offAgeMax == 120
     and near(made.age, 30) and made.modData.tpdKeep ~= nil)
+check("a whole butter salts into a whole Salted Butter", near(made.calories, 3200) and near(made.weight, 1.3))
+local third = food(M.BUTTER, 30, 45, 10)
+third.hunger, third.calories = -0.08, 3200 / 3
+local thirdSalted = food(M.SALTED_BUTTER)
+M.onSaltButter(craft({ third }, { thirdSalted }))
+check("a third of a butter salts into a third of a Salted Butter", near(thirdSalted.calories, 3200 / 3)
+    and near(thirdSalted.hunger, -0.08) and near(thirdSalted.weight, 1.3 / 3) and near(thirdSalted.actual, 1.3 / 3))
 
 -- A pot or saucepan (TP Core's ItemFluid): the cauldron's route at a smaller size, and it can burn
 local ItemFluid = require "TraditionalPreservationCore/ItemFluid"
@@ -116,5 +134,15 @@ local plainSalted = food(M.SALTED_BUTTER)
 M.onSaltButter(craft({ plain }, { plainSalted }))
 check("and salting leaves the salted butter never spoiling", plainSalted.offAge == 1e9 and plainSalted.age == 0)
 SandboxVars = nil
+
+-- Strain Clarified Butter: all of it at once, a quarter litre a Clarified Butter, the last at its share.
+local shares = M.clarifiedShares(0.5)
+check("0.5 L: two whole Clarified Butters", #shares == 2 and near(shares[1], 1) and near(shares[2], 1))
+shares = M.clarifiedShares(0.6)
+check("0.6 L: two whole and one of 0.1 L, two fifths", #shares == 3 and near(shares[3], 0.4))
+shares = M.clarifiedShares(1.5)
+check("a full pot of six butters: six", #shares == 6)
+shares = M.clarifiedShares(0.083)
+check("a third of a butter's worth: a third of one", #shares == 1 and near(shares[1], 0.332, 0.01))
 
 H.done()

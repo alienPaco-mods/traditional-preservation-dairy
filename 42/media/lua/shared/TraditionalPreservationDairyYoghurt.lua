@@ -87,11 +87,23 @@ function M.jarFull(jar)
     return M.portionsIn(jar:getBaseHunger(), M.jarPortion(jar))
 end
 
--- A yogurt's name: its own, with (Thawed) once frost got through it.
+-- Save key on a yogurt or a jar of it: true when it set from mostly skim milk. Never rename it once the mod is out.
+M.SKIM_KEY = "tpdSkim"
+
+-- A yogurt's name: its own, (Skim) when it set from mostly skim milk, and (Thawed) once frost got through it.
 function M.yoghurtName(item)
     local name = getItemNameFromFullType(item:getFullType())
+    if item:getModData()[M.SKIM_KEY] then name = getText("IGUI_TraditionalPreservationDairy_Skim", name) end
     if not item:getModData()[M.THAWED_KEY] then return name end
     return getText("IGUI_TraditionalPreservationDairy_Thawed", name)
+end
+
+-- Marks a yogurt or a jar of it as set from mostly skim milk, and names it so (a jar is labelled by labelJar).
+function M.markSkim(item, skim)
+    if not skim then return end
+    item:getModData()[M.SKIM_KEY] = true
+    item:setName(M.yoghurtName(item))
+    item:setCustomName(true)
 end
 
 -- A Jar of Yogurt says how many portions are left and weighs the empty jar plus what's still in it.
@@ -203,5 +215,6 @@ end
 function M.carryFrost(jar, cup)
     local record = jar:getModData()[M.FROST_KEY]
     if record then cup:getModData()[M.FROST_KEY] = FluidAgeing.copy(record) end
+    M.markSkim(cup, jar:getModData()[M.SKIM_KEY])
     if jar:getModData()[M.THAWED_KEY] then M.thawYoghurt(cup) end
 end

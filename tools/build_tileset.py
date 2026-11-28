@@ -21,7 +21,7 @@ import random
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(os.environ.get("TPCORE", Path(__file__).resolve().parents[2] / "TraditionalPreservationCore")) / "tools"))
 import pzart  # noqa: E402
@@ -40,10 +40,14 @@ SQUASH = 0.5
 
 # Facings, S and E, as the entity scripts' faces. Each station and overlay takes len(FACES) tiles from its number.
 FACES = ["S", "E"]
-INCUBATOR, CROCK = 0, 2
+INCUBATOR, CROCK, SETTING_PAN, CHURN = 0, 2, 34, 40
 OVERLAYS = {
     "incubator": {"Cooling": 4, "Incubating": 6, "Ready": 8, "Empty": 16, "TooCold": 18, "Kefir": 20},
     "crock": {"Cultivating": 10, "Developing": 12, "Ready": 14},
+    # The Setting Pan: milk standing (or skimmed milk left in it), and its cream risen.
+    "pan": {"Milk": 36, "Cream": 38},
+    # The churn: cream in it, or the buttermilk left after churning.
+    "churn": {"Cream": 42, "Buttermilk": 44},
 }
 
 # Colours.
@@ -101,7 +105,6 @@ CROCK_BAND = (9, 17)
 # On a counter the crock stands back from the front edge, towards the far corner of the tile (screen up), and casts a
 # tighter shadow than the pot does on the floor; a centred crock's shadow hung over the counter's edge.
 CROCK_BACK = 6                 # pixels up from the tile's middle
-CROCK_SHADOW = 14              # shadow radius before its 2 px margin and blur (the widest belly is 17)
 CAP = [(26, 14.5), (29, 14.5), (31.5, 13.5), (33.5, 10), (34.5, 0)]
 CAP_TIE = 29
 # Kefir in the incubator: the same linen cap at the pot's size, over its flared rim, tied under it.
@@ -110,13 +113,45 @@ POT_CAP_TIE = 42
 STRIPS = 72                    # slices round a body
 LEVELS_PER_PX = 1.5            # bands up a body
 
+# The Setting Pan (butter balance): wide and shallow, about 1:4 as a real milk pan, a flat foot, the wall flaring out
+# to a rolled rim, glazed honey-brown inside. Small enough for a counter, as the crock is, and set back from its edge.
+# The icon stands it a little taller (PAN_ICON_LIFT), as vanilla's bowl is drawn from low down. Mock:
+# WIP/TPCore/art/setting_pan_mock.png (approved 2026-11-27).
+PAN = [(0, 16), (1.6, 18.4), (6.4, 22.4), (10, 24), (11.2, 24.4)]
+PAN_ICON_LIFT = 1.25
+PAN_BACK = 4                   # pixels up from the tile's middle
+GLAZE = (120, 74, 40)
+PAN_MILK = (238, 234, 222)
+PAN_CREAM = (240, 222, 168)    # the risen cream: yellower, a little wrinkled
+
+# The churn (ROADMAP section 4): a standing dash churn of about 20 L, a cooper's piece in the Kraut Barrel's wood and
+# iron (Fruits and Vegetables), tall and narrowing to the top, three hoops, open with the dasher's handle standing in it
+# so the fill shows. Mock: WIP/TPCore/art/churn_mock.png (approved 2026-11-28).
+CHURN_H, CHURN_BASE_RX, CHURN_RIM_RX = 58, 17.0, 12.5
+CHURN_TOP = FOOT_Y - CHURN_H
+CHURN_INNER = CHURN_RIM_RX - 2
+CHURN_STAVES = 7
+CHURN_HOOPS = [(0.1, 2.2), (0.52, 1.8), (0.9, 2.0)]  # height as a fraction of the churn, half the band's width
+STAVE = (130, 84, 50)
+INSIDE_WOOD = (110, 74, 46)
+SEAM = (38, 22, 14, 255)
+IRON, IRON_LIT, RUST = (70, 71, 75), (104, 105, 110), (84, 60, 44)
+RUST_CHANCE = 0.07
+CHURN_SHADOW = (0, 0, 0, 110)
+CHURN_WEATHER = 0.2
+DASHER = (176, 140, 96)
+CHURN_CREAM, CHURN_CREAM_FLECK = (240, 222, 168), (226, 200, 140)
+BUTTERMILK, BUTTER_GRAIN = (206, 220, 232), (232, 214, 150)  # bluer than milk, with butter grains (user, 2026-11-28)
+
 # Item icons: name -> how it is painted.
 ICON_SIZE = 32
 ITEM_ICONS = ["YoghurtPotUnfired", "YoghurtPot", "JarOfYoghurt", "ActiveYoghurtStarter", "EmptyYoghurtContainer",
-              "WrappedYoghurtPot", "KefirGrains", "DriedKefirGrains", "KefirGrainsPacket"]
+              "WrappedYoghurtPot", "KefirGrains", "DriedKefirGrains", "KefirGrainsPacket", "SettingPanUnfired",
+              "SettingPan"]
 
 TILE_PROPS = {}
-for base, group, custom in ((INCUBATOR, "Yoghurt", "Incubator"), (CROCK, "Starter Culture", "Crock")):
+for base, group, custom in ((INCUBATOR, "Yoghurt", "Incubator"), (CROCK, "Starter Culture", "Crock"),
+                            (SETTING_PAN, "Setting", "Pan"), (CHURN, "Butter", "Churn")):
     for offset, facing in enumerate(FACES):
         # The engine only links the facings of tiles with a GroupName, and that link lets a moved station rotate.
         # Not solidtrans: the pot and the crock are small enough to walk past, and a solidtrans tile fades when the
@@ -126,8 +161,14 @@ for base, group, custom in ((INCUBATOR, "Yoghurt", "Incubator"), (CROCK, "Starte
         # The crock is small enough for a counter, as a microwave is. IsTableTop: put down on a table or counter (or,
         # with BlocksPlacement, the floor). IsStackable: the build cursor builds it there too, raised to the top, and
         # on a solid square checks that it is a table.
-        if base == CROCK:
-            TILE_PROPS[base + offset][5:5] = [("IsStackable", ""), ("IsTableTop", "")]
+        # IgnoreSurfaceSnap: put down, it goes on top of the square's list, not right after the first counter piece
+        # (vanilla's table-top rule), so a counter of two pieces neither hides it from the click nor draws over it.
+        if base in (CROCK, SETTING_PAN):
+            TILE_PROPS[base + offset][5:5] = [("IgnoreSurfaceSnap", ""), ("IsStackable", ""), ("IsTableTop", "")]
+        # The Setting Pan is furniture straight out of the kiln: its item places the tile (WorldObjectSprite) and
+        # picking it up gives the same item back, its fluid container moved with it (vanilla's CustomItem).
+        if base == SETTING_PAN:
+            TILE_PROPS[base + offset].append(("CustomItem", "TraditionalPreservationDairy.SettingPan"))
 
 # --- Drawing ----------------------------------------------------------------------------------------------------
 
@@ -265,6 +306,22 @@ def paint_pot(layer, base, profile, clay, lugs=None, band=None):
             draw.ellipse(box(x + side * 0.6, y - 0.4, 1.2, 0.8), fill=shade(clay, 0.5 if side > 0 else 0.7))
 
 
+# A table-top station (the crock, the Setting Pan) casts no see-through shadow: on a square where the game draws it
+# before the counter under it, every see-through pixel it writes depth for lets the wall behind show through the
+# counter (user's screenshot, 2026-11-28). It sits on a fully opaque dark rim at its foot instead, part of its art.
+FOOT_RIM = (52, 34, 24, 255)
+FOOT_RIM_MARGIN = 1.5          # px past the foot's radius
+
+
+def on_foot_rim(layer, base, foot_radius, seed, depth):
+    """The art over its opaque foot rim, weathered and hard-edged as one."""
+    rim = new_layer()
+    radius = foot_radius + FOOT_RIM_MARGIN
+    ImageDraw.Draw(rim).ellipse(box(base[0] + 1, base[1] + 0.8, radius, radius * SQUASH), fill=FOOT_RIM)
+    rim.alpha_composite(layer)
+    return hard_edges(finish(rim, seed, depth))
+
+
 def soft_under_hard(shadow, layer, seed, depth):
     """A soft shadow layer with the hard-edged art over it, as the crock is drawn: a soft edge on the art itself
     left a ring in game."""
@@ -396,10 +453,7 @@ def paint_crock(face):
     paint_pot(layer, base, CROCK_BODY, CROCK_CLAY, band=CROCK_BAND)
     layer = pzart.darken_down(layer, base[1] - CROCK_BODY[-1][0] * 0.6, base[1], FOOT_SHADE, SS)
     paint_mouth(layer, base, CROCK_BODY, 1.6, 7)
-    # The shadow stays soft under the hard-edged crock: it lies on the counter top, in front of nothing.
-    shadow = new_layer()
-    paint_shadow(shadow, CROCK_SHADOW, base)
-    return soft_under_hard(shadow, layer, 30 + face, WEATHER)
+    return on_foot_rim(layer, base, CROCK_BODY[0][1], 30 + face, WEATHER)
 
 
 def cap_layer(base=None, cap=CAP, tie=CAP_TIE):
@@ -427,6 +481,162 @@ def crock_overlay(stage, face):
         specks = [(WHEAT, 40)] if stage == "Developing" else [(WHEAT, 3)]
         paint_surface(layer, crock_base(), top - 2.5, r - 2.4, MILK if stage == "Developing" else CULTURE, rng, specks)
     return hard_edges(finish(layer, 50 + face, OVERLAY_WEATHER))
+
+
+# --- The Setting Pan ---------------------------------------------------------------------------------------------
+
+def pan_base():
+    return (FOOT_X, FOOT_Y - PAN_BACK)
+
+
+def pan_layer(clay, base, lift=1.0, fill=None):
+    """The pan, empty or with fill's surface in it: its wall, the rolled rim's lit top, the glazed inside (bare clay
+    unfired) with the far wall in shade, and the floor of it."""
+    profile = [(z * lift, r) for z, r in PAN]
+    top, r = profile[-1]
+    layer = new_layer()
+    paint_pot(layer, base, profile, clay, lugs=top * 0.75)
+    draw = ImageDraw.Draw(layer)
+    cx, cy = base[0], base[1] - top
+    inside = GLAZE if clay != RAW_CLAY else clay
+    draw.ellipse(box(cx, cy, r, r * SQUASH), fill=shade(clay, 1.18))
+    draw.ellipse(box(cx, cy, r - 1.3, (r - 1.3) * SQUASH), fill=shade(inside, 0.62))
+    floor_r = PAN[0][1] - 1
+    draw.ellipse(box(cx, cy + 2 * lift, floor_r + 2.4, (floor_r + 2.4) * SQUASH), fill=shade(inside, 0.85))
+    if fill:
+        rng = random.Random(7)
+        specks = [(shade(PAN_CREAM, 0.88)[:3], 30)] if fill == PAN_CREAM else None
+        paint_surface(layer, base, top - 1.8, r - 1.9, fill, rng, specks)
+    else:
+        draw.ellipse(box(cx - 5.6, cy + 1.8 * lift, 5.6, 5.6 * SQUASH), fill=shade(inside, 1.12))
+    return layer
+
+
+def paint_setting_pan(face):
+    base = pan_base()
+    layer = pan_layer(CLAY, base)
+    return on_foot_rim(layer, base, PAN[0][1], 60 + face, WEATHER)
+
+
+def pan_overlay(stage, face):
+    """The milk or the cream inside the rim, lightly weathered, as the crock's milk is."""
+    layer = new_layer()
+    top, r = PAN[-1]
+    fill = PAN_CREAM if stage == "Cream" else PAN_MILK
+    specks = [(shade(PAN_CREAM, 0.88)[:3], 30)] if stage == "Cream" else None
+    paint_surface(layer, pan_base(), top - 1.8, r - 1.9, fill, random.Random(70 + face), specks)
+    return hard_edges(finish(layer, 70 + face, OVERLAY_WEATHER))
+
+
+def pan_icon(clay):
+    return outlined(shrink(pan_layer(clay, (FOOT_X, FOOT_Y), PAN_ICON_LIFT)))
+
+
+# --- The churn ---------------------------------------------------------------------------------------------------
+
+def churn_point(level, angle, out=0.0):
+    """A point on the churn's side, level being its height as a fraction of the churn's; out pushes it outward."""
+    rx = CHURN_BASE_RX + (CHURN_RIM_RX - CHURN_BASE_RX) * level + out
+    return (FOOT_X + rx * math.cos(angle), FOOT_Y - CHURN_H * level + rx * SQUASH * math.sin(angle))
+
+
+def churn_body(rng):
+    """The shadow, the staves darkening to the ground, then the three iron hoops."""
+    layer = new_layer()
+    draw = ImageDraw.Draw(layer)
+    draw.ellipse(box(FOOT_X + 1, FOOT_Y + 1, CHURN_BASE_RX + 2, (CHURN_BASE_RX + 2) * SQUASH), fill=CHURN_SHADOW)
+    edges = pzart.stave_edges(rng, CHURN_STAVES, 0.8, 1.2)
+    for first, second in zip(edges, edges[1:]):
+        tone = light_at((first + second) / 2) * rng.uniform(0.95, 1.05)
+        left = [churn_point(level, first) for level in (0.0, 1.0)]
+        right = [churn_point(level, second) for level in (0.0, 1.0)]
+        poly(draw, left + right[::-1], shade(STAVE, tone))
+        for _ in range(4):
+            across = first + (second - first) * rng.random()
+            start = rng.random()
+            end = min(1.0, start + rng.uniform(0.1, 0.3))
+            line(draw, churn_point(start, across), churn_point(end, across), shade(STAVE, tone * rng.uniform(0.88, 1.05)), 0.4)
+        draw.line([(x * SS, y * SS) for x, y in left], fill=SEAM, width=max(1, SS * 3 // 4))
+    layer = pzart.darken_down(layer, CHURN_TOP, FOOT_Y, FOOT_SHADE, SS)
+    draw = ImageDraw.Draw(layer)
+    for level, half_height in CHURN_HOOPS:
+        for first, second, colour, tone in pzart.hoop_bands(rng, RUST_CHANCE, IRON, RUST):
+            low, high = CHURN_H * level - half_height, CHURN_H * level + half_height
+            points = []
+            for z, angle in ((high, first), (high, second), (low, second), (low, first)):
+                x, y = churn_point(level, angle, 0.7)
+                points.append((x, y + CHURN_H * level - z))
+            poly(draw, points, shade(colour, tone))
+            line(draw, points[0], points[1], shade(IRON_LIT, tone), 0.5)
+            line(draw, points[2], points[3], shade(IRON, tone * 0.45), 1)
+    return layer
+
+
+def churn_inside(rng):
+    """The rim, then the far wall's staves running down into the dark."""
+    layer = new_layer()
+    draw = ImageDraw.Draw(layer)
+    draw.ellipse(box(FOOT_X, CHURN_TOP, CHURN_RIM_RX, CHURN_RIM_RX * SQUASH), fill=shade(STAVE, 1.1))
+    inside = new_layer()
+    idraw = ImageDraw.Draw(inside)
+    depth, floor_rx = 22.0, CHURN_INNER * 0.9
+
+    def ring(cy, radius, angle):
+        return (FOOT_X + radius * math.cos(angle), cy + radius * SQUASH * math.sin(angle))
+
+    idraw.ellipse(box(FOOT_X, CHURN_TOP, CHURN_INNER, CHURN_INNER * SQUASH), fill=shade(INSIDE_WOOD, 0.6))
+    edges = pzart.stave_edges(rng, CHURN_STAVES, 0.85, 1.15, start=math.pi)
+    for first, second in zip(edges, edges[1:]):
+        tone = pzart.inside_light((first + second) / 2) * rng.uniform(0.95, 1.05)
+        poly(idraw, [ring(CHURN_TOP, CHURN_INNER, first), ring(CHURN_TOP, CHURN_INNER, second),
+                     ring(CHURN_TOP + depth, floor_rx, second), ring(CHURN_TOP + depth, floor_rx, first)], shade(INSIDE_WOOD, tone))
+        line(idraw, ring(CHURN_TOP, CHURN_INNER, second), ring(CHURN_TOP + depth, floor_rx, second), SEAM, 0.6)
+    idraw.ellipse(box(FOOT_X, CHURN_TOP + depth, floor_rx, floor_rx * SQUASH), fill=shade(INSIDE_WOOD, 0.4))
+    mask = Image.new("L", layer.size, 0)
+    ImageDraw.Draw(mask).ellipse(box(FOOT_X, CHURN_TOP, CHURN_INNER, CHURN_INNER * SQUASH), fill=255)
+    inside.putalpha(ImageChops.multiply(inside.getchannel("A"), mask))
+    layer.alpha_composite(inside)
+    return layer
+
+
+def churn_dasher():
+    """The dasher's handle standing up out of the churn, lit on the left."""
+    layer = new_layer()
+    draw = ImageDraw.Draw(layer)
+    low, high = CHURN_TOP + 3, CHURN_TOP - 34
+    poly(draw, [(FOOT_X - 1.4, low), (FOOT_X + 1.4, low), (FOOT_X + 1.2, high), (FOOT_X - 1.2, high)], shade(DASHER, 0.8))
+    line(draw, (FOOT_X - 0.7, low), (FOOT_X - 0.6, high), shade(DASHER, 1.1), 0.8)
+    draw.ellipse(box(FOOT_X, high, 1.25, 0.6), fill=shade(DASHER, 1.15))
+    return layer
+
+
+def paint_churn(face):
+    """The churn, empty, with its dasher: a fill overlay goes between the inside and the dasher, so the dasher is
+    painted on the station tile and again on each overlay."""
+    rng = random.Random(3 + face)
+    layer = churn_body(rng)
+    layer.alpha_composite(churn_inside(rng))
+    layer.alpha_composite(churn_dasher())
+    return hard_edges(pzart.weather(shrink(layer), random.Random(11 + face), CHURN_WEATHER, streaks=True))
+
+
+def churn_overlay(stage, face):
+    """The fluid a little below the rim, flecked: the cream wrinkled, the buttermilk with butter grains; the dasher
+    over it."""
+    colour, flecks = (CHURN_CREAM, CHURN_CREAM_FLECK) if stage == "Cream" else (BUTTERMILK, BUTTER_GRAIN)
+    rng = random.Random((5 if stage == "Cream" else 7) + 10 * face)
+    layer = new_layer()
+    draw = ImageDraw.Draw(layer)
+    y, rx = CHURN_TOP + 2.5, CHURN_INNER - 0.5
+    draw.ellipse(box(FOOT_X, y, rx, rx * SQUASH), fill=shade(colour, 0.95))
+    draw.ellipse(box(FOOT_X + 1, y + 0.4, rx - 2, (rx - 2) * SQUASH), fill=shade(colour, 1.03))
+    for _ in range(40):
+        angle = rng.uniform(0, 2 * math.pi)
+        reach = math.sqrt(rng.random()) * (rx - 1.5)
+        x, cy = FOOT_X + reach * math.cos(angle), y + reach * SQUASH * math.sin(angle)
+        draw.ellipse(box(x, cy, 0.6, 0.35), fill=shade(flecks, rng.uniform(0.85, 1.05)))
+    layer.alpha_composite(churn_dasher())
+    return hard_edges(finish(layer, 80 + face, OVERLAY_WEATHER))
 
 
 # --- Item icons -------------------------------------------------------------------------------------------------
@@ -711,6 +921,8 @@ def write_icons(folder, game):
         "KefirGrains": grains_icon(KEFIR_LIVE, gloss=True, shrunk=False),
         "DriedKefirGrains": grains_icon(KEFIR_DRIED, gloss=False, shrunk=True),
         "KefirGrainsPacket": packet_icon(),
+        "SettingPanUnfired": pan_icon(RAW_CLAY),
+        "SettingPan": pan_icon(CLAY),
     }
     assert list(icons) == ITEM_ICONS
     # The same Jar of Yoghurt item, as it looks in a clay jar: World sets it by the jar it was collected in.
@@ -747,9 +959,13 @@ def geometry_boxes(profile):
 
 def write_geometry(path):
     """tileGeometry.txt for the stations and every overlay: the game reads it from common/media only."""
-    shapes = {INCUBATOR: geometry_boxes(POT), CROCK: geometry_boxes(CROCK_BODY)}
+    shapes = {INCUBATOR: geometry_boxes(POT), CROCK: geometry_boxes(CROCK_BODY), SETTING_PAN: geometry_boxes(PAN),
+              CHURN: geometry_boxes([(0, CHURN_BASE_RX), (CHURN_H, CHURN_RIM_RX)])}
     owners = {**{index: INCUBATOR for index in OVERLAYS["incubator"].values()},
-              **{index: CROCK for index in OVERLAYS["crock"].values()}, INCUBATOR: INCUBATOR, CROCK: CROCK}
+              **{index: CROCK for index in OVERLAYS["crock"].values()},
+              **{index: SETTING_PAN for index in OVERLAYS["pan"].values()},
+              **{index: CHURN for index in OVERLAYS["churn"].values()},
+              INCUBATOR: INCUBATOR, CROCK: CROCK, SETTING_PAN: SETTING_PAN, CHURN: CHURN}
     lines = ["tileGeometry", "{", "    VERSION = 2,", "", "    tileset", "    {", f"        name = {TILESET},", ""]
     for first in sorted(owners):
         for index in range(first, first + len(FACES)):
@@ -806,9 +1022,11 @@ def lua_tiles():
         "PREFIX": prefix,
         "SHEETS": [{"prefix": prefix, "tiles": COLUMNS * ROWS}],
         "FACE_COUNT": len(FACES),
-        "STATIONS": [prefix + str(base + offset) for base in (INCUBATOR, CROCK) for offset in range(len(FACES))],
+        "STATIONS": [prefix + str(base + offset) for base in (INCUBATOR, CROCK, SETTING_PAN, CHURN) for offset in range(len(FACES))],
         "INCUBATOR": INCUBATOR,
         "CROCK": CROCK,
+        "SETTING_PAN": SETTING_PAN,
+        "CHURN": CHURN,
         "OVERLAYS": OVERLAYS,
         "GRAINS": GRAINS,
         "GRAIN_STATES": {name: index for index, name in enumerate(GRAIN_STATES)},
@@ -817,8 +1035,8 @@ def lua_tiles():
 
 def contact_sheet(tiles, path):
     """Every stage over its station, for checking the art by eye; kept out of the mod."""
-    rows = [(INCUBATOR, OVERLAYS["incubator"]), (CROCK, OVERLAYS["crock"])]
-    sheet = Image.new("RGBA", (TILE_W * (1 + max(len(stages) for _, stages in rows)), TILE_H * 2), (96, 110, 88, 255))
+    rows = [(INCUBATOR, OVERLAYS["incubator"]), (CROCK, OVERLAYS["crock"]), (SETTING_PAN, OVERLAYS["pan"]), (CHURN, OVERLAYS["churn"])]
+    sheet = Image.new("RGBA", (TILE_W * (1 + max(len(stages) for _, stages in rows)), TILE_H * len(rows)), (96, 110, 88, 255))
     for y, (base, stages) in enumerate(rows):
         for x, index in enumerate([None] + list(stages.values())):
             cell = tiles[base].copy()
@@ -842,6 +1060,12 @@ def main():
             tiles[index + face] = incubator_overlay(stage, face)
         for stage, index in OVERLAYS["crock"].items():
             tiles[index + face] = crock_overlay(stage, face)
+        tiles[SETTING_PAN + face] = paint_setting_pan(face)
+        for stage, index in OVERLAYS["pan"].items():
+            tiles[index + face] = pan_overlay(stage, face)
+        tiles[CHURN + face] = paint_churn(face)
+        for stage, index in OVERLAYS["churn"].items():
+            tiles[index + face] = churn_overlay(stage, face)
     for state in GRAIN_STATES:
         for lot in range(len(cloth_art.LOTS)):
             tiles[grain_index(lot, state)] = paint_grains(lot, state)
@@ -856,6 +1080,8 @@ def main():
     empty.alpha_composite(tiles[OVERLAYS["incubator"]["Empty"]])
     pzart.write_build_icon(empty, media / "textures" / "Item_YoghurtIncubator.png")
     pzart.write_build_icon(tiles[CROCK], media / "textures" / "Item_StarterCultureCrock.png")
+    pzart.write_build_icon(tiles[SETTING_PAN], media / "textures" / "Item_SettingPanStation.png")
+    pzart.write_build_icon(tiles[CHURN], media / "textures" / "Item_Churn.png")
     # The mod list shows the pot wrapped in its cloth, the incubator's most telling stage.
     wrapped = tiles[INCUBATOR].copy()
     wrapped.alpha_composite(tiles[OVERLAYS["incubator"]["Incubating"]])

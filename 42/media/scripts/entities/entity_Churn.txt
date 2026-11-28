@@ -1,0 +1,58 @@
+module TraditionalPreservationDairy
+{
+    entity Churn
+    {
+        /* Butter balance: a standing dash churn of about 20 L, in place of vanilla's churn bucket (hidden,
+           TraditionalPreservationDairyChurn.lua). Its cream and buttermilk are a vanilla fluid container: pour cream in
+           as into any container; Churn Butter, Pour Off and Churn Info are on its right-click menu. Its fluid rules
+           (cream and buttermilk only, nothing in while buttermilk is in it) are set from Lua. */
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_Churn,
+            uiEnabled = false,
+        }
+        component FluidContainer
+        {
+            ContainerName = Churn,
+            Capacity = 6.0,
+            RainFactor = 0.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+        component SpriteConfig
+        {
+            isThumpable = false,
+            OnIsValid = TraditionalPreservationCore.doorFits,
+            face S
+            {
+                layer
+                {
+                    row = traditionalpreservationdairy_01_40,
+                }
+            }
+            face E
+            {
+                layer
+                {
+                    row = traditionalpreservationdairy_01_41,
+                }
+            }
+        }
+        /* Built as vanilla's churn bucket was: no skill, the same wood and time, in the same menu. */
+        component CraftRecipe
+        {
+            timedAction = BuildWoodenStructureMedium,
+            time = 50,
+            category = Farming,
+            Tooltip = Tooltip_craft_ChurnDesc,
+            xpAward = Woodwork:10,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 2 [Base.Plank],
+                item 2 [Base.Nails],
+            }
+        }
+    }
+}

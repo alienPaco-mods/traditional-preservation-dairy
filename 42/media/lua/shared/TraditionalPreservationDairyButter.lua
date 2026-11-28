@@ -8,6 +8,7 @@ TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local PlaceKeeping = require "TraditionalPreservationCore/PlaceKeeping"
 local Recipes = require "TraditionalPreservationCore/Recipes"
+local Portions = require "TraditionalPreservationCore/Portions"
 local CauldronFluid = require "TraditionalPreservationCore/CauldronFluid"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local ItemFluid = require "TraditionalPreservationCore/ItemFluid"
@@ -47,18 +48,50 @@ function M.carryAge(age, from, to)
     return to[1] + math.min((age - from[1]) / (from[2] - from[1]), 1) * (to[2] - to[1])
 end
 
--- OnCreate of Salt Butter: the salted butter starts as far into its days as the butter was into its own. Done here,
--- not by InheritFoodAge, as Salted Butter's script has no days for it to share.
+-- A butter's share of a whole one of its kind (0 to 1), by its hunger: a food's uses are its hunger, so a Butter
+-- partly used in baking, or churned small (TraditionalPreservationDairyChurn), counts for what is left of it.
+local wholeHunger = {}
+function M.butterShare(item)
+    local fullType = item:getFullType()
+    local whole = wholeHunger[fullType]
+    if whole == nil then
+        local fresh = instanceItem(fullType)
+        whole = fresh and fresh:getHungChange() or 0
+        wholeHunger[fullType] = whole
+    end
+    if whole == 0 then return 1 end
+    return math.min(math.max(item:getHungChange() / whole, 0), 1)
+end
+
+-- A butter of share (0 to 1) of a whole one: it keeps that share of its food and weight (the churn's last, smaller
+-- Butter; a Salted Butter from a part butter).
+function M.butterOfShare(item, share)
+    if share >= 0.999 then return item end
+    local whole = { hunger = item:getHungChange(), calories = item:getCalories(), carbohydrates = item:getCarbohydrates(),
+        lipids = item:getLipids(), proteins = item:getProteins() }
+    Portions.set(item, whole, share, share)
+    item:setActualWeight(item:getActualWeight() * share)
+    item:setWeight(item:getWeight() * share)
+    item:setCustomWeight(true)
+    return item
+end
+
+-- OnCreate of Salt Butter: the salted butter is the butter's share of a whole one (the recipe takes it as one item,
+-- however much is left of it), and starts as far into its days as the butter was into its own. Done here, not by
+-- InheritFoodAge, as Salted Butter's script has no days for it to share.
 function M.onSaltButter(craftRecipeData)
     local butter = Recipes.consumed(craftRecipeData, M.BUTTER)[1]
-    if not butter or not M.butterByPlace() then return end
+    if not butter then return end
+    local share = M.butterShare(butter)
+    for _, salted in ipairs(Recipes.created(craftRecipeData, M.SALTED_BUTTER)) do M.butterOfShare(salted, share) end
+    if not M.butterByPlace() then return end
     M.keepButter(butter)
-    local share = M.carryAge(butter:getAge(), M.BUTTER_DAYS[M.BUTTER], M.BUTTER_DAYS[M.SALTED_BUTTER])
+    local age = M.carryAge(butter:getAge(), M.BUTTER_DAYS[M.BUTTER], M.BUTTER_DAYS[M.SALTED_BUTTER])
     for _, salted in ipairs(Recipes.created(craftRecipeData, M.SALTED_BUTTER)) do
         local days = M.BUTTER_DAYS[M.SALTED_BUTTER]
         salted:setOffAge(days[1])
         salted:setOffAgeMax(days[2])
-        salted:setAge(share)
+        salted:setAge(age)
         M.keepButter(salted)
     end
 end
@@ -101,3 +134,49 @@ function M.butterHoursLeft(item)
     M.keepButter(item)
     return (item:getOffAgeMax() - item:getAge()) * 24 / FluidAgeing.foodRotSpeed()
 end
+
+-- Strain Clarified Butter strains all the pot holds at once: a Clarified Butter a quarter litre, the last a smaller
+-- one at its share. Its fluid line takes a token STRAIN_TOKEN_LITRES, so any amount offers it; OnCreate takes the rest.
+M.CLARIFIED_LITRES = 0.25
+M.STRAIN_TOKEN_LITRES = 0.01
+
+-- The Clarified Butters litres strain to: a share each, 1 a quarter litre, the remainder's last.
+function M.clarifiedShares(litres)
+    local shares = {}
+    local left = litres
+    while left > 0.001 do
+        local share = math.min(left / M.CLARIFIED_LITRES, 1)
+        table.insert(shares, share)
+        left = left - share * M.CLARIFIED_LITRES
+    end
+    return shares
+end
+
+-- OnCreate of Strain Clarified Butter: the rest of the clarified butter out of its container; the recipe's Clarified
+-- Butter is the first share, the others added beside it.
+function M.onStrainClarified(craftRecipeData, character)
+    local fluid = Fluid.Get(M.MELTED_CLARIFIED)
+    local created = Recipes.created(craftRecipeData, M.CLARIFIED_BUTTER)[1]
+    local inputs = craftRecipeData:getAllInputItems()
+    local vessel
+    for i = 0, inputs:size() - 1 do
+        local container = inputs:get(i):getFluidContainer()
+        if container and fluid and container:getSpecificFluidAmount(fluid) > 0 then vessel = inputs:get(i) end
+    end
+    local rest = vessel and vessel:getFluidContainer():getSpecificFluidAmount(fluid) or 0
+    if vessel then
+        vessel:getFluidContainer():adjustSpecificFluidAmount(fluid, 0)
+        ItemFluid.look(vessel)
+    end
+    local shares = M.clarifiedShares(rest + M.STRAIN_TOKEN_LITRES)
+    if created then M.butterOfShare(created, shares[1] or 1) end
+    local inventory = character and character:getInventory()
+    for index = 2, #shares do
+        local clarified = inventory and inventory:AddItem(M.CLARIFIED_BUTTER)
+        if clarified then
+            M.butterOfShare(clarified, shares[index])
+            sendAddItemToContainer(inventory, clarified)
+        end
+    end
+end
+

@@ -38,5 +38,13 @@
   "ContextMenu_TraditionalPreservationDairy_TakeGrains": "Take Out Kefir Grains",
   "ContextMenu_TraditionalPreservationDairy_CollectDriedGrains": "Collect Dried Kefir Grains",
   "ContextMenu_TraditionalPreservationDairy_LoadCrockFromCauldron": "Load from the Cauldron",
-  "ContextMenu_TraditionalPreservationDairy_ButterIntoThisPot": "Put Butter In (%1 fit)"
+  "ContextMenu_TraditionalPreservationDairy_ButterIntoThisPot": "Put Butter In (%1 fit)",
+  "ContextMenu_TraditionalPreservationDairy_SkimCream": "Skim the Cream",
+  "ContextMenu_TraditionalPreservationDairy_SkimInto": "Into %1 (%2 L)",
+  "ContextMenu_TraditionalPreservationDairy_ChurnButter": "Churn Butter",
+  "ContextMenu_TraditionalPreservationDairy_ChurnButterCount": "Churn Butter (%1)",
+  "ContextMenu_TraditionalPreservationDairy_PourOff": "Pour Off",
+  "ContextMenu_TraditionalPreservationDairy_PourOffInto": "Into %1 (%2 L)",
+  "ContextMenu_TraditionalPreservationDairy_ChurnInfo": "Churn Info",
+  "ContextMenu_TraditionalPreservationDairy_PanInfo": "Setting Pan Info"
 }
