@@ -133,8 +133,8 @@ GLAZE = (120, 74, 40)
 PAN_MILK = (238, 234, 222)
 PAN_CREAM = (240, 222, 168)    # the risen cream: yellower, a little wrinkled
 
-# The churn (ROADMAP section 4): a standing dash churn of about 20 L, a cooper's piece in the Kraut Barrel's wood and
-# iron (Fruits and Vegetables), tall and narrowing to the top, three hoops, open with the dasher's handle standing in it
+# The churn (ROADMAP section 4): a standing dash churn of about 20 L, a cooper's piece in the Brine Barrel's wood and
+# iron (TP Core), tall and narrowing to the top, three hoops, open with the dasher's handle standing in it
 # so the fill shows. Mock: WIP/TPCore/art/churn_mock.png (approved 2026-11-28).
 CHURN_H, CHURN_BASE_RX, CHURN_RIM_RX = 58, 17.0, 12.5
 CHURN_TOP = FOOT_Y - CHURN_H
