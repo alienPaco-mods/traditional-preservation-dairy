@@ -7,6 +7,7 @@ local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local Station = require "TraditionalPreservationCore/Station"
 local PlaceKeepingUI = require "TraditionalPreservationCore/PlaceKeepingUI"
 local Frost = require "TraditionalPreservationCore/Frost"
+local Weather = require "TraditionalPreservationCore/Weather"
 local DryingCloth = require "TraditionalPreservationCore/DryingCloth"
 local Fire = require "TraditionalPreservationCore/Fire"
 local CauldronFluid = require "TraditionalPreservationCore/CauldronFluid"
@@ -22,10 +23,11 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
+    say("TPD.dry(days)        the stomachs hanging on Drying Frames dry this many days more at full speed wherever they hang (default 10; usable at 30, fully dry at 60); they update within a few seconds")
     say(string.format("TPD.vatInfo()        the nearest Stone Hearth with the Copper Vat within %d tiles: fire (lit, banked or out), fuel, the vat, its heat", Fire.FIRE_RADIUS))
     say(string.format("TPD.vat(l, c, f)     fill its vat: l litres (0 empties it) of fluid f at c degrees (default 20 L CowMilk at 10 C; it holds %g)", CopperVat.KETTLE.ml / 1000))
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
@@ -160,14 +162,15 @@ local GIVES = {
 }
 -- The stomachs, raw and salted: option is the animal's age at slaughter (days), which sets the strength.
 for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.STOMACHS.lamb,
-        saltedCalfStomach = M.SALTED_STOMACHS[M.STOMACHS.cowcalf], saltedLambStomach = M.SALTED_STOMACHS[M.STOMACHS.lamb] }) do
+        saltedCalfStomach = M.SALTED_STOMACHS[M.STOMACHS.cowcalf], saltedLambStomach = M.SALTED_STOMACHS[M.STOMACHS.lamb],
+        driedCalfStomach = M.DRIED_STOMACHS[M.STOMACHS.cowcalf], driedLambStomach = M.DRIED_STOMACHS[M.STOMACHS.lamb] }) do
     GIVES[name] = function(inventory, ageDays)
         inventory:AddItem(fullType):getModData()[M.STRENGTH_KEY] = M.stomachStrength(tonumber(ageDays))
     end
 end
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach (option: age at slaughter, days)") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days)") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
@@ -266,6 +269,18 @@ local KITS = {
             inventory:AddItem("Base.Salt")
             inventory:AddItem("Base.Plank")
             inventory:AddItem("Base.FlatStone")
+        end,
+    },
+    hang = {
+        about = "to dry stomachs on a Drying Frame: 4 Salted Calf Stomachs and 4 Salted Lamb Stomachs (one from a lamb killed at 120 days), a raw Calf Stomach (refused: salt it first), and what builds a frame (6 Long Sticks, 3 Nails, 4 Twine and a Hammer; TP Core, Build menu, Furniture, Woodwork 2)",
+        give = function(inventory)
+            for _ = 1, 4 do GIVES.saltedCalfStomach(inventory) end
+            for i = 1, 4 do GIVES.saltedLambStomach(inventory, i == 1 and 120 or nil) end
+            GIVES.calfStomach(inventory)
+            for _ = 1, 6 do inventory:AddItem("Base.LongStick") end
+            for _ = 1, 3 do inventory:AddItem("Base.Nails") end
+            for _ = 1, 4 do inventory:AddItem("Base.Twine") end
+            inventory:AddItem("Base.Hammer")
         end,
     },
     wrap = {
@@ -649,4 +664,14 @@ function TPD.rise(hours)
     end
     say(string.format("Cream %s in %d container(s) and pan(s). TPD.cream() to see them.",
         hours and ("rose " .. tostring(hours) .. " hours more") or "risen", count))
+end
+
+-- The stomachs drying on the frames: days at full speed at every place (their totals on the ledger), as perfect
+-- drying weather; each hanging stomach catches up at its frame's next look.
+function TPD.dry(days)
+    days = days or 10
+    local ledger = M.fillStomachLedger(M.getLedger())
+    for _, place in ipairs(Weather.PLACES) do ledger["stomachDry" .. place] = ledger["stomachDry" .. place] + days * 24 end
+    say(string.format("Added %g days of full-speed drying for the stomachs on the frames: usable at %d days, fully dry at %d.",
+        days, M.USABLE_HOURS / 24, M.FULL_HOURS / 24))
 end

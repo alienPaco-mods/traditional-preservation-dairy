@@ -1,5 +1,32 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.36
+- **Drying the stomach on TP Core's Drying Frame** (user, 2026-11-29; mock `art/stomach_drying_mock.png`): a salted
+  stomach hangs (a raw one is refused: salt it first), the frame only. It dries by the frame's place on this mod's
+  ledger: usable at 30 days at full speed, fully dry at 60; full speed from 15 C (half at 5, a fifth at 0, very slow
+  frozen), in the open and under a roof, 0.65 through an open window, 0.4 in a shut room or a basement; damp outside
+  air slows it to 0.4 saturated; nothing dries in the open while it rains. A muggy season (above 22 C, humidity over
+  40%) spoils it in 480 hours; while it is fresh (under 30% of usable) rain on an open frame wets it (5% each 48
+  hours, within 25%) and flies above 15 C rot it in 240 hours (half through an open window, none in a shut room or
+  below ground); above 35 C its rennet loses 2 points of strength an hour.
+- **Dried Calf Stomach and Dried Lamb Stomach** (0.15 and 0.06): taken down from 30 days, their strength kept, keeping
+  90 / 180 days at 30 days to 1095 / 2190 at 60, evenly between; before 30 days it comes off salted with its drying
+  kept on it (`tpdDried`, `tpdDrySpoiled`, `tpdDryWet`), and hung again goes on from there.
+- The frame's spots show the stomachs salted, drying, dried or rotten, a calf's and a lamb's apart (tiles 62-189,
+  the sheet now 24 rows: every older tile keeps its number); icons for the dried ones, as the mock.
+- Rack Info shows the stomachs under their own tab (usable in, fully dry in, flies, muggy, wet, too hot, not drying),
+  beside Fish & Meat's pieces on a shared frame (TP Core 0.1.87).
+- The rennet strength shows on salted and dried stomachs too, and a salted one taken down early says how far it dried.
+- Console: `TPD.kit("hang")`, `TPD.dry(days)`, `TPD.give("driedCalfStomach" / "driedLambStomach")`.
+- test_stomach_drying, test_console. Needs TP Core 0.1.87.
+
+- A stomach's row on the frame's window takes it off by a right click (Core 0.1.87).
+- A Dried stomach taken down usable but not fully dry hangs again and goes on from its days (its drying, spoiling
+  and the days it has kept go with it); a fully dry one is refused. Every stomach's tooltip says how far it has
+  dried ("Dried 12 of the 30 days to usable", "Usable; dried 45 of the 60 days to fully dry", "Fully dry") and how
+  long it keeps (Core's Keeping in item tooltips) (user, 2026-11-29).
+- A stomach hung again carries what spoiled it once: the age a take-off added for it (`tpdLostAge`) comes back off
+  when it hangs again, as the next take-off adds the whole spoiling again.
 ## 0.0.35
 - **The calf's and lamb's stomach** (user, 2026-11-28; ROADMAP section 4 "After the churn", the cheese's stomach
   piece; numbers agreed session 84; art `WIP/TPCore/art/stomach_mock.png`). A calf or lamb butchered on the ground

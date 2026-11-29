@@ -229,6 +229,9 @@ end)
 
 Weather.onReading(function(now, climate)
     M.recordWeather(M.getLedger(), M.getHistory(), now, climate:getTemperature())
+    -- The stomach's drying minds the damp and the rain too (TraditionalPreservationDairyStomachDrying).
+    M.recordStomachWeather(M.getLedger(), now, climate:getHumidity(),
+        climate:getPrecipitationIntensity() > 0 and not climate:getPrecipitationIsSnow())
     M.BUTTER_KEEPER.recordWeather(now, climate:getTemperature())
     M.YOGHURT_KEEPER.recordWeather(now, climate:getTemperature())
     -- Kefir a player carries catches up on its frost (TP Core records the frost ledger itself).

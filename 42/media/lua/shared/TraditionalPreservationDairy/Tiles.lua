@@ -5,7 +5,7 @@ return {
     SHEETS = {
         {
             prefix = "traditionalpreservationdairy_01_",
-            tiles = 64,
+            tiles = 192,
         },
     },
     FACE_COUNT = 2,
@@ -53,4 +53,8 @@ return {
     VAT_SPRITES = { "traditionalpreservationdairy_01_46", "traditionalpreservationdairy_01_47", "traditionalpreservationdairy_01_48", "traditionalpreservationdairy_01_49", "traditionalpreservationdairy_01_50", "traditionalpreservationdairy_01_51", "traditionalpreservationdairy_01_52", "traditionalpreservationdairy_01_53", "traditionalpreservationdairy_01_54", "traditionalpreservationdairy_01_55", "traditionalpreservationdairy_01_56", "traditionalpreservationdairy_01_57" },
     VAT_SURFACE = 58,
     TUB_STOMACH = 60,
+    STOMACH_SPOTS = 62,
+    STOMACH_LOOKS = 4,
+    STOMACH_ANIMALS = { "calf", "lamb" },
+    FRAME_SPOTS = 8,
 }

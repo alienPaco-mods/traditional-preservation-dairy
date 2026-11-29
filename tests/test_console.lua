@@ -138,4 +138,17 @@ check("give a stomach with its strength by age; the stomach kit gives two stomac
     player.given[before + 1] == M.STOMACHS.lamb and #player.given == before + 6 and player.given[before + 4] == "Base.Salt"
     and player.given[before + 6] == "Base.FlatStone")
 
+before = #player.given
+run("kit", "hang")
+check("kit(\"hang\") gives 4 salted calf and 4 salted lamb stomachs, a raw one to refuse, and what builds a Drying Frame",
+    #player.given == before + 23 and player.given[before + 1] == M.SALTED_STOMACHS[M.STOMACHS.cowcalf]
+    and player.given[before + 9] == M.STOMACHS.cowcalf and player.given[before + 10] == "Base.LongStick"
+    and player.given[before + 23] == "Base.Hammer")
+run("give", "driedCalfStomach")
+check("give spawns a dried stomach", player.given[before + 24] == M.DRIED_STOMACHS[M.STOMACHS.cowcalf])
+local ledger = M.fillStomachLedger(M.getLedger())
+local dryBefore = ledger.stomachDryOpen
+check("dry adds full-speed drying days at every place", run("dry", 5):find("5 days", 1, true) ~= nil
+    and ledger.stomachDryOpen == dryBefore + 120 and ledger.stomachDrySheltered ~= nil)
+
 H.done()

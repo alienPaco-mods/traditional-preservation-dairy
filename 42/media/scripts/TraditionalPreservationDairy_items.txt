@@ -416,4 +416,46 @@ module TraditionalPreservationDairy
         Proteins = 2.4,
         Tooltip = Tooltip_TraditionalPreservationDairy_SaltedStomach,
     }
+
+    item DriedCalfStomach
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.15,
+        Icon = DriedCalfStomach,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        IsCookable = true,
+        MinutesToCook = 50,
+        MinutesToBurn = 70,
+        DaysFresh = 90,
+        DaysTotallyRotten = 180,
+        HungerChange = -5.0,
+        Calories = 30.0,
+        Carbohydrates = 0.0,
+        Lipids = 1.0,
+        Proteins = 4.0,
+        Tooltip = Tooltip_TraditionalPreservationDairy_DriedStomach,
+    }
+
+    item DriedLambStomach
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.06,
+        Icon = DriedLambStomach,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        IsCookable = true,
+        MinutesToCook = 50,
+        MinutesToBurn = 70,
+        DaysFresh = 90,
+        DaysTotallyRotten = 180,
+        HungerChange = -3.0,
+        Calories = 18.0,
+        Carbohydrates = 0.0,
+        Lipids = 0.6,
+        Proteins = 2.4,
+        Tooltip = Tooltip_TraditionalPreservationDairy_DriedStomach,
+    }
 }

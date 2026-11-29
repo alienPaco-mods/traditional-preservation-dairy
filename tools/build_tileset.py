@@ -35,7 +35,7 @@ from pzart import tint as shade  # noqa: E402
 MOD = "TraditionalPreservationDairy"
 NAME = "traditionalpreservationdairy"
 TILESET = NAME + "_01"
-COLUMNS, ROWS = 8, 8
+COLUMNS, ROWS = 8, 24   # 8 a row: more rows keep every tile's number
 PAGE_SIZE = 1024
 SS = 4  # supersampling
 FOOT_X, FOOT_Y = pzart.FOOT
@@ -61,6 +61,16 @@ VAT_LOOKS = {contents + fire: VAT_FIRST + 2 * i for i, (contents, fire) in
 VAT_SURFACE = VAT_FIRST + 2 * len(VAT_LOOKS)
 # Over TP Core's Salting Tub packed with stomachs (Dairy's stomach batch; tools/stomach_art.py), S and E.
 TUB_STOMACH = VAT_SURFACE + len(FACES)
+# The stomachs hanging on TP Core's Drying Frame (tools/stomach_art.py on its tools/rack_tiles.py): a tile for each
+# spot, by the calf's or lamb's (stomach_art.ANIMALS), its look (the three stages, then rotten: stomach_art.LOOKS) and
+# facing, from STOMACH_SPOTS (stomach_spot).
+STOMACH_SPOTS = TUB_STOMACH + len(FACES)
+FRAME_SPOTS = len(stomach_art.rack.SLOTS)
+
+
+def stomach_spot(animal, look, slot, face):
+    """A frame spot's tile: animal 0 calf, 1 lamb; look 0 to LOOKS - 1; slot 0 to FRAME_SPOTS - 1; face 0 S, 1 E."""
+    return STOMACH_SPOTS + ((animal * stomach_art.LOOKS + look) * FRAME_SPOTS + slot) * len(FACES) + face
 
 # Colours.
 CLAY = (156, 84, 54)           # fired terracotta
@@ -959,6 +969,8 @@ def write_icons(folder, game):
     # The calf and lamb stomach, raw and salted (tools/stomach_art.py).
     for name in stomach_art.ICONS:
         icons[name] = stomach_art.icon(name)
+    for name in stomach_art.DRIED_ICONS:
+        icons[name] = stomach_art.dried_icon(name)
     for name, icon in icons.items():
         icon.save(folder / f"Item_{name}.png")
 
@@ -1060,6 +1072,10 @@ def lua_tiles():
         "VAT_SPRITES": [prefix + str(base + offset) for base in VAT_LOOKS.values() for offset in range(len(FACES))],
         "VAT_SURFACE": VAT_SURFACE,
         "TUB_STOMACH": TUB_STOMACH,
+        "STOMACH_SPOTS": STOMACH_SPOTS,
+        "STOMACH_LOOKS": stomach_art.LOOKS,
+        "STOMACH_ANIMALS": stomach_art.ANIMALS,
+        "FRAME_SPOTS": FRAME_SPOTS,
     }
 
 
@@ -1105,6 +1121,10 @@ def main():
                 tiles[VAT_LOOKS[contents + fire] + face] = vat_art.paint_tile(contents, fire, face)
         tiles[VAT_SURFACE + face] = vat_art.paint_surface(face)
         tiles[TUB_STOMACH + face] = stomach_art.tub_overlay(face)
+        for animal, name in enumerate(stomach_art.ANIMALS):
+            for look in range(stomach_art.LOOKS):
+                for slot in range(FRAME_SPOTS):
+                    tiles[stomach_spot(animal, look, slot, face)] = stomach_art.spot_overlay(face, slot, look, name)
     assert max(tiles) < COLUMNS * ROWS, "the tileset is full"
     pzart.write_pack(media / "texturepacks" / f"{NAME}.pack", tiles, NAME, TILESET, PAGE_SIZE)
     pzart.write_tiles(media / f"{NAME}.tiles", [(TILESET, COLUMNS, ROWS)], TILE_PROPS)

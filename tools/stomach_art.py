@@ -1,6 +1,8 @@
-"""The calf and lamb stomach's art (the abomasum, for rennet), for build_tileset.py: the four item icons (raw and
-salted, calf and lamb) and the Salting Tub's overlay of stomachs lying in the salt (TP Core's tub and bed of salt,
-its tools/salting_tub_tiles.py), as the approved mock drew them (WIP/TPCore/art/stomach_mock.png, 2026-11-28).
+"""The calf and lamb stomach's art (the abomasum, for rennet), for build_tileset.py: the item icons (raw, salted and
+dried, calf and lamb), the Salting Tub's overlay of stomachs lying in the salt (TP Core's tub and bed of salt, its
+tools/salting_tub_tiles.py), and the stomachs hanging on TP Core's Drying Frame (its tools/rack_tiles.py) at each
+stage, as the approved mocks drew them (WIP/TPCore/art/stomach_mock.png, 2026-11-28; stomach_drying_mock.png,
+2026-11-29).
 
 Usage: imported by build_tileset.py.
 """
@@ -10,6 +12,7 @@ import random
 from PIL import Image, ImageDraw
 
 import pzart
+import rack_tiles as rack
 import salting_tub_tiles as tub
 
 ICON, SS = 32, 8
@@ -127,3 +130,102 @@ def tub_overlay(face_index):
             sub = sub.rotate(math.degrees(angle), resample=Image.BICUBIC)
             layer.alpha_composite(sub, (round((pzart.FOOT[0] + x - 20) * tub.SS), round((cy + y - 15) * tub.SS)))
     return tub.weather(tub.shrink(tub.salt_layer(70 + face_index, contents)), 80 + face_index, tub.SALT_WEATHER)
+
+
+# --- Drying on the frame (stomach_drying_mock.py) -----------------------------------------------------------------
+# The stages a hanging stomach shows: (body, fold, edge), how much it has shrunk, salt crust left. Salted, drying,
+# dried; then rotten (a dark, mouldy drying stomach).
+STAGES = [
+    ((SALTED, SALTED_FOLD, SALTED_EDGE), 1.0, 0.9),
+    (((190, 160, 112), (150, 120, 80), (100, 76, 50)), 0.88, 0.35),
+    (((168, 128, 80), (128, 94, 58), (84, 60, 38)), 0.76, 0.0),
+]
+ROTTEN = ((96, 92, 64), (70, 66, 44), (46, 42, 28))
+MOULD = (150, 160, 120)
+LOOKS = len(STAGES) + 1          # the three stages and rotten, a look each
+ANIMALS = ["calf", "lamb"]       # a spot's group: each its own size
+DRIED_ICONS = {"DriedCalfStomach": (19, 12.5), "DriedLambStomach": (15, 9)}
+
+
+def stage_stomach(stage, length, width, tilt, scale, seed):
+    """A stomach at a stage, drawn at scale (supersampled) and brought down with hard edges and its outline."""
+    colours, shrink, salt = STAGES[stage]
+    size = 32
+    layer = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    paint_stomach(draw, size / 2, size / 2, length * shrink, width * shrink, colours, flat=0.85 - 0.15 * stage,
+                  scale=scale, tilt=tilt)
+    if salt:
+        rng = random.Random(seed)
+        mask = layer.split()[3]
+        crust = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        crust_draw = ImageDraw.Draw(crust)
+        for _ in range(int(length * width * salt)):
+            x, y = rng.uniform(0, size) * scale, rng.uniform(0, size) * scale
+            r = rng.uniform(0.35, 0.8) * scale
+            crust_draw.ellipse((x - r, y - r, x + r, y + r), fill=rng.choice([SALT, SALT, SALT_SHADE]) + (255,))
+        clipped = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        clipped.paste(crust, (0, 0), mask)
+        layer.alpha_composite(clipped)
+    small = pzart.hard_edges(layer.resize((size, size), Image.LANCZOS))
+    small = outlined(small, colours[2])
+    return small.crop(small.getbbox())
+
+
+def hanging(stage, slot, calf=True):
+    """A stomach hanging pylorus up (tilt about a quarter turn), turned a little each spot."""
+    length, width = (17, 12) if calf else (13, 9)
+    tilt = 1.35 + random.Random(slot).uniform(-0.15, 0.15)
+    return stage_stomach(stage, length, width, tilt, 8, slot * 7 + stage)
+
+
+def rotten_hanging(slot, calf=True):
+    """A stomach that rotted on the frame: the drying one's shape, dark, with mould on it."""
+    piece = hanging(1, slot, calf)
+    shades = sorted({piece.getpixel((x, y))[:3] for x in range(piece.width) for y in range(piece.height)
+                     if piece.getpixel((x, y))[3] > 200}, key=sum)
+    rng = random.Random(f"rot{slot}{calf}")
+    result = piece.copy()
+    for x in range(piece.width):
+        for y in range(piece.height):
+            pixel = piece.getpixel((x, y))
+            if pixel[3] > 200:
+                rank = shades.index(pixel[:3]) / max(len(shades) - 1, 1)
+                result.putpixel((x, y), ROTTEN[0 if rank > 0.6 else 1 if rank > 0.25 else 2] + (255,))
+    solid = [(x, y) for x in range(result.width) for y in range(result.height) if result.getpixel((x, y))[3] > 200]
+    for x, y in rng.sample(solid, max(2, len(solid) // 25)):
+        result.putpixel((x, y), MOULD + (255,))
+    return result
+
+
+def spot_point(face, slot):
+    """Where the twine of a frame's spot (0 to 7) hangs from: TP Core's frame geometry."""
+    rail_z, t = rack.SLOTS[slot]
+    along = -rack.FRAME_HALF_LENGTH + 2 * rack.FRAME_HALF_LENGTH * t
+    return rack.rail_point(face, along, 0.0, rail_z)
+
+
+def spot_overlay(face_index, slot, look, animal):
+    """The overlay of one frame spot: the twine down from the rail and the stomach tied by its top, at a look (a
+    stage, or LOOKS - 1 for rotten), a calf's or a lamb's. Drawn as the mock hangs it, so a frame with its spots over
+    it reads as the mock's."""
+    face = rack.FACES[face_index]
+    calf = animal == "calf"
+    piece = rotten_hanging(slot, calf) if look == LOOKS - 1 else hanging(look, slot, calf)
+    x, y = spot_point(face, slot)
+    tile = Image.new("RGBA", (pzart.TILE_W, pzart.TILE_H), (0, 0, 0, 0))
+    layer = rack.new_layer()
+    ImageDraw.Draw(layer).line(rack.scaled([(x, y), (x, y + rack.TWINE_DROP)]), fill=rack.TWINE + (255,),
+                               width=rack.SS // 2 + 1)
+    tile.alpha_composite(pzart.shrink(layer))
+    tile.alpha_composite(piece, (round(x - piece.width / 2), round(y + rack.TWINE_DROP - 2)))
+    return tile
+
+
+def dried_icon(name):
+    """A Dried Calf or Lamb Stomach's icon: the dried stage lying on the diagonal, flatter, no salt."""
+    length, width = DRIED_ICONS[name]
+    colours = STAGES[2][0]
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    paint_stomach(ImageDraw.Draw(layer), 17, 15, length, width, colours, flat=0.6, scale=SS, tilt=0.45)
+    return outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), colours[2])
