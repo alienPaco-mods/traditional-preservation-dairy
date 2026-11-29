@@ -324,4 +324,96 @@ module TraditionalPreservationDairy
         Icon = KefirGrains,
         Tooltip = Tooltip_TraditionalPreservationDairy_KefirGrainsOnCloth,
     }
+
+    /* The calf's and the lamb's stomach (the abomasum), kept for rennet (TraditionalPreservationDairyStomach.lua): one
+       a calf or lamb butchered on the ground, its strength (modData tpdStrength) by the age it died at. Tripe, so a
+       small food, cooked as meat is; raw it keeps as a Steak. Salted in the Salting Tub, it keeps a week fresh, two to
+       rotten, time to hang it. Weights are our estimate of a milk-fed calf's and lamb's (no source gave one). */
+    item CalfStomach
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.4,
+        Icon = CalfStomach,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        IsCookable = true,
+        MinutesToCook = 50,
+        MinutesToBurn = 70,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        HungerChange = -5.0,
+        Calories = 30.0,
+        Carbohydrates = 0.0,
+        Lipids = 1.0,
+        Proteins = 4.0,
+        Tooltip = Tooltip_TraditionalPreservationDairy_Stomach,
+    }
+
+    item LambStomach
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.15,
+        Icon = LambStomach,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        IsCookable = true,
+        MinutesToCook = 50,
+        MinutesToBurn = 70,
+        DaysFresh = 2,
+        DaysTotallyRotten = 4,
+        HungerChange = -3.0,
+        Calories = 18.0,
+        Carbohydrates = 0.0,
+        Lipids = 0.6,
+        Proteins = 2.4,
+        Tooltip = Tooltip_TraditionalPreservationDairy_Stomach,
+    }
+
+    item SaltedCalfStomach
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.4,
+        Icon = SaltedCalfStomach,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        IsCookable = true,
+        MinutesToCook = 50,
+        MinutesToBurn = 70,
+        DaysFresh = 7,
+        DaysTotallyRotten = 14,
+        HungerChange = -5.0,
+        Calories = 30.0,
+        Carbohydrates = 0.0,
+        Lipids = 1.0,
+        Proteins = 4.0,
+        Tooltip = Tooltip_TraditionalPreservationDairy_SaltedStomach,
+    }
+
+    item SaltedLambStomach
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.15,
+        Icon = SaltedLambStomach,
+        BadCold = true,
+        BadInMicrowave = true,
+        DangerousUncooked = true,
+        IsCookable = true,
+        MinutesToCook = 50,
+        MinutesToBurn = 70,
+        DaysFresh = 7,
+        DaysTotallyRotten = 14,
+        HungerChange = -3.0,
+        Calories = 18.0,
+        Carbohydrates = 0.0,
+        Lipids = 0.6,
+        Proteins = 2.4,
+        Tooltip = Tooltip_TraditionalPreservationDairy_SaltedStomach,
+    }
 }

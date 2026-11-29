@@ -131,4 +131,11 @@ check("vatInfo says so with no vat near", run("vatInfo"):find("No Stone Hearth w
 check("vat wants numbers first", run("vat", "CowMilk"):find("numbers first", 1, true) ~= nil)
 check("fitVat says so with no Stone Hearth near", run("fitVat"):find("No Stone Hearth", 1, true) ~= nil)
 
+before = #player.given
+run("give", "lambStomach", 1, 120)
+run("kit", "stomach")
+check("give a stomach with its strength by age; the stomach kit gives two stomachs, salt, plank and stone",
+    player.given[before + 1] == M.STOMACHS.lamb and #player.given == before + 6 and player.given[before + 4] == "Base.Salt"
+    and player.given[before + 6] == "Base.FlatStone")
+
 H.done()

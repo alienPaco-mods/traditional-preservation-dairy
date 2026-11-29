@@ -335,5 +335,17 @@
   "IGUI_TraditionalPreservationDairy_ButtonPourVat": "%1 L of milk at %2°C in the vat: pours in as much as there is room for.",
   "IGUI_TraditionalPreservationDairy_ButtonLoadVat": "%1 L of milk at %2°C in the vat: loads half a litre with 20 wheat.",
   "IGUI_TraditionalPreservationDairy_VatNoMilk": "The vat holds no milk.",
-  "IGUI_TraditionalPreservationDairy_VatNotHot": "The milk in the vat is at %1°C: it must steam (85°C). Stoke the fire."
+  "IGUI_TraditionalPreservationDairy_VatNotHot": "The milk in the vat is at %1°C: it must steam (85°C). Stoke the fire.",
+  "IGUI_TraditionalPreservationDairy_StomachStrength": "Rennet strength: %1",
+  "IGUI_TraditionalPreservationDairy_TubHoldsName_stomach": "Stomachs",
+  "IGUI_TraditionalPreservationDairy_TubHoldsCount_stomach": "%1 stomachs",
+  "IGUI_TraditionalPreservationDairy_TubContents_stomach": "%1 stomachs, %2 of %3 weight",
+  "IGUI_TraditionalPreservationDairy_TubLore_stomach": "Cheesemakers salted a calf's stomach inside and out and dried it a month or more before soaking pieces of it for rennet.",
+  "IGUI_TraditionalPreservationDairy_TubButtonStart_saltStomach": "Salt the Stomachs",
+  "IGUI_TraditionalPreservationDairy_TubStartHelp_saltStomach": "Salts the stomachs inside and out, about %1 at full speed: Salted Stomachs, ready to hang and dry for rennet. Their strength is kept.",
+  "IGUI_TraditionalPreservationDairy_InfoSaltStomach": "Salting",
+  "IGUI_TraditionalPreservationDairy_TubStomachSpoilt": "Rotten, frozen or cooked: the tub takes it fresh and raw",
+  "IGUI_TraditionalPreservationDairy_TubStomachCornOnly": "A stomach salts for two days: Corn the Meat, not the long cure",
+  "IGUI_TraditionalPreservationDairy_TubStomachNoCure": "A stomach takes Corn the Meat only and a Leg of Pork only Country Cure: they don't go in together",
+  "IGUI_TraditionalPreservationDairy_TubStartHelp_cornWithStomach": "The short cure, about %1 at full speed: Corned meat, for charque on a drying station or hot smoking. Poultry, rabbit and stomachs take this one only: poultry and rabbit a light brine, Corned they keep 3 days; a stomach comes out salted, ready to dry."
 }

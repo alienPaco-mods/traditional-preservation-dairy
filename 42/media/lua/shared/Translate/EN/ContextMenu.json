@@ -52,5 +52,6 @@
   "ContextMenu_TraditionalPreservationDairy_EmptyVat": "Empty the Vat",
   "ContextMenu_TraditionalPreservationDairy_PourFromVat": "Pour from the Vat",
   "ContextMenu_TraditionalPreservationDairy_LoadFromVat": "From the Vat",
-  "ContextMenu_TraditionalPreservationDairy_LoadCrockFromVat": "Load from the Vat"
+  "ContextMenu_TraditionalPreservationDairy_LoadCrockFromVat": "Load from the Vat",
+  "ContextMenu_TraditionalPreservationDairy_TubStart_saltStomach": "Salt the Stomachs (%1 salt)"
 }

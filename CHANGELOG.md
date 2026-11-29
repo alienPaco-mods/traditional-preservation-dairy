@@ -1,5 +1,26 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.35
+- **The calf's and lamb's stomach** (user, 2026-11-28; ROADMAP section 4 "After the churn", the cheese's stomach
+  piece; numbers agreed session 84; art `WIP/TPCore/art/stomach_mock.png`). A calf or lamb butchered on the ground
+  gives one Calf Stomach or Lamb Stomach (roadkill too, none from a rotten carcass), by a wrap of
+  `ButcheringUtil.butcherAnimalFromGround`. Its rennet strength is the age at slaughter, noted on the carcass by a
+  wrap of the global `setAnimalBodyData` (TP Core 0.1.84's `"_G"` owner): x1 to day 60, falling evenly to x1/3 at
+  day 180; shown in its tooltip. A small food (tripe: calf hunger -5, lamb -3), raw it keeps 2 / 4 days as a Steak.
+- **Salt the Stomachs** in TP Core's Salting Tub: Dairy's own `stomach` kind, 2 salt a stomach, 48 hours at full
+  speed by the tub's place on Dairy's ledger (`stomachCure`, `stomachWarm`), slower in the cold and spoiling above
+  20 C as Fish & Meat's tub; with Fish & Meat on, a stomach also joins a batch of meat (Corn the Meat only, Country
+  Cure refused with the reason; its 48 hours count as a cut's). Out comes a Salted Calf or Lamb Stomach, its strength kept, 7 / 14 days. The tub
+  shows the stomachs in the salt while packing (tiles 60-61).
+- Icons and the tub overlay from `tools/stomach_art.py`, pixel for pixel the approved mock. Console:
+  `TPD.give("calfStomach" | "lambStomach" | "saltedCalfStomach" | "saltedLambStomach", n, ageDays)`, `TPD.kit("stomach")`.
+  test_stomach, test_console; the season report's golden output gains the two ledger processes. Needs Core 0.1.84.
+
+- With Fish & Meat on, a tub of stomachs still packing takes meat: it becomes a meat batch with the stomachs joined
+  (either order, stomach or meat first). Fish still won't go on stomachs.
+- A stomach and a Leg of Pork never go in one tub (Corn the Meat only against Country Cure only), either order,
+  with the reason. With Fish & Meat on, Corn the Meat's hover names stomachs; a fish or meat tub no longer lists
+  Salt the Stomachs.
 ## 0.0.34
 - **The copper cheese vat** (user, 2026-11-28; ROADMAP §4 "After the churn", first piece of cheese's first slice;
   art `WIP/TPCore/art/cheese_vat_mock.png`, window `cheese_vat_info_mock.png`). `CopperVat.lua`, a TP Core Stone

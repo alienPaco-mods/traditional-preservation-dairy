@@ -28,6 +28,7 @@ import pzart  # noqa: E402
 import cloth_art  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cheese_vat_tiles as vat_art  # noqa: E402
+import stomach_art  # noqa: E402
 from pzart import TILE_W, TILE_H, light_at, shrink  # noqa: E402
 from pzart import tint as shade  # noqa: E402
 
@@ -58,6 +59,8 @@ VAT_FIRST = 46
 VAT_LOOKS = {contents + fire: VAT_FIRST + 2 * i for i, (contents, fire) in
              enumerate((c, f) for c in vat_art.CONTENTS for f in vat_art.FIRES)}
 VAT_SURFACE = VAT_FIRST + 2 * len(VAT_LOOKS)
+# Over TP Core's Salting Tub packed with stomachs (Dairy's stomach batch; tools/stomach_art.py), S and E.
+TUB_STOMACH = VAT_SURFACE + len(FACES)
 
 # Colours.
 CLAY = (156, 84, 54)           # fired terracotta
@@ -187,6 +190,8 @@ for base in VAT_LOOKS.values():
                                             ("CustomName", "HearthCopperVat"), ("Facing", facing), ("IsMoveAble", ""),
                                             ("IsoType", "IsoFireplace"), ("PickUpWeight", "100"), ("container", "woodstove"),
                                             ("solidtrans", "")])
+for offset, facing in enumerate(FACES):
+    TILE_PROPS[TUB_STOMACH + offset] = [("Facing", facing)]
 
 # --- Drawing ----------------------------------------------------------------------------------------------------
 
@@ -951,6 +956,9 @@ def write_icons(folder, game):
     icons["ClarifiedButter"] = recoloured(vanilla["Item_Butter"], GHEE)
     for look, name in WRAPPED_VANILLA.items():
         icons["Wrapped" + look] = towel_wrap(vanilla[name])
+    # The calf and lamb stomach, raw and salted (tools/stomach_art.py).
+    for name in stomach_art.ICONS:
+        icons[name] = stomach_art.icon(name)
     for name, icon in icons.items():
         icon.save(folder / f"Item_{name}.png")
 
@@ -1051,6 +1059,7 @@ def lua_tiles():
         "VAT_LOOKS": VAT_LOOKS,
         "VAT_SPRITES": [prefix + str(base + offset) for base in VAT_LOOKS.values() for offset in range(len(FACES))],
         "VAT_SURFACE": VAT_SURFACE,
+        "TUB_STOMACH": TUB_STOMACH,
     }
 
 
@@ -1095,6 +1104,7 @@ def main():
             for fire in vat_art.FIRES:
                 tiles[VAT_LOOKS[contents + fire] + face] = vat_art.paint_tile(contents, fire, face)
         tiles[VAT_SURFACE + face] = vat_art.paint_surface(face)
+        tiles[TUB_STOMACH + face] = stomach_art.tub_overlay(face)
     assert max(tiles) < COLUMNS * ROWS, "the tileset is full"
     pzart.write_pack(media / "texturepacks" / f"{NAME}.pack", tiles, NAME, TILESET, PAGE_SIZE)
     pzart.write_tiles(media / f"{NAME}.tiles", [(TILESET, COLUMNS, ROWS)], TILE_PROPS)

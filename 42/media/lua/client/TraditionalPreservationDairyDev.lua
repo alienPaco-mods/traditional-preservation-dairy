@@ -22,7 +22,7 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
@@ -158,9 +158,16 @@ local GIVES = {
     unfired = function(inventory) inventory:AddItem("TraditionalPreservationDairy.SettingPanUnfired") end,
     vat = function(inventory) inventory:AddItem(CopperVat.ITEM) end,
 }
+-- The stomachs, raw and salted: option is the animal's age at slaughter (days), which sets the strength.
+for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.STOMACHS.lamb,
+        saltedCalfStomach = M.SALTED_STOMACHS[M.STOMACHS.cowcalf], saltedLambStomach = M.SALTED_STOMACHS[M.STOMACHS.lamb] }) do
+    GIVES[name] = function(inventory, ageDays)
+        inventory:AddItem(fullType):getModData()[M.STRENGTH_KEY] = M.stomachStrength(tonumber(ageDays))
+    end
+end
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach (option: age at slaughter, days)") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
@@ -248,6 +255,17 @@ local KITS = {
             for _, tool in ipairs({ "Base.BallPeenHammer", "Base.Tongs", "Base.MetalworkingChisel", "Base.SmithingMag2" }) do
                 inventory:AddItem(tool)
             end
+        end,
+    },
+    stomach = {
+        about = string.format("the stomach: a Calf Stomach (full strength) and a Lamb Stomach from a lamb killed at 120 days (two thirds), %d salt (a Salt, %d uses), a Plank and a Flat Stone to salt them in a Salting Tub (TP Core; Build menu, Woodwork 2)",
+            2 * M.STOMACH_SALT, 10),
+        give = function(inventory)
+            GIVES.calfStomach(inventory)
+            GIVES.lambStomach(inventory, 120)
+            inventory:AddItem("Base.Salt")
+            inventory:AddItem("Base.Plank")
+            inventory:AddItem("Base.FlatStone")
         end,
     },
     wrap = {

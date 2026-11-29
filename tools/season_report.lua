@@ -8,7 +8,7 @@ H.useModPaths()
 H.installClock(0)
 H.installModData()
 Events = { OnInitGlobalModData = { Add = function() end }, OnInitWorld = { Add = function() end },
-    OnTick = { Add = function() end } }
+    OnTick = { Add = function() end }, OnGameBoot = { Add = function() end } }
 dofile("42/media/lua/shared/TraditionalPreservationDairy.lua")
 local M = TraditionalPreservationDairy
 

@@ -308,7 +308,10 @@ local PROCESSES = { [CROCK_PROCESS] = function(celsius) return M.cultureRate(cel
     [M.GRAIN_DRY] = function(celsius) return M.grainDryRate(celsius) end,
     -- Cream rising (TraditionalPreservationDairyCream): hours not frozen, and each at a deep vessel's share.
     creamRise = function(celsius) return M.creamRiseRate(celsius) end,
-    creamDeep = function(celsius) return M.deepRiseRate(celsius) end }
+    creamDeep = function(celsius) return M.deepRiseRate(celsius) end,
+    -- The stomach's cure in the Salting Tub, and its warm spoiling (TraditionalPreservationDairyStomach).
+    stomachCure = function(celsius) return M.stomachCureRate(celsius) end,
+    stomachWarm = function(celsius) return M.stomachWarmRate(celsius) end }
 
 function M.newLedger(now)
     return Weather.newLedger(now, PROCESSES)
@@ -930,3 +933,4 @@ require "TraditionalPreservationDairyButter"
 require "TraditionalPreservationDairyCream"
 require "TraditionalPreservationDairyChurn"
 require "TraditionalPreservationDairyKefir"
+require "TraditionalPreservationDairyStomach"

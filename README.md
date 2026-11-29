@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.34)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.35)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -340,6 +340,20 @@ It holds one fluid, or the milks that blend, as the cauldron does: **Pour into t
 
 Its milk ages where the Stone Hearth stands, as in the cauldron, and is used the same way: milk scalded in it (held at 85°C or more for 20 minutes, stoked) pours straight into a Culturing Pot within 2 tiles (**Pour from the Vat**), any milk the grains survive into a kefir pot, and milk at 35 to 45°C loads a Starter Culture Crock (**Load from the Vat**); banked, the vat sits at 35°C, the crock's heat. Putting fat, butter or tomatoes in is the cauldron's only.
 
+### 12. The calf's and lamb's stomach
+
+Rennet comes from the fourth stomach (the abomasum) of a young calf or lamb, where its milk curdles. Butcher a calf or a lamb on the ground (young ones never go on the hook) and you get its **Calf Stomach** or **Lamb Stomach** beside the meat: one a carcass, roadkill too, none from a rotten one. Its rennet strength, shown in its tooltip, is the animal's age when it died: full up to 60 days, falling evenly to a third at 180, the end of the calf and lamb stage (weaning swaps the young one's rennet enzyme for pepsin). A stomach is tripe, a small food; raw it keeps as a steak, 2 days.
+
+Salt it in TP Core's **Salting Tub** before it goes off: put the stomachs in, then **Salt the Stomachs** (2 uses of salt a stomach, a plank and a flat stone), about 48 hours at full speed, slower in the cold (half at -5 C) and spoiling above 20 C, as the tub's fish and meat do. With Fish & Meat on, a stomach can go in a batch of meat as well and cures with it under Corn the Meat (not Country Cure: its ten days are for meat dried after; its 48 hours count as a cut's; the longest piece sets the time). Out of the tub it is a **Salted Calf Stomach** or **Salted Lamb Stomach**, its strength kept, fresh for a week. Hanging it to dry for rennet is the next piece.
+
+| | Weight | Hunger | Keeps |
+|---|---|---|---|
+| Calf Stomach | 0.4 | -5 | 2 days fresh, rotten at 4 |
+| Lamb Stomach | 0.15 | -3 | 2 days fresh, rotten at 4 |
+| Salted (either) | the same | the same | 7 days fresh, rotten at 14 |
+
+The weights are our estimate of a milk-fed calf's and lamb's: no source gave one.
+
 ## Sandbox options
 
 Under Traditional Preservation (Dairy):
@@ -404,6 +418,7 @@ Volumes, temperatures, cooling times, the setting and culture curves, the crock'
 
 - The pot's milk, temperature, starter, stage and set hours live in the station's ModData (`tpdIncubator`), the crock's in `tpdCrock`, and hot milk carried in a container in `tpdCarry` (`ml`, `c`, `hour`, `scalded`). Never rename them once the mod is out.
 - Cream rising: a container's or a Setting Pan's record is `tpdCream` in its ModData (`litres`, `hours`, `work`, `pan`, the ledger marks); a pour that changes the amount starts it again. The Setting Pan is the item `SettingPan`, `ItemType = base:moveable` with `WorldObjectSprite` tile 34 (34 and 35, overlays Milk 36, Cream 38, which name it as their `CustomItem`), and a 5 L `FluidContainer` component in its item script that vanilla's placing moves onto the station and its pick-up back; its milk's age is TP Core's `tpFluidAge` on the object. The fluids `Cream`, `SourCream`, `RottenCream`, `SkimCowMilk`, `SkimSheepMilk`, their `Scalded` and `Sour` twins, `Buttermilk`, `SourButtermilk`, `RottenButtermilk`, `SkimCowKefir`, `SkimSheepKefir` and their `Separated` twins keep their names once the mod is out.
+- The stomach (`TraditionalPreservationDairyStomach.lua`): the age at slaughter on the carcass's ModData (`tpdAgeDays`, by the wrap of vanilla's global `setAnimalBodyData`, TP Core's `Wrap.method("_G", ...)`) and whether its stomach is taken (`tpdStomachTaken`); a stomach's strength in its ModData (`tpdStrength`). The wrap of `ButcheringUtil.butcherAnimalFromGround` gives it. On TP Core's Salting Tub it is the kind `stomach` with the start row `saltStomach` (the tub's fields `cureHours`, `cureDone`, `warmHours`, `cureMarks`, `warmMarks`; ledger processes `stomachCure` and `stomachWarm`), and with Fish & Meat a join of its `meat` kind (`M.joinMeat`, on `OnGameBoot`). Its words are the kind's own (`SaltingTubUI.kindWords`). The tub's overlay of stomachs is tile 60-61 (`tools/stomach_art.py`, as `WIP/TPCore/art/stomach_mock.png`).
 - Weather is TP Core's shared ledger; a pot catches up hour by hour over the two weeks of kept weather, and the hours before that as one spell.
 - A Jar of Yogurt keeps its jar type in its ModData (`tpdJar`); its portions are its own food values (hunger, calories and so on, which the engine saves), and `tpdFood` marks a jar that has them. `tpdPortion` holds one portion's food, a quarter litre of the batch's milk by its shares (C23). Vanilla Yogurt's script food is set to a cow's milk portion at load, beside its `ReplaceOnUse`. A jar never filled at a pot (a debug spawn) gets a glass jar's four portions of vanilla Yogurt's food (30 kcal each) the first time it is touched. Its weight is a custom weight the engine saves. Vanilla's eat action is wrapped (`complete`, `serverStop`) to relabel the jar and give the empty jar back.
 - Every vanilla Yogurt gets `ReplaceOnUse` = Empty Yogurt Container at load, so eating or oatmeal leaves the cup.
