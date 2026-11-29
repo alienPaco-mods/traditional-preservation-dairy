@@ -121,6 +121,21 @@ The Stone Hearth is TP Core's station: a vanilla fireplace (Add Fuel, Light, coo
 
 The Stone Hearth and its cauldron have their own guide, **Traditional Preservation: Core** (number 6), with forging and fitting the cauldron, banking, the places by a fire and the full tables.
 
+### The Copper Vat
+
+The cheese vat: an open copper bell of **60 L** on four legs, fitted on the Stone Hearth in place of the cauldron (one at a time). **Forge Copper Vat** at a forge (Blacksmith 4; the cauldron's magazine teaches it, or research it from the vat): 2 Copper Sheets, **4 quarter bars** for its legs (Iron Bar, Steel Bar or Steel Rod, any mix) and 3 charcoal. **Fit Copper Vat** needs nothing else, not even a tool. Remove lifts it off once it is empty and the fire is out.
+
+It holds milk as the cauldron does (**Pour into the Vat**, **Fill from the Vat**, **Empty the Vat**, or drag containers onto its tank in the Stone Hearth window), and the Culturing Pot, a kefir pot and the crock take from it as from the cauldron (**Pour from the Vat**, **Load from the Vat**). Copper heats by its own numbers:
+
+| Vat | Heads for | How fast |
+|---|---|---|
+| Banked | **35 C**, the heat that sets milk with rennet, and holds it | 60 L from 10 to 33 C in about 2 h 20, 20 L in about 1 h 35 |
+| Stoked | 95 C (water boils) | 60 L from 33 to 90 C in about 2 h 45, a little faster than the cauldron |
+| Fire out | the air | cools faster than the cauldron: thin copper, no stone round it |
+
+A banked vat is the crock's heat too (35 to 45 C). Scald milk for yogurt with the fire stoked, as in the cauldron. Rennet, the curd and ricotta come with the cheese.
+
+
 ---
 
 ## 6. The Culturing Pot
@@ -723,7 +738,7 @@ Each process laid out as the game's planting seasons: the months it works unheat
 | `TPD.fast(hours)` | Test timer for setting. `TPD.fast()` goes back to the sandbox time. |
 | `TPD.milk(litres, c, fluid)` | A cooking pot of milk (default 5 L of cow's), at c degrees if given; fluid `"SheepMilk"` or `"AnimalMilk"` for the others, `"SkimCowMilk"`, `"SkimSheepMilk"`, `"Cream"` or `"Buttermilk"`, `"CowKefir"` or `"SheepKefir"` for kefir (`"SkimCowKefir"`, `"SkimSheepKefir"`). At 85 C or more it counts as having had its 20-minute hold. |
 | `TPD.give(name, n, option)` | Spawns `jar` (a full Jar of Yogurt; option `"clay"` or `"glazed"`), `starter`, `cup`, `butter`, `salted`, `clarified`, `packet` (of kefir grains), `dried`, `grains` (live), `cloth` (an older save's 10 grains drying), `pan` (a Setting Pan to build) or `unfired`; no name lists them. |
-| `TPD.kit(kind)` | What a test needs: yogurt (default), `"crock"`, `"wrap"`, `"butter"` (nine Butter, a Salt, a pot, a saucepan, a Ripped Sheet, a burnt pot) `"kefir"` (a packet, 25 live grains, 2 L of kefir, 1 L of milk, a Strainer, a Ripped Sheet) or `"cream"` (a Setting Pan, 10 L and 5 L of cow's milk, 4 L of sheep's, empty pots, a saucepan and a jar); `"?"` lists them. |
+| `TPD.kit(kind)` | What a test needs: yogurt (default), `"crock"`, `"wrap"`, `"butter"` (nine Butter, a Salt, a pot, a saucepan, a Ripped Sheet, a burnt pot) `"kefir"` (a packet, 25 live grains, 2 L of kefir, 1 L of milk, a Strainer, a Ripped Sheet) `"cream"` (a Setting Pan, 10 L and 5 L of cow's milk, 4 L of sheep's, empty pots, a saucepan and a jar) or `"vat"` (a Copper Vat, 20 L of milk, and what forges another: 2 Copper Sheets, 4 quarter bars, charcoal, tools); `"?"` lists them. |
 | `TPD.cream()` | The cream rising in each container of raw milk you carry and every loaded Setting Pan: its rising hours, the hours to go and speed where it stands, litres of cream. |
 | `TPD.rise(hours)` | Their cream rises this many clock hours more, at the speed where each stands; with no number, straight to risen. |
 | `TPD.crocks()` | Every loaded crock: stage, progress, place. |
@@ -735,6 +750,9 @@ Each process laid out as the game's planting seasons: the months it works unheat
 | `TPD.starve(hours)` | Those grains starve this many hours more (48 if left out). `TPC.dryCloth(hours)` dries a Drying Cloth's lots. |
 | `TPD.frost(hours)` | Freezes the grains, kefir, yogurts and starters near you for this many hours (6 if left out: frozen through). |
 | `TPD.tiles()` | Every station within 3 tiles: object class, sprite, solid flags. |
+| `TPD.vatInfo()` | The nearest Stone Hearth with the Copper Vat: fire, fuel, the vat's litres, fluid and heat, and the heat it heads for. |
+| `TPD.vat(l, c, f)` | Fills that vat: `l` litres (0 empties it) of `f` at `c` degrees; 20 L of cow's milk at 10 C if left out. |
+| `TPD.fitVat()` | Fits the Copper Vat on the nearest Stone Hearth at once, no items; `TPD.fitVat(false)` takes off what is fitted. |
 
 **Typical check:** within 2 tiles of a Stone Hearth with the cauldron fitted (`TPC.kit()`, `TPC.fit()`), `TPC.cauldron(5)` and `TPC.hot()`, then `TPD.kit()`, Pour from the Cauldron and Add Starter. `TPD.age(3)` should show it wrapped and setting, `TPD.age(7)` Ready. **Kefir:** `TPD.kit("kefir")`, Add Kefir Grains (All), Pour Milk from the 1 L pot, `TPD.age(24)`, Strain Kefir: Kefir, and 27 grains back.
 
