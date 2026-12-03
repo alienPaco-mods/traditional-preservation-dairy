@@ -63,5 +63,8 @@
   "ContextMenu_TraditionalPreservationDairy_RennetFullDose": "A Full Dose (%1)",
   "ContextMenu_TraditionalPreservationDairy_RennetDoubleDose": "A Double Dose (%1)",
   "ContextMenu_TraditionalPreservationDairy_RennetFullDoseBare": "A Full Dose",
-  "ContextMenu_TraditionalPreservationDairy_RennetDoubleDoseBare": "A Double Dose"
+  "ContextMenu_TraditionalPreservationDairy_RennetDoubleDoseBare": "A Double Dose",
+  "ContextMenu_TraditionalPreservationDairy_CutCurd": "Cut the Curd",
+  "ContextMenu_TraditionalPreservationDairy_TakeCurd": "Take the Curd",
+  "ContextMenu_TraditionalPreservationDairy_UnwrapCheese": "Unwrap the Cheese"
 }

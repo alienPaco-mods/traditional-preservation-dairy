@@ -146,4 +146,88 @@ check("spent rennet: refused", select(2, M.doseFrom(vat(40, 35), jar(0.1, 0.05),
 check("still steeping: refused", select(2, M.doseFrom(vat(40, 35), jar(0, nil, true), 1, 100)) == "Steeping")
 M.rennetStrengthOf = realStrength
 
+-- Cutting the curd (session 83 and 86 numbers)
+local function setVat(litres, fluid)
+    local v = vat(litres, 35, fluid)
+    M.addRennet(v, M.fullDoseMl(litres * 1000), 1)
+    M.stepSet(v, 1, 35, 35)
+    return v
+end
+check("only a set curd is cut", select(2, M.cutCurd(vat(40, 35), 0, KETTLE)) == "NotSet")
+local cow = setVat(40)
+check("40 L of cow's milk: 4.8 kg of curd", near(M.cutCurd(cow, 10, KETTLE), 4.8, 0.001))
+check("the vat holds 35.2 L of whey, the curd under it, settling",
+    cow.fluid == M.SWEET_WHEY and near(cow.ml, 35200, 1) and M.rennetStage(cow) == "Cut" and M.curdState(cow, 10.1) == "Settling")
+check("whole milk's cheese: 3,000 kcal a kg", near(cow[M.CURD_FOOD_KEY].calories, 3000))
+check("locked while the curd is in: no pour, no fill, no rennet", CauldronFluid.cauldronRoom(cow, M.SWEET_WHEY, 100, KETTLE) == 0
+    and not CauldronFluid.poursOut(cow) and M.rennetRefusal(cow) == "CurdSet")
+check("not taken while it settles", select(2, M.takeCurd(cow, 10.1)) == "Settling")
+local curd = M.takeCurd(cow, 10.25)
+check("settled after 15 minutes: all 4.8 kg out, the whey free", curd and near(curd.kg, 4.8, 0.001) and curd.cutAt == 10
+    and CauldronFluid.poursOut(cow) and cow[M.CURD_KG_KEY] == nil and M.rennetStage(cow) == "None")
+local sheep = setVat(10, "SheepMilk")
+check("10 L of sheep's: 2 kg, 8 L of whey", near(M.cutCurd(sheep, 0, KETTLE), 2) and near(sheep.ml, 8000, 1))
+local skim = setVat(10, "SkimCowMilk")
+check("10 L of skim: 0.6 kg, 9.4 L, leaner", near(M.cutCurd(skim, 0, KETTLE), 0.6) and near(skim.ml, 9400, 1)
+    and near(skim[M.CURD_FOOD_KEY].calories, 1330))
+local mixed = vat(10, 35)
+CauldronFluid.pourInto(mixed, "SheepMilk", 10000, 35, 0, KETTLE)
+M.addRennet(mixed, M.fullDoseMl(20000), 1)
+M.stepSet(mixed, 1, 35, 35)
+check("10 L cow and 10 L sheep: 3.2 kg", near(M.cutCurd(mixed, 0, KETTLE), 3.2))
+local emptied = setVat(10)
+M.cutCurd(emptied, 0, KETTLE)
+CauldronFluid.take(emptied)
+M.reconcileRennet(emptied)
+check("emptied with the curd in: the curd goes too", emptied[M.CURD_KG_KEY] == nil and emptied[M.CUT_KEY] == nil)
+
+-- Pieces
+check("4.8 kg: 19 pieces of 0.25 kg and one of a fifth", #M.pieceShares(4.8) == 20 and near(M.pieceShares(4.8)[20], 0.2))
+check("exactly 1 kg: 4 pieces", #M.pieceShares(1) == 4)
+local piece = M.pieceFood(M.CHEESE_FOOD.whole)
+check("a whole-milk piece: 750 kcal, hunger -20", near(piece.calories, 750) and near(piece.hunger, -0.2))
+check("drains 6 hours", M.drainHoursLeft({ start = 10 }, 13) == 3 and M.drainHoursLeft({ start = 10 }, 16) == 0)
+check("keeps about 4 days fresh at 20 C, about 7 at 5 C", near(6 / M.CHEESE_KEEPER.ageRate(20), 4, 0.01)
+    and near(6 / M.CHEESE_KEEPER.ageRate(5), 6.8, 0.2))
+
+-- Into a cloth and out again, with a fake inventory
+ScriptManager = { instance = { getItem = function(_, fullType) return { getActualWeight = function() return 0.1 end } end } }
+local function fakeItem(fullType, container)
+    local data, food = {}, {}
+    local made = { fullType = fullType, food = food }
+    function made:getFullType() return fullType end
+    function made:getModData() return data end
+    function made:getContainer() return container end
+    function made:setActualWeight(w) self.weight = w end
+    function made:setCustomWeight() end
+    function made:setAge(days) self.age = days end
+    for _, key in ipairs({ "HungChange", "BaseHunger", "Calories", "Carbohydrates", "Lipids", "Proteins" }) do
+        made["set" .. key] = function(_, v) food[key] = v end
+    end
+    return made
+end
+local inventory = { items = {} }
+function inventory:AddItem(fullType) local made = fakeItem(fullType, self) table.insert(self.items, made) return made end
+function inventory:DoRemoveItem(item) for i, it in ipairs(self.items) do if it == item then table.remove(self.items, i) return end end end
+function inventory:getFirstTypeRecurse(fullType) for _, it in ipairs(self.items) do if it.fullType == fullType then return it end end end
+local cloth = inventory:AddItem("Base.RippedSheets")
+check("the cloth is found", M.curdCloth(inventory) == cloth)
+local toTake = setVat(10)
+M.cutCurd(toTake, 100, KETTLE)
+local bundle = M.curdIntoCloth(toTake, cloth, inventory, 100.3)
+check("Take the Curd: the cloth gone, a draining cheese of 1.2 kg plus the cloth", bundle and #inventory.items == 1
+    and bundle.fullType == M.DRAINING_CHEESE and near(bundle.weight, 1.3) and bundle:getModData()[M.DRAIN_KEY].cloth == "Base.RippedSheets")
+check("not unwrapped while it drains", M.unwrapRefusal(bundle, 103) == "Draining" and M.unwrapCheese(bundle, inventory, 103) == 0)
+check("drained: 5 pieces (4 whole and four fifths)", M.unwrapCheese(bundle, inventory, 106.3) == 5)
+local pieces, dirty = 0, 0
+for _, it in ipairs(inventory.items) do
+    if it.fullType == M.FRESH_CHEESE then pieces = pieces + 1 end
+    if it.fullType == "Base.RippedSheetsDirty" then dirty = dirty + 1 end
+end
+check("the pieces and the cloth back dirty, the bundle gone", pieces == 5 and dirty == 1 and #inventory.items == 6)
+local last = inventory.items[5]
+check("a whole piece: 750 kcal, -0.2 hunger, aged from the cut (6.3 h)", near(inventory.items[1].food.Calories, 750)
+    and near(inventory.items[1].food.HungChange, -0.2) and near(inventory.items[1].age, 6.3 / 24))
+check("the last: four fifths, weighed so", near(last.food.Calories, 600) and near(last.weight, 0.2))
+
 H.done()

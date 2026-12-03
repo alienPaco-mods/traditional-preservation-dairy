@@ -458,4 +458,42 @@ module TraditionalPreservationDairy
         Proteins = 2.4,
         Tooltip = Tooltip_TraditionalPreservationDairy_DriedStomach,
     }
+
+    /* The fresh cheese (Dairy's first cheese, numbers agreed session 83 and 86). Take the Curd ladles all the vat's
+       curd into a cloth: this bundle, weighed in Lua as its curd and cloth, drains 6 hours, then Unwrap the Cheese
+       gives the pieces. Not food while it drains. */
+    item FreshCheeseDraining
+    {
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = FreshCheeseDraining,
+        StaticModel = RippedSheets,
+        WorldStaticModel = RippedSheets,
+        Tooltip = Tooltip_TraditionalPreservationDairy_FreshCheeseDraining,
+    }
+
+    /* A quarter kilo of fresh rennet cheese, about 300 kcal per 100 g (queso fresco); skim milk's is leaner, set in
+       Lua. Keeps by place (TraditionalPreservationDairyCurd): these days are a 15 C cellar's, about 4 at 20 C and 7
+       at 5 C. */
+    item FreshCheese
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.25,
+        Icon = FreshCheese,
+        EvolvedRecipe = Soup:10;Stew:10;Sandwich:5;Burger:5;Salad:5;Pasta:10;Taco:5;Burrito:5;Bread:5;Toast:5;Omelette:5,
+        FoodType = Cheese,
+        DaysFresh = 6,
+        DaysTotallyRotten = 9,
+        HungerChange = -20.0,
+        Calories = 750.0,
+        Carbohydrates = 7.5,
+        Lipids = 60.0,
+        Proteins = 45.0,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tags = base:cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_FreshCheese,
+    }
 }

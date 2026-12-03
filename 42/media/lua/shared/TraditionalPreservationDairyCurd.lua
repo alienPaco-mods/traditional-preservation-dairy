@@ -7,12 +7,19 @@
 -- RUIN_C before it has set the rennet is destroyed and the slot clears (RUINED_KEY): the milk stays milk. Once set the
 -- curd stays in the vat (CauldronFluid's locked hook): no pouring in or out until it is cut (the fresh cheese's
 -- piece), and heat no longer undoes it. Milk poured in after the rennet thins its dose; milk taken out takes its share.
--- Only raw milk sets, whole or skim (RENNET_MILKS, a blend of them too). Required by TraditionalPreservationDairy.lua, whose M it adds to.
+-- Only raw milk sets, whole or skim (RENNET_MILKS, a blend of them too).
+-- Then the fresh cheese (numbers agreed session 83 and 86): Cut the Curd with a sharp knife turns the set curd into
+-- curd under Sweet Whey (CURD_YIELD per 10 L by milk, skim about half), which settles SETTLE_HOURS; Take the Curd
+-- ladles all of it into a carried cloth as Fresh Cheese (Draining), which drains DRAIN_HOURS; Unwrap the Cheese gives
+-- Fresh Cheese pieces of PIECE_KG (the last at its share) and the cloth back, dirty where the game has a dirty one.
+-- The curd is locked in the vat until it is taken. Required by TraditionalPreservationDairy.lua, whose M it adds to.
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Weather = require "TraditionalPreservationCore/Weather"
 local CauldronFluid = require "TraditionalPreservationCore/CauldronFluid"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+local PlaceKeeping = require "TraditionalPreservationCore/PlaceKeeping"
+local Portions = require "TraditionalPreservationCore/Portions"
 
 M.SET_HOURS = 0.75
 -- Whole or skim, raw: rennet sets the casein, which stays in skim milk (user, session 86; skim's lower yield comes with
@@ -29,6 +36,34 @@ M.RENNET_ML_KEY = "tpdRennetMl"
 M.SET_KEY = "tpdSet"
 M.CURD_KEY = "tpdCurd"
 M.RUINED_KEY = "tpdRennetRuined"
+-- The fresh cheese. Per 10 L of milk: kg of drained curd and litres of whey (FAO farm cheese, about 1 kg per 10 L;
+-- a soft fresh curd holds more water; sheep's milk richer; skim about half, by the Van Slyke yield formula: fat is
+-- about half a whole-milk cheese's solids). The cheese's food per kg: whole milk's about 300 kcal per 100 g (queso
+-- fresco), skim's what the milk has left after its whey.
+M.CURD_YIELD = {
+    CowMilk = { kg = 1.2, wheyL = 8.8, skim = false }, AnimalMilk = { kg = 1.2, wheyL = 8.8, skim = false },
+    SheepMilk = { kg = 2.0, wheyL = 8.0, skim = false },
+    SkimCowMilk = { kg = 0.6, wheyL = 9.4, skim = true }, SkimSheepMilk = { kg = 1.0, wheyL = 9.0, skim = true },
+}
+M.CHEESE_FOOD = {
+    whole = { calories = 3000, carbohydrates = 30, lipids = 240, proteins = 180 },
+    skim = { calories = 1330, carbohydrates = 30, lipids = 10, proteins = 280 },
+}
+M.SWEET_WHEY = "SweetWhey"
+M.SETTLE_HOURS = 0.25
+M.DRAIN_HOURS = 6
+M.PIECE_KG = 0.25
+M.PIECE_HUNGER = -0.2          -- a piece's hunger as the engine keeps it (the script's -20)
+M.CUT_TAG = "SHARP_KNIFE"
+M.FRESH_CHEESE = "TraditionalPreservationDairy.FreshCheese"
+M.DRAINING_CHEESE = "TraditionalPreservationDairy.FreshCheeseDraining"
+-- A cloth back from the curd: whey-soaked, the game's dirty or wet one where it has one.
+M.CLOTH_AFTER = { ["Base.RippedSheets"] = "Base.RippedSheetsDirty", ["Base.DishCloth"] = "Base.DishClothWet" }
+-- Save keys: the hour it was cut, the curd's kg in the vat and its food per kg; a draining cheese's record.
+M.CUT_KEY = "tpdCutAt"
+M.CURD_KG_KEY = "tpdCurdKg"
+M.CURD_FOOD_KEY = "tpdCurdFood"
+M.DRAIN_KEY = "tpdDrain"
 -- The longest step the set is reckoned in while the vat warms or cools: the heat is read at each step's middle.
 M.SET_STEP_HOURS = 0.1
 M.SET_MOST_STEPS = 240
@@ -80,6 +115,7 @@ end
 
 -- What the vat's state says of the rennet now: "Set", "Ruined", "TooLittle", "Waiting" (too cool), "Setting", "None".
 function M.rennetStage(vat)
+    if (vat[M.CURD_KG_KEY] or 0) > 0 and (vat.ml or 0) > 0 then return "Cut" end
     if M.curdSet(vat) then return "Set" end
     if (vat[M.RENNET_KEY] or 0) <= 0 then return vat[M.RUINED_KEY] and "Ruined" or "None" end
     if M.doseOf(vat) < M.MIN_DOSE - EPSILON then return "TooLittle" end
@@ -90,7 +126,7 @@ end
 -- Why rennet can't go in now (a reason word), or nil.
 function M.rennetRefusal(vat)
     if (vat.ml or 0) <= 0 then return "NoMilk" end
-    if M.curdSet(vat) then return "CurdSet" end
+    if M.curdSet(vat) or (vat[M.CURD_KG_KEY] or 0) > 0 then return "CurdSet" end
     if not M.settable(vat) then return "NotMilk" end
     if (vat.tempC or 0) > M.RUIN_C then return "TooHot" end
     return nil
@@ -121,8 +157,10 @@ function M.reconcileRennet(vat)
     if ml <= 0 then
         clearRennet(vat)
         vat[M.CURD_KEY], vat[M.RUINED_KEY] = nil, nil
+        vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY] = nil, nil, nil
         return
     end
+    if vat[M.CURD_KG_KEY] then return end
     if M.curdSet(vat) or not vat[M.RENNET_KEY] then return end
     if not M.settable(vat) then return clearRennet(vat) end
     local was = vat[M.RENNET_ML_KEY] or ml
@@ -173,11 +211,89 @@ function M.kettleMilk(kettle)
     return M.MILKS[kettle.fluid] == true and not CauldronFluid.lockedBy(kettle)
 end
 
--- The set curd stays in the vat until it is cut.
+-- The set curd stays in the vat until it is cut, and the cut curd until it is taken.
 CauldronFluid.hook("locked", function(vat)
     if M.curdSet(vat) then return "IGUI_TraditionalPreservationDairy_VatCurdLocked" end
+    if (vat[M.CURD_KG_KEY] or 0) > 0 then return "IGUI_TraditionalPreservationDairy_VatCurdUnder" end
     return nil
 end)
+
+-- Cutting the curd
+
+-- What the set curd in the vat makes: kg of curd, ml of whey, and the cheese's food per kg (by the milks' shares).
+function M.curdOf(vat)
+    local kg, wheyMl = 0, 0
+    local food = { calories = 0, carbohydrates = 0, lipids = 0, proteins = 0 }
+    for name, ml in pairs(CauldronFluid.partsOf(vat)) do
+        local yield = M.CURD_YIELD[name] or M.CURD_YIELD.CowMilk
+        local partKg = ml / 10000 * yield.kg
+        kg, wheyMl = kg + partKg, wheyMl + ml / 10 * yield.wheyL
+        for key, value in pairs(M.CHEESE_FOOD[yield.skim and "skim" or "whole"]) do food[key] = food[key] + value * partKg end
+    end
+    if kg > 0 then for key in pairs(food) do food[key] = food[key] / kg end end
+    return kg, wheyMl, food
+end
+
+-- Cuts the set curd: the vat holds Sweet Whey with the curd under it. Returns the curd's kg (0 and why when it can't).
+function M.cutCurd(vat, now, kettle)
+    if not M.curdSet(vat) then return 0, "NotSet" end
+    local kg, wheyMl, food = M.curdOf(vat)
+    local tempC = vat.tempC
+    CauldronFluid.take(vat)
+    vat[M.CURD_KEY] = nil
+    vat[FluidAgeing.KEY] = nil
+    CauldronFluid.pourInto(vat, M.SWEET_WHEY, math.floor(wheyMl + 0.5), tempC, now, kettle)
+    vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY] = kg, food, now
+    return kg
+end
+
+-- "Settling" until SETTLE_HOURS after the cut, then "Settled"; nil with no cut curd.
+function M.curdState(vat, now)
+    if (vat[M.CURD_KG_KEY] or 0) <= 0 or (vat.ml or 0) <= 0 then return nil end
+    if now < (vat[M.CUT_KEY] or now) + M.SETTLE_HOURS then return "Settling" end
+    return "Settled"
+end
+
+-- Hours until the cut curd has settled (0 once it has).
+function M.settleHoursLeft(vat, now)
+    return math.max((vat[M.CUT_KEY] or now) + M.SETTLE_HOURS - now, 0)
+end
+
+-- Takes the settled curd out: { kg, food, cutAt }, or nil and why.
+function M.takeCurd(vat, now)
+    local state = M.curdState(vat, now)
+    if state ~= "Settled" then return nil, state and "Settling" or "NoCurd" end
+    local curd = { kg = vat[M.CURD_KG_KEY], food = vat[M.CURD_FOOD_KEY], cutAt = vat[M.CUT_KEY] }
+    vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY] = nil, nil, nil
+    return curd
+end
+
+-- Draining and the pieces
+
+function M.drainRecord(curd, cloth, now)
+    return { kg = curd.kg, food = curd.food, cutAt = curd.cutAt, start = now, cloth = cloth }
+end
+
+function M.drainHoursLeft(record, now)
+    return math.max(record.start + M.DRAIN_HOURS - now, 0)
+end
+
+-- The pieces kg of cheese makes: whole PIECE_KG pieces, then the last at its share (nothing under a hundredth).
+function M.pieceShares(kg)
+    local shares, left = {}, kg / M.PIECE_KG
+    while left >= 1 - 1e-6 do
+        table.insert(shares, 1)
+        left = left - 1
+    end
+    if left > 0.01 then table.insert(shares, left) end
+    return shares
+end
+
+-- One piece's food (Portions' portion: hunger as the engine keeps it) for food per kg.
+function M.pieceFood(food)
+    return { hunger = M.PIECE_HUNGER, calories = food.calories * M.PIECE_KG, carbohydrates = food.carbohydrates * M.PIECE_KG,
+        lipids = food.lipids * M.PIECE_KG, proteins = food.proteins * M.PIECE_KG }
+end
 
 -- The engine: rennet from a carried container
 
@@ -217,4 +333,77 @@ function M.rennetInto(vat, item, dose, now)
     item:getFluidContainer():removeFluid(plan.ml / 1000)
     FluidAgeing.clearIfEmpty(item)
     return plan.ml
+end
+
+-- Keeping by place (TP Core's PlaceKeeping, as yogurt): the script's 6 / 9 days are a 15 C cellar's; a 20 C room
+-- counts 1.5 a day (about 4 days fresh), 5 C about 0.9 (about 7: FAO and NMSU give 2-4 days warm, 5-7 cold), frozen
+-- nothing.
+M.CHEESE_AGE_CURVE = { { -2, 0 }, { 4, 0.85 }, { 15, 1.2 }, { 20, 1.5 }, { 25, 2 } }
+M.CHEESE_DAYS = { [M.FRESH_CHEESE] = { 6, 9 } }
+M.CHEESE_KEEPER = PlaceKeeping.new({
+    process = "freshCheese", curve = M.CHEESE_AGE_CURVE, ledgerKey = "TraditionalPreservationDairyCheese",
+    modDataKey = "tpdCheeseKeep", days = M.CHEESE_DAYS,
+})
+
+-- The engine: the curd into a cloth, and the cheese out of it
+
+-- The first carried cloth the curd can go in (Strain cloths, as the kefir grains'), or nil.
+function M.curdCloth(inventory)
+    for _, fullType in ipairs(M.STRAIN_CLOTHS) do
+        local cloth = inventory:getFirstTypeRecurse(fullType)
+        if cloth then return cloth end
+    end
+    return nil
+end
+
+-- Weighs a draining cheese as its curd and its cloth.
+function M.weighDraining(item, record)
+    local cloth = ScriptManager.instance:getItem(record.cloth)
+    item:setActualWeight(record.kg + (cloth and cloth:getActualWeight() or 0))
+    item:setCustomWeight(true)
+end
+
+-- Ladles the vat's settled curd into the cloth: the cloth goes, Fresh Cheese (Draining) comes. Returns the item, or
+-- nil and why.
+function M.curdIntoCloth(vat, cloth, inventory, now)
+    local curd, why = M.takeCurd(vat, now)
+    if not curd then return nil, why end
+    local record = M.drainRecord(curd, cloth:getFullType(), now)
+    local container = cloth:getContainer()
+    if container then container:DoRemoveItem(cloth) end
+    local bundle = inventory:AddItem(M.DRAINING_CHEESE)
+    bundle:getModData()[M.DRAIN_KEY] = record
+    M.weighDraining(bundle, record)
+    return bundle
+end
+
+-- Why a draining cheese can't be unwrapped yet ("Draining", "NoRecord"), or nil.
+function M.unwrapRefusal(item, now)
+    local record = item:getModData()[M.DRAIN_KEY]
+    if not record then return "NoRecord" end
+    if M.drainHoursLeft(record, now) > 0 then return "Draining" end
+    return nil
+end
+
+-- Unwraps a drained cheese: its pieces (aged from the cut, a day a day) and the cloth back, dirty where the game has
+-- a dirty one. Returns the pieces made.
+function M.unwrapCheese(item, inventory, now)
+    if M.unwrapRefusal(item, now) then return 0 end
+    local record = item:getModData()[M.DRAIN_KEY]
+    local portion = M.pieceFood(record.food)
+    local days = math.max(now - (record.cutAt or record.start), 0) / 24
+    local shares = M.pieceShares(record.kg)
+    for _, share in ipairs(shares) do
+        local piece = inventory:AddItem(M.FRESH_CHEESE)
+        Portions.set(piece, portion, share, share)
+        piece:setAge(days)
+        if share < 1 then
+            piece:setActualWeight(M.PIECE_KG * share)
+            piece:setCustomWeight(true)
+        end
+    end
+    inventory:AddItem(M.CLOTH_AFTER[record.cloth] or record.cloth)
+    local container = item:getContainer()
+    if container then container:DoRemoveItem(item) end
+    return #shares
 end

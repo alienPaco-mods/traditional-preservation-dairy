@@ -1004,4 +1004,34 @@ module Base
             UnhappyChange = 20.0,
         }
     }
+
+    /* What the curd leaves in the vat: mostly water, its milk sugar and a little protein, about 245 kcal a litre (our
+       estimate), a little cheering, as the stocks are. Plain for now; its souring comes with the whey's piece. */
+    fluid SweetWhey
+    {
+        ColorReference = Khaki,
+        DisplayName = Fluid_Name_SweetWhey,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -15.0,
+            ThirstChange = -60.0,
+            Calories = 245.0,
+            Carbohydrates = 48.0,
+            Lipids = 3.0,
+            Proteins = 8.0,
+            UnhappyChange = -10.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
 }

@@ -1,5 +1,22 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.39
+- **The fresh cheese, end to end** (numbers agreed session 83 and 86; icons `WIP/TPCore/art/fresh_cheese_mock.png`,
+  drawn by `tools/cheese_art.py`). **Cut the Curd** (the vat's window button and right-click row, a sharp knife)
+  turns the set curd into curd under **Whey (Fresh)**: per 10 L, cow's milk 1.2 kg and 8.8 L, sheep's 2 kg and 8 L,
+  skim cow's 0.6 kg and 9.4 L, skim sheep's 1 kg and 9 L, blends by share. The curd settles 15 minutes, locked in
+  the vat ("Take the Curd first"). **Take the Curd** ladles all of it into a carried cloth (Cheesecloth, Dish Cloth,
+  Ripped Sheets, Sheet): **Fresh Cheese (Draining)**, weighed as its curd and cloth, drains 6 hours (its tooltip
+  counts down). **Unwrap the Cheese** then gives **Fresh Cheese** pieces of 0.25 kg (whole milk's 750 kcal, hunger
+  -20; skim's leaner, about 330 kcal; the last piece at its share), aged from the cut, and the cloth back, Ripped
+  Sheets dirty and a Dish Cloth wet. Emptying the vat with the curd in pours it away.
+- Fresh Cheese keeps by place on TP Core's PlaceKeeping: about 4 days at 20 C, 7 at 5 C, nothing frozen (the script's
+  6 / 9 days are a 15 C cellar's). It is a vanilla cheese (`base:cheese`, FoodType Cheese) for recipes and dishes.
+- Whey (Fresh): a drink, about 245 kcal a litre, a little cheering; plain for now (its souring comes next).
+- The vat's tank shows the curd settled at its foot under the whey ("curd 4.8 kg").
+- Console: `TPD.settle()`, `TPD.drain()`; `TPD.kit("set")` adds a Kitchen Knife, Ripped Sheets and a Cheesecloth.
+  test_curd. Needs TP Core 0.1.89.
+
 ## 0.0.38
 - **Rennet in the copper vat and the set** (rules agreed with the user 2026-12-03; mock
   `WIP/TPCore/art/vat_rennet_slot_mock.png`; `TraditionalPreservationDairyCurd.lua`). The vat's Stone Hearth window

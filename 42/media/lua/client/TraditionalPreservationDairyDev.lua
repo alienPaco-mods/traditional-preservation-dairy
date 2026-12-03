@@ -35,6 +35,8 @@ function TPD.help()
     say(string.format("TPD.vat(l, c, f)     fill its vat: l litres (0 empties it) of fluid f at c degrees (default 20 L CowMilk at 10 C; it holds %g)", CopperVat.KETTLE.ml / 1000))
     say("TPD.vatRennet(dose)  put dose full doses of full-strength rennet into the vat's milk now, no item (default 1; 0.2 is under a quarter: no set)")
     say("TPD.vatSet(minutes)  move the vat's set on this many minutes at full speed (default: straight to set)")
+    say("TPD.settle()         the cut curd in the vat has settled now: Take the Curd is ready")
+    say("TPD.drain()          every Fresh Cheese (Draining) you carry has drained now: Unwrap the Cheese is ready")
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
     say("TPD.ages()           every container of milk you carry: fluid, stage, age, hours to the next stage, place")
@@ -279,7 +281,7 @@ local KITS = {
         end,
     },
     set = {
-        about = "the set: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 2 buckets of 10 L of cow's milk (raw), a bucket of 5 L of skim milk (sets too), a pot of 2 L of scalded milk (refused), and jars of 100 ml of liquid rennet at full strength, at 40% and spent; bank the fire, pour the milk in, Add Rennet from the slot",
+        about = "the set: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 2 buckets of 10 L of cow's milk (raw), a bucket of 5 L of skim milk (sets too), a pot of 2 L of scalded milk (refused), jars of 100 ml of liquid rennet at full strength, at 40% and spent, a Kitchen Knife to cut the curd, Ripped Sheets and a Cheesecloth to drain it in; bank the fire, pour the milk in, Add Rennet from the slot, Cut the Curd, Take the Curd, Unwrap the Cheese",
         give = function(inventory)
             inventory:AddItem(CopperVat.ITEM)
             for _, fill in ipairs({ { "CowMilk", 10 }, { "CowMilk", 10 }, { "SkimCowMilk", 5 } }) do
@@ -291,6 +293,7 @@ local KITS = {
             pot:getFluidContainer():Empty()
             pot:getFluidContainer():addFluid("ScaldedCowMilk", 2)
             for _, strength in ipairs({ 1, 0.4, 0.05 }) do GIVES.liquidRennet(inventory, strength) end
+            for _, tool in ipairs({ "Base.KitchenKnife", "Base.RippedSheets", "Base.CheeseCloth" }) do inventory:AddItem(tool) end
         end,
     },
     stomach = {
@@ -432,6 +435,25 @@ function TPD.vatSet(minutes)
     M.stepSet(vat, 0, 35, 35)
     Fire.World.refresh(fire)
     TPD.vatInfo()
+end
+
+function TPD.settle()
+    local fire = nearestVat()
+    if not fire then return end
+    local vat = CopperVat.of(fire)
+    if not M.curdState(vat, getGameTime():getWorldAgeHours()) then return say("No cut curd in the vat: Cut the Curd first") end
+    vat[M.CUT_KEY] = getGameTime():getWorldAgeHours() - M.SETTLE_HOURS
+    Fire.World.refresh(fire)
+    say(string.format("The curd (%.1f kg) has settled.", vat[M.CURD_KG_KEY]))
+end
+
+function TPD.drain()
+    local items = getPlayer():getInventory():getAllTypeRecurse(M.DRAINING_CHEESE)
+    for index = 0, items:size() - 1 do
+        local record = items:get(index):getModData()[M.DRAIN_KEY]
+        if record then record.start = getGameTime():getWorldAgeHours() - M.DRAIN_HOURS end
+    end
+    say(string.format("%d draining cheese(s) drained.", items:size()))
 end
 
 function TPD.fitVat(on)

@@ -3,8 +3,13 @@
 -- its heat bar, dragging containers onto it to pour them in. Bank / Stoke say what the fire does to the vat. Rennet
 -- has its slot left of the tank (mock art/vat_rennet_slot_mock.png): a Full or Double Dose from a carried container
 -- by a click, a right click or a drag (a Full Dose), and Add Rennet on the right-click menu; the tank says how the set
--- goes. Cutting the curd and ricotta come with their pieces.
+-- goes. Then Cut the Curd and Take the Curd, as window buttons and right-click rows; a draining cheese's tooltip and
+-- Unwrap the Cheese. Ricotta comes with its piece.
 require "TimedActions/TPAddRennet"
+require "TimedActions/TPVatCurd"
+require "TimedActions/TPUnwrapCheese"
+local Action = require "TraditionalPreservationCore/Action"
+local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local CauldronUI = require "TraditionalPreservationCore/CauldronUI"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local UI = require "TraditionalPreservationCore/UI"
@@ -15,6 +20,10 @@ local say = UI.say
 local KEY = "IGUI_TraditionalPreservationDairy_"
 local MENU = "ContextMenu_TraditionalPreservationDairy_"
 local RENNET_ICON = "Item_Jar_Full"   -- vanilla's full jar: liquid rennet has no item of its own
+local KNIFE_ICON = "Item_KitchenKnife"
+local DRAINING_ICON = "media/textures/Item_FreshCheeseDraining.png"
+local CHEESE_ICON = "media/textures/Item_FreshCheese.png"
+local CURD_COLOUR = { 0.93, 0.9, 0.75 }
 local DIM, NOTE_AMBER, NOTE_RED = { 0.47, 0.47, 0.47 }, InfoWindow.BAND_WAITING[1], { 0.86, 0.35, 0.27 }
 local DOSES = { { dose = 1, label = MENU .. "RennetFullDose", bare = MENU .. "RennetFullDoseBare" },
     { dose = 2, label = MENU .. "RennetDoubleDose", bare = MENU .. "RennetDoubleDoseBare" } }
@@ -144,7 +153,7 @@ local function rennetSlot(fireView)
         drop = { judge = function(items) return slotJudge(vat, items) end,
             drop = function(take) onAddRennet(playerObj, fire, take[1], 1) end } }
     local stage = M.rennetStage(vat)
-    if stage == "Set" then
+    if stage == "Set" or stage == "Cut" then
         slot.look, slot.name, slot.nameColour, slot.arrowColour = "empty", getText(KEY .. "SlotUsed"), InfoWindow.NOTE_COLOUR, DIM
         slot.click, slot.menu, slot.drop = nil, nil, nil
     elseif stage == "Ruined" then
@@ -167,7 +176,16 @@ local function rennetTank(fireView, tank)
     local vat = fireView.part
     if not vat or (vat.ml or 0) <= 0 then return end
     local stage = M.rennetStage(vat)
-    if stage == "Set" then
+    if stage == "Cut" then
+        local kg = vat[M.CURD_KG_KEY]
+        tank.settled = { share = math.min(kg / (CopperVat.KETTLE.ml / 1000), 1), colour = CURD_COLOUR }
+        if M.curdState(vat, now()) == "Settling" then
+            tank.state = say(KEY .. "VatCurdSettling", minutesText(M.settleHoursLeft(vat, now())))
+        else
+            tank.state = getText(KEY .. "VatCurdSettled")
+        end
+        tank.under = say(KEY .. "VatCurdKg", string.format("%.1f", kg))
+    elseif stage == "Set" then
         tank.state, tank.under = getText(KEY .. "VatCurdSet"), getText(KEY .. "VatCurdBreak")
     elseif stage == "Ruined" then
         tank.state, tank.stateColour = getText(KEY .. "VatRennetRuined"), NOTE_RED
@@ -186,11 +204,64 @@ local function rennetTank(fireView, tank)
     end
 end
 
+-- Cutting and taking the curd
+
+local function onCurd(playerObj, fire, mode, cloth)
+    if cloth then ISInventoryPaneContextMenu.transferIfNeeded(playerObj, cloth) end
+    if not luautils.walkAdj(playerObj, fire:getSquare(), true) then return end
+    ISTimedActionQueue.add(TPVatCurd:new(playerObj, fire, mode, cloth))
+end
+
+-- The action the curd is ready for: { mode, title, icon, enabled, tooltip, cloth }, or nil when there is no curd.
+local function curdAction(playerObj, vat)
+    local stage = M.rennetStage(vat)
+    if stage == "Set" then
+        local knife = Action.hasTool(playerObj, M.CUT_TAG)
+        return { mode = "cut", title = getText(MENU .. "CutCurd"), icon = KNIFE_ICON, enabled = knife,
+            tooltip = getText(KEY .. (knife and "VatCutHelp" or "VatCutNoKnife")) }
+    end
+    if stage == "Cut" then
+        local action = { mode = "take", title = getText(MENU .. "TakeCurd"), icon = DRAINING_ICON }
+        if M.curdState(vat, now()) == "Settling" then
+            action.enabled, action.tooltip = false, say(KEY .. "VatCurdSettling", minutesText(M.settleHoursLeft(vat, now())))
+            return action
+        end
+        action.cloth = M.curdCloth(playerObj:getInventory())
+        action.enabled = action.cloth ~= nil
+        action.tooltip = action.cloth and say(KEY .. "VatTakeHelp", UI.itemName(action.cloth), string.format("%.1f", vat[M.CURD_KG_KEY]))
+            or getText(KEY .. "VatTakeNoCloth")
+        return action
+    end
+    if stage == "Waiting" or stage == "Setting" or stage == "TooLittle" then
+        return { mode = "cut", title = getText(MENU .. "CutCurd"), icon = KNIFE_ICON, enabled = false,
+            tooltip = getText(KEY .. "VatCutNotSet") }
+    end
+    return nil
+end
+
+local function addCurdMenu(menu, playerObj, fire, vat)
+    local action = curdAction(playerObj, vat)
+    if not action then return end
+    local option = menu:addOption(action.title, playerObj, onCurd, fire, action.mode, action.cloth)
+    option.iconTexture = getTexture(action.icon)
+    if action.enabled then UI.tooltip(option, action.tooltip) else UI.disable(option, action.tooltip) end
+end
+
+-- The window's button under Holds: Cut the Curd, then Take the Curd.
+local function curdRows(window, y, fireView)
+    local vat = fireView.part
+    local action = vat and curdAction(fireView.playerObj, vat)
+    if not action then return window:buttonRow(y, {}) end
+    return window:buttonRow(y, { { title = action.title, icon = action.icon, enabled = action.enabled, tooltip = action.tooltip,
+        onClick = function() onCurd(fireView.playerObj, fireView.fire, action.mode, action.cloth) end } })
+end
+
 -- Info notes: how rennet goes in and sets, by the stage.
 local function rennetNotes(fireView, notes)
     local vat = fireView.part
     if not vat or (vat.ml or 0) <= 0 then return end
     local stage = M.rennetStage(vat)
+    if stage == "Cut" then return table.insert(notes, getText(KEY .. "VatHelpCut")) end
     if stage == "Set" then return table.insert(notes, getText(KEY .. "VatHelpSet")) end
     if stage == "Ruined" then return table.insert(notes, say(KEY .. "VatHelpRuined", UI.degrees(M.RUIN_C))) end
     if stage == "TooLittle" then return table.insert(notes, getText(KEY .. "VatHelpTooLittle")) end
@@ -217,8 +288,38 @@ CauldronUI.kettle({
         dragHint = "IGUI_TraditionalPreservationDairy_VatDragHint", tank = "IGUI_TraditionalPreservationDairy_InfoCopperVat",
         helpEmpty = "IGUI_TraditionalPreservationDairy_VatHelpEmpty", helpOut = "IGUI_TraditionalPreservationDairy_VatHelpOut",
         helpBanked = "IGUI_TraditionalPreservationDairy_VatHelpBanked" },
-    menus = { addRennetMenu },
+    menus = { addRennetMenu, addCurdMenu },
     slot = rennetSlot,
     tank = rennetTank,
+    rows = curdRows,
 })
 CauldronUI.addNotes(rennetNotes, CopperVat.ID)
+
+-- The draining cheese: its tooltip (the curd's weight, hours to go or drained) and Unwrap the Cheese.
+
+ItemTooltip.add(function(item)
+    if item:getFullType() ~= M.DRAINING_CHEESE then return nil end
+    local record = item:getModData()[M.DRAIN_KEY]
+    if not record then return nil end
+    local left = M.drainHoursLeft(record, now())
+    local lines = { say(KEY .. "CheeseCurdKg", string.format("%.1f", record.kg), tostring(#M.pieceShares(record.kg))) }
+    table.insert(lines, left > 0 and say(KEY .. "CheeseDrainLeft", minutesText(left)) or getText(KEY .. "CheeseDrained"))
+    return table.concat(lines, "\n")
+end)
+
+Events.OnFillInventoryObjectContextMenu.Add(function(playerNum, context, items)
+    local bundle = UI.firstSelected(items, function(item) return item:getFullType() == M.DRAINING_CHEESE end)
+    if not bundle then return end
+    local playerObj = getSpecificPlayer(playerNum)
+    local option = context:addOption(getText(MENU .. "UnwrapCheese"), playerObj, function(player, item)
+        ISInventoryPaneContextMenu.transferIfNeeded(player, item)
+        ISTimedActionQueue.add(TPUnwrapCheese:new(player, item))
+    end, bundle)
+    option.iconTexture = getTexture(CHEESE_ICON)
+    local refusal = M.unwrapRefusal(bundle, now())
+    if refusal == "Draining" then
+        UI.disable(option, say(KEY .. "CheeseDrainLeft", minutesText(M.drainHoursLeft(bundle:getModData()[M.DRAIN_KEY], now()))))
+    elseif refusal then
+        UI.disable(option, getText(KEY .. "CheeseNoRecord"))
+    end
+end)

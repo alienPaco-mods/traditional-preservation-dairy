@@ -448,5 +448,19 @@
   "IGUI_TraditionalPreservationDairy_VatHelpSetting": "Leave it to set: about 45 minutes at 32 to 38°C with a full dose, half as fast at 28°C, nothing at 20°C or cooler. Banked embers hold the vat at rennet's heat; stoking before the curd sets ruins the rennet above 50°C. Milk poured in now thins the dose.",
   "IGUI_TraditionalPreservationDairy_VatHelpTooLittle": "Under a quarter of a dose nothing sets. More rennet adds to what is in.",
   "IGUI_TraditionalPreservationDairy_VatHelpRuined": "Heated past %1°C before it set: the rennet is destroyed and the milk stays milk. Let it cool and add rennet again.",
-  "IGUI_TraditionalPreservationDairy_VatHelpSet": "The curd has set and stays in the vat until it is cut; heat no longer undoes it. Empty the Vat still pours it all away."
+  "IGUI_TraditionalPreservationDairy_VatHelpSet": "The curd has set: Cut the Curd with a sharp knife. It stays in the vat until it is cut and taken; heat no longer undoes it. Empty the Vat still pours it all away.",
+  "IGUI_TraditionalPreservationDairy_VatCurdUnder": "The curd lies under its whey: Take the Curd first.",
+  "IGUI_TraditionalPreservationDairy_VatCurdSettling": "Curd settling, %1",
+  "IGUI_TraditionalPreservationDairy_VatCurdSettled": "Curd settled: take it",
+  "IGUI_TraditionalPreservationDairy_VatCurdKg": "curd %1 kg",
+  "IGUI_TraditionalPreservationDairy_VatCutHelp": "Cut the set curd into cubes with your knife: the whey runs out of it and the curd settles in about 15 minutes.",
+  "IGUI_TraditionalPreservationDairy_VatCutNoKnife": "Needs a sharp knife to cut the curd.",
+  "IGUI_TraditionalPreservationDairy_VatCutNotSet": "The curd has not set yet.",
+  "IGUI_TraditionalPreservationDairy_VatTakeHelp": "Ladle all the curd (%2 kg) into the %1 to drain: about 6 hours. The whey stays in the vat.",
+  "IGUI_TraditionalPreservationDairy_VatTakeNoCloth": "Carry a cloth to drain the curd in: Cheesecloth, a Dish Cloth, Ripped Sheets or a Sheet.",
+  "IGUI_TraditionalPreservationDairy_VatHelpCut": "The cut curd settles under its whey, then Take the Curd ladles it into a carried cloth to drain. The whey stays in the vat to drink, fill out or empty once the curd is out.",
+  "IGUI_TraditionalPreservationDairy_CheeseCurdKg": "Curd: %1 kg, about %2 pieces",
+  "IGUI_TraditionalPreservationDairy_CheeseDrainLeft": "Draining: %1 to go",
+  "IGUI_TraditionalPreservationDairy_CheeseDrained": "Drained: unwrap it",
+  "IGUI_TraditionalPreservationDairy_CheeseNoRecord": "Nothing to unwrap."
 }

@@ -21,5 +21,7 @@
   "Tooltip_craft_TPCopperVatDesc": "A 60 L cheese vat for the Stone Hearth: two copper sheets beaten into an open bell, four quarter bars riveted on for legs. Fit it from the Stone Hearth's menu.",
   "Tooltip_TraditionalPreservationDairy_Stomach": "The fourth stomach of a young calf or lamb, where milk curdles: kept for rennet. Salt it in a Salting Tub before it goes off.",
   "Tooltip_TraditionalPreservationDairy_SaltedStomach": "Salted inside and out, ready to hang and dry for rennet.",
-  "Tooltip_TraditionalPreservationDairy_DriedStomach": "Dried on a frame: rennet is soaked out of it a slice at a time. The drier it was taken down, the longer it keeps."
+  "Tooltip_TraditionalPreservationDairy_DriedStomach": "Dried on a frame: rennet is soaked out of it a slice at a time. The drier it was taken down, the longer it keeps.",
+  "Tooltip_TraditionalPreservationDairy_FreshCheeseDraining": "Curd tied up in its cloth, dripping whey. Unwrap it once drained.",
+  "Tooltip_TraditionalPreservationDairy_FreshCheese": "Fresh rennet cheese, soft and mild. Keeps a few days, longer in the cold."
 }

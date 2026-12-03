@@ -29,6 +29,7 @@ import cloth_art  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cheese_vat_tiles as vat_art  # noqa: E402
 import stomach_art  # noqa: E402
+import cheese_art  # noqa: E402
 from pzart import TILE_W, TILE_H, light_at, shrink  # noqa: E402
 from pzart import tint as shade  # noqa: E402
 
@@ -971,6 +972,9 @@ def write_icons(folder, game):
         icons[name] = stomach_art.icon(name)
     for name in stomach_art.DRIED_ICONS:
         icons[name] = stomach_art.dried_icon(name)
+    # The fresh cheese, draining and drained (tools/cheese_art.py).
+    for name in cheese_art.ICONS:
+        icons[name] = cheese_art.icon(name)
     for name, icon in icons.items():
         icon.save(folder / f"Item_{name}.png")
 
