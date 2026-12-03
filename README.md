@@ -1,10 +1,12 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.36)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.41)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
 Set your own yogurt the old way: milk brought to the steam in a Stone Hearth's cauldron, cooled in a lidded clay pot, then wrapped in cloth to set overnight. It ends in the same vanilla Yogurt you find in fridges, and every Yogurt eaten leaves its cup behind to fill again. When the last yogurt is gone, a crock of wheat and warm milk, or of soured milk, grows a new starter.
 
 Milk goes off now, by the temperature of where it is kept: fresh milk sours, then rots. Soured milk still bakes cakes, muffins and cereal. Milk held at the steam is Scalded, which doesn't sour, and any pot, jar or bucket can be wrapped in cloth to carry its milk warm.
+
+The first cheese is a fresh rennet cheese: calf or lamb rennet sets warm milk in a copper vat on the Stone Hearth, the curd is cut, drained in a cloth and unwrapped into Fresh Cheese, and the whey is kept.
 
 Butter comes from cream, as on a farm: raw milk left still for a day sets its cream, which is skimmed off and churned. The skim milk and buttermilk left over drink, bake and set into yogurt and kefir.
 
@@ -62,6 +64,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 | **Culturing Pot** | Build menu, Pottery; floor | none | 1 Lidded Clay Pot, 2 Ripped Sheets, 1 Twine |
 | **Starter Culture Crock** | Build menu, Pottery; floor, counter or table | Cooking 4 | 1 Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot, 1 Ripped Sheet, 1 Twine |
 | **Copper Vat**, fitted on the Stone Hearth | Forge Copper Vat at a forge, then Fit Copper Vat on the Stone Hearth's menu | Blacksmith 4 | 2 Copper Sheets, 4 quarter bars for its legs (Iron Bar, Steel Bar or Steel Rod, any mix), 3 Charcoal; to fit, nothing else |
+| **Draining Board** | Build menu, Farming | Carpentry 1 | 1 Plank, 1 Long Stick, 1 empty Bucket, a hammer and a saw (kept) |
 | **Setting Pan** | Placed as furniture (vanilla's Place) on a floor, counter or table | none | thrown on the wheel (Pottery 2, 4 Clay, a little water) and fired in a kiln: the fired pan is the station |
 
 The **Lidded Clay Pot** is thrown on the pottery wheel (Pottery 2, 6 Clay, a little water) and fired in a kiln. Wrapped in a Sheet and tied with Twine (crafting menu, Cooking) it becomes a **Wrapped Clay Pot**, which carries 5 L of hot milk and loses only about 15 C an hour. Unwrap it when empty to get the pot, sheet and twine back.
@@ -328,7 +331,7 @@ Everything here freezes at 0 C, on TP Core's frost ledger by place (`Frost`; san
 
 ### 11. The copper vat
 
-The cheese vat (the first piece of cheese; rennet, the curd and ricotta come next). An open copper bell of 60 L that stands over the Stone Hearth's hole on four legs, in place of the cauldron (one at a time). It is forged from 2 Copper Sheets as the cauldron is from iron, with 4 quarter bars of any kind riveted on for its legs (a forge, Blacksmith 4; the same smithing magazine teaches it, or research it from the vat). Fitting it takes nothing else, no tool either: the vat is lifted onto the stone. Remove lifts it off once it is empty and the fire is out.
+The cheese vat (rennet and the set: section 14; the fresh cheese: section 15). An open copper bell of 60 L that stands over the Stone Hearth's hole on four legs, in place of the cauldron (one at a time). It is forged from 2 Copper Sheets as the cauldron is from iron, with 4 quarter bars of any kind riveted on for its legs (a forge, Blacksmith 4; the same smithing magazine teaches it, or research it from the vat). Fitting it takes nothing else, no tool either: the vat is lifted onto the stone. Remove lifts it off once it is empty and the fire is out.
 
 It holds one fluid, or the milks that blend, as the cauldron does: **Pour into the Vat**, **Fill from the Vat**, **Empty the Vat**, or drag containers onto its tank in the Stone Hearth window. Copper heats by its own numbers (`CopperVat.KETTLE`, through TP Core's kettle rules):
 
@@ -366,7 +369,32 @@ Rennet is soaked out of a dried stomach a slice at a time. A **Dried Calf Stomac
 
 The brine turns to **Liquid Rennet (Steeping)**, which stays in its container (it can be thrown away, not poured) for **24 hours** at full speed: full from 15 C, half at 5 C, nothing while frozen. Then it is **Liquid Rennet (Fresh)**. Its strength is the slices' strength over the brine they soaked in: a slice in its 100 ml keeps its own strength, one slice in a litre makes a tenth of it.
 
-Full strength sets 3,000 times its volume of milk: **20 ml sets a full 60 L vat**, so 100 ml is 5 vats, a calf stomach about 3,000 L and a lamb's about 900 L. A weaker rennet needs more (a third-strength one 60 ml a vat); the tooltip gives the strength and the dose. It loses **half its strength in about 6 months** at 10 C or cooler (a fridge counts as 4 C), twice as fast each 10 C warmer (3 months at 20 C, about 6 weeks at 30 C), a quarter as fast frozen outdoors, and not at all in a powered freezer. Below 10% strength it is **Liquid Rennet (Spent)**: about 20 months from full in a cool place. Poured together, two rennets mix their strength by volume: 900 ml at full strength and 100 ml at a third make a litre at 93%; enough fresh rennet poured onto spent makes it fresh again. Salty to drink, like brine. Setting milk with it in the vat comes with the fresh cheese.
+Full strength sets 3,000 times its volume of milk: **20 ml sets a full 60 L vat**, so 100 ml is 5 vats, a calf stomach about 3,000 L and a lamb's about 900 L. A weaker rennet needs more (a third-strength one 60 ml a vat); the tooltip gives the strength and the dose. It loses **half its strength in about 6 months** at 10 C or cooler (a fridge counts as 4 C), twice as fast each 10 C warmer (3 months at 20 C, about 6 weeks at 30 C), a quarter as fast frozen outdoors, and not at all in a powered freezer. Below 10% strength it is **Liquid Rennet (Spent)**: about 20 months from full in a cool place. Poured together, two rennets mix their strength by volume: 900 ml at full strength and 100 ml at a third make a litre at 93%; enough fresh rennet poured onto spent makes it fresh again. Salty to drink, like brine. It sets milk in the copper vat (section 14).
+
+### 14. Rennet in the vat and the set
+
+The Stone Hearth window shows a **rennet slot** left of the vat's tank. A click or right click lists each carried container of liquid rennet with its strength, each with **A Full Dose** or **A Double Dose** for the milk in the vat, its strength counted (20 ml a full 60 L at full strength, so 17 ml of an 80% jar for 40 L); dragging a container onto the slot adds a Full Dose, and a container holding less gives all it has. The Stone Hearth's right-click menu has the same rows under **Add Rennet**. Spent and still-steeping rennet are refused with the reason.
+
+Only raw milk takes rennet, whole or skim, cow's, sheep's or the game's animal milk, or a blend of them; scalded and soured milk are refused. Rennet goes in any time and waits for warm milk: the milk sets in **45 minutes at 32 C or warmer** with a full dose, half as fast at 28 C, not at all at 20 C or cooler (banked embers hold the vat at 35 C). The time goes with the dose: a double dose sets twice as fast and more is no faster; under a quarter of a dose nothing sets, and more rennet adds to what is in. Milk poured in afterwards thins the dose, milk taken out takes its share, and milk that sours before it sets loses the rennet. **Above 50 C before it has set the rennet is destroyed**: the slot clears, the milk stays milk, and it takes rennet again once cooler. Once set, heat no longer undoes the curd.
+
+The set curd stays in the vat until it is cut and taken: nothing can be poured in or filled out, and the Culturing Pot, kefir pot and crock don't take it; Empty the Vat still pours it away. The vat's state is on its record (`tpdRennet` full-strength ml, `tpdRennetMl`, `tpdSet`, `tpdCurd`, `tpdRennetRuined`), and the lock is TP Core's kettle lock (`CauldronFluid` hook `locked`).
+
+### 15. The fresh cheese
+
+**Cut the Curd** (a button under the vat in the Stone Hearth window, and on its right-click menu) cuts the set curd with a sharp knife. The vat then holds **Whey (Fresh)** with the curd settled at its foot, settling 15 minutes. Per 10 L of milk:
+
+| Milk | Curd (drained) | Whey left in the vat | Whey in the curd, dripping out |
+|---|---|---|---|
+| Cow's (or animal milk) | 1.2 kg | 7.8 L | 1 L |
+| Sheep's | 2 kg | 7 L | 1 L |
+| Skim cow's | 0.6 kg | 8.4 L | 1 L |
+| Skim sheep's | 1 kg | 8 L | 1 L |
+
+**Take the Curd** ladles all of it into a carried cloth (Cheesecloth, Dish Cloth, Ripped Sheets or Sheet): one **Fresh Cheese (Draining)**, weighing its curd, the whey still in it and the cloth. It drains **6 hours** anywhere, most of the whey in the first hours, and gets lighter as it goes; its tooltip counts down. **Unwrap the Cheese** (right-click, once drained) gives **Fresh Cheese** pieces of 0.25 kg, the last at its share, and the cloth back: Ripped Sheets dirty, a Dish Cloth wet, the others as they went in. A whole-milk piece is 750 kcal (hunger -20), a skim piece about 330. Fresh Cheese is a vanilla cheese for recipes and dishes, and keeps by place on TP Core's PlaceKeeping: about 4 days at 20 C and 7 at 5 C (its 6 / 9 days are a 15 C cellar's), nothing frozen; its clock is `tpdCheeseKeep`, on the ledger `TraditionalPreservationDairyCheese`. Whey (Fresh) drinks as water with a small food (about 245 kcal a litre) and a little cheer; filled out of the vat as any fluid once the curd is out.
+
+### 16. The Draining Board
+
+A grooved plank on legs sloping to a spout over a bucket. Up to **4 Fresh Cheese (Draining)** lie on it (**Put On the Board** on its right-click menu, or drag them onto its cells in Draining Board Info). They drain as they would anywhere, but the whey they drop runs into its **10 L bucket** instead of being lost (past full it runs to the floor). The bucket takes only that whey; fill containers from it with vanilla's fluid rows, **Fill from the Bucket**, or by dragging an empty container onto its tank. **Unwrap Done** unwraps the drained bundles into the inventory, **Take All** gives every bundle back as it is. A board with bundles on it or whey in its bucket can't be picked up. Its record is `tpdBoard` in its movableData; tiles 190 to 201 (the board, its bundles one overlay a count, the whey in its bucket).
 
 ## Sandbox options
 
