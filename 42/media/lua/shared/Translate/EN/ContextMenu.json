@@ -57,5 +57,11 @@
   "ContextMenu_TraditionalPreservationDairy_RackHang_stomach": "Hang Stomachs",
   "ContextMenu_TraditionalPreservationDairy_SoakSlices": "Soak Slices for Rennet",
   "ContextMenu_TraditionalPreservationDairy_SoakOneSlice": "%1: 1 Slice",
-  "ContextMenu_TraditionalPreservationDairy_SoakAllSlices": "%1: All %2 Slices"
+  "ContextMenu_TraditionalPreservationDairy_SoakAllSlices": "%1: All %2 Slices",
+  "ContextMenu_TraditionalPreservationDairy_AddRennet": "Add Rennet",
+  "ContextMenu_TraditionalPreservationDairy_RennetFrom": "%1 (%2)",
+  "ContextMenu_TraditionalPreservationDairy_RennetFullDose": "A Full Dose (%1)",
+  "ContextMenu_TraditionalPreservationDairy_RennetDoubleDose": "A Double Dose (%1)",
+  "ContextMenu_TraditionalPreservationDairy_RennetFullDoseBare": "A Full Dose",
+  "ContextMenu_TraditionalPreservationDairy_RennetDoubleDoseBare": "A Double Dose"
 }

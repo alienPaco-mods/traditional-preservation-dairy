@@ -32,7 +32,7 @@ local function canDo(self)
         return M.grainRefusal(batch) == nil
     elseif self.mode == "fire" then
         local cauldron = Fire.kettleOf(self.fire) or {}
-        return M.MILKS[cauldron.fluid] ~= nil and M.kefirMilkRefusal(batch, cauldron.ml or 0, cauldron.tempC or 0) == nil
+        return M.kettleMilk(cauldron) and M.kefirMilkRefusal(batch, cauldron.ml or 0, cauldron.tempC or 0) == nil
     elseif self.mode == "milk" then
         local container = self.item:getFluidContainer()
         return M.milkIn(container) ~= nil

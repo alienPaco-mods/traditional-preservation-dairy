@@ -197,6 +197,7 @@ end
 -- Why the nearest kettle won't do: none near, no milk in it, too cold, or steaming but not held long enough yet.
 local function cauldronRefusal(cauldron, words)
     if not cauldron then return getText("IGUI_TraditionalPreservationDairy_NoCauldron") end
+    if M.curdSet(cauldron) then return getText("IGUI_TraditionalPreservationDairy_VatCurdLocked") end
     if not M.MILKS[cauldron.fluid] then return getText(words.noMilk) end
     if M.cauldronHot(cauldron) then return say("IGUI_TraditionalPreservationDairy_CauldronNotHeld", tostring(M.holdMinutesLeft(cauldron))) end
     return say(words.notHot, degrees(cauldron.tempC))

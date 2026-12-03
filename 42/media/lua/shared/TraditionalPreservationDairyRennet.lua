@@ -9,7 +9,7 @@
 -- volume (user, 2026-12-03): the target's age is set back from the weighted strength after Core's pour hands over the
 -- older one (M.beforeRennetPour, M.afterRennetPour, hooked by the World). It loses half its strength each HALF_LIFE_HOURS at the reference (10 C or cooler), faster warm
 -- (RENNET_POINTS), and below SPENT_STRENGTH it is Liquid Rennet (Spent). Full strength sets FULL_DOSE_RATIO of its own
--- volume of milk (1:3,000: 20 ml a full 60 L vat). The vat's rennet slot and the set come with the fresh cheese.
+-- volume of milk (1:3,000: 20 ml a full 60 L vat). The vat's rennet slot and the set are TraditionalPreservationDairyCurd's.
 -- Required by TraditionalPreservationDairy.lua, whose M it adds to.
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy

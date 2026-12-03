@@ -33,6 +33,8 @@ function TPD.help()
     say("TPD.fade(days)       the liquid rennet you carry ages this many days at 10 C (default 183: half its strength); spent below 10%")
     say(string.format("TPD.vatInfo()        the nearest Stone Hearth with the Copper Vat within %d tiles: fire (lit, banked or out), fuel, the vat, its heat", Fire.FIRE_RADIUS))
     say(string.format("TPD.vat(l, c, f)     fill its vat: l litres (0 empties it) of fluid f at c degrees (default 20 L CowMilk at 10 C; it holds %g)", CopperVat.KETTLE.ml / 1000))
+    say("TPD.vatRennet(dose)  put dose full doses of full-strength rennet into the vat's milk now, no item (default 1; 0.2 is under a quarter: no set)")
+    say("TPD.vatSet(minutes)  move the vat's set on this many minutes at full speed (default: straight to set)")
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
     say("TPD.ages()           every container of milk you carry: fluid, stage, age, hours to the next stage, place")
@@ -276,6 +278,21 @@ local KITS = {
             end
         end,
     },
+    set = {
+        about = "the set: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 2 buckets of 10 L of cow's milk (raw), a bucket of 5 L of skim milk (sets too), a pot of 2 L of scalded milk (refused), and jars of 100 ml of liquid rennet at full strength, at 40% and spent; bank the fire, pour the milk in, Add Rennet from the slot",
+        give = function(inventory)
+            inventory:AddItem(CopperVat.ITEM)
+            for _, fill in ipairs({ { "CowMilk", 10 }, { "CowMilk", 10 }, { "SkimCowMilk", 5 } }) do
+                local bucket = inventory:AddItem("Base.Bucket")
+                bucket:getFluidContainer():Empty()
+                bucket:getFluidContainer():addFluid(fill[1], fill[2])
+            end
+            local pot = inventory:AddItem("Base.Pot")
+            pot:getFluidContainer():Empty()
+            pot:getFluidContainer():addFluid("ScaldedCowMilk", 2)
+            for _, strength in ipairs({ 1, 0.4, 0.05 }) do GIVES.liquidRennet(inventory, strength) end
+        end,
+    },
     stomach = {
         about = string.format("the stomach: a Calf Stomach (full strength) and a Lamb Stomach from a lamb killed at 120 days (two thirds), %d salt (a Salt, %d uses), a Plank and a Flat Stone to salt them in a Salting Tub (TP Core; Build menu, Woodwork 2)",
             2 * M.STOMACH_SALT, 10),
@@ -359,6 +376,10 @@ function TPD.vatInfo()
         (vat.ml or 0) / 1000, tostring(vat.fluid), vat.tempC or 0, CauldronFluid.look(vat),
         Fire.isBurning(fire) and string.format("%g C", CauldronFluid.fireTarget(vat, fireModData.banked, CopperVat.KETTLE)) or "the air",
         fireModData.fireUntil and string.format("%.2f", fireModData.fireUntil) or "-"))
+    local left = M.setHoursLeft(vat)
+    say(string.format("rennet: %s, %.1f full-strength ml, dose %.0f%%, set %.0f%%, %s",
+        M.rennetStage(vat), vat[M.RENNET_KEY] or 0, M.doseOf(vat) * 100, (vat[M.SET_KEY] or 0) * 100,
+        left and string.format("sets in %.0f min at this heat", left * 60) or "not setting now"))
 end
 
 function TPD.vat(litres, celsius, fluid)
@@ -377,6 +398,38 @@ function TPD.vat(litres, celsius, fluid)
         CauldronFluid.pourInto(vat, fluid or "CowMilk", math.floor(litres * 1000), celsius or 10, getGameTime():getWorldAgeHours(),
             CopperVat.KETTLE)
     end
+    Fire.World.refresh(fire)
+    TPD.vatInfo()
+end
+
+function TPD.vatRennet(dose)
+    if dose ~= nil and type(dose) ~= "number" then return say("TPD.vatRennet(dose): a number of full doses, e.g. 1") end
+    local fire = nearestVat()
+    if not fire then return end
+    local vat = CopperVat.of(fire)
+    local added, why = M.addRennet(vat, M.fullDoseMl(vat.ml or 0) * (dose or 1), 1)
+    if added <= 0 then return say("No rennet went in: " .. tostring(why)) end
+    Fire.World.refresh(fire)
+    TPD.vatInfo()
+end
+
+function TPD.vatSet(minutes)
+    if minutes ~= nil and type(minutes) ~= "number" then return say("TPD.vatSet(minutes): a number, e.g. 30") end
+    local fire = nearestVat()
+    if not fire then return end
+    local vat = CopperVat.of(fire)
+    if (vat[M.RENNET_KEY] or 0) <= 0 then return say("No rennet working in the vat: TPD.vatRennet() first") end
+    if minutes then
+        local share = minutes / 60 / M.SET_HOURS
+        vat[M.SET_KEY] = (vat[M.SET_KEY] or 0) + share
+        if vat[M.SET_KEY] < 1 then
+            Fire.World.refresh(fire)
+            return TPD.vatInfo()
+        end
+    end
+    -- Done, as the set ends: the rennet used, the curd set.
+    vat[M.SET_KEY] = 1
+    M.stepSet(vat, 0, 35, 35)
     Fire.World.refresh(fire)
     TPD.vatInfo()
 end

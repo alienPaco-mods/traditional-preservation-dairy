@@ -64,7 +64,8 @@ CopperVat.attachment = Fire.attach({
     overlay = CopperVat.overlay,
     -- Heated as the fire was until now, cooled to the air after; its fluid aged where the Stone Hearth stands.
     heats = function(vat, fire, now, fireModData, airC, place)
-        CauldronFluid.advance(vat, now, airC, fireModData, CopperVat.KETTLE)
+        -- Rennet in the milk sets it on the way (TraditionalPreservationDairyCurd).
+        TraditionalPreservationDairy.advanceVat(vat, now, airC, fireModData, CopperVat.KETTLE)
         FluidAgeing.updateCauldron(vat, now, place, CauldronFluid.heldHours(vat))
     end,
 })

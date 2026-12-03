@@ -22,7 +22,7 @@ end
 
 -- Half a litre of milk at 35 to 45 C in the cauldron.
 local function cauldronReady(cauldron)
-    return M.MILKS[cauldron.fluid] == true and M.crockLoadRefusal(cauldron.ml or 0, cauldron.tempC or 0) == nil
+    return M.kettleMilk(cauldron) and M.crockLoadRefusal(cauldron.ml or 0, cauldron.tempC or 0) == nil
 end
 TPStarterCrock.cauldronReady = cauldronReady
 

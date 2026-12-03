@@ -617,7 +617,7 @@ end
 -- Fills the kefir pot from the cauldron with any milk at a heat the grains survive, as much as fits. Returns the ml
 -- (0 with a reason when refused).
 function M.cauldronToKefir(cauldron, batch, now, ledger)
-    if not M.MILKS[cauldron.fluid] then return 0, "NoMilk" end
+    if not M.kettleMilk(cauldron) then return 0, "NoMilk" end
     local room, reason = M.milkRoom(batch, cauldron.ml)
     if room <= 0 then return 0, reason end
     reason = M.kefirMilkRefusal(batch, room, cauldron.tempC or 0)

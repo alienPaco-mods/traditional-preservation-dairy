@@ -1,5 +1,28 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.38
+- **Rennet in the copper vat and the set** (rules agreed with the user 2026-12-03; mock
+  `WIP/TPCore/art/vat_rennet_slot_mock.png`; `TraditionalPreservationDairyCurd.lua`). The vat's Stone Hearth window
+  has a rennet slot left of its tank: a click or right click lists each carried container of liquid rennet with its
+  strength, each with **A Full Dose** or **A Double Dose** for the milk in the vat (strength counted: 17 ml of an 80%
+  jar for 40 L); a drag onto it is a Full Dose; a container holding less gives all it has. The Stone Hearth's
+  right-click menu has the same as Add Rennet. Spent or still-steeping rennet is greyed with the reason.
+- Rennet goes in any time and waits for warm milk: it sets in 45 minutes at 32 C or warmer with a full dose, half as
+  fast at 28 C, not at all at 20 C or cooler; the time is in proportion to the dose, nothing sets under a quarter of
+  a dose, a double dose sets twice as fast and more is no faster. Above 50 C before it has set the rennet is
+  destroyed and the slot clears; the milk stays milk, to cool and dose again. The set is reckoned as the vat warms
+  or cools, in steps of 6 minutes.
+- Only raw milk sets, whole or skim (cow's, sheep's, the game's animal milk, a blend of them: part-skimmed too;
+  user, session 86); scalded and soured milk are refused. Milk poured in after the rennet thins its dose; milk taken out takes its share; milk that sours
+  before it sets loses the rennet.
+- Once set the curd stays in the vat (TP Core's new kettle lock): nothing poured in or filled out, the Culturing
+  Pot, the kefir pot and the crock don't take it, more heat doesn't undo it; Empty the Vat still pours it away. The
+  slot reads "used", the tank "Curd set". Cutting it is the fresh cheese's next piece.
+- The tank says how it goes: "Rennet in, waits", "Setting, 30 min" with the dose and heat, "No set: dose 20%",
+  "Rennet ruined"; the window's notes say what to do next.
+- Console: `TPD.vatRennet(dose)`, `TPD.vatSet(minutes)`, `TPD.kit("set")` (skim milk that sets, scalded milk that doesn't); `TPD.vatInfo()` gives the rennet's stage,
+  dose and set. test_curd, test_console. Needs TP Core 0.1.88.
+
 ## 0.0.37
 - **Liquid rennet** (numbers agreed with the user 2026-12-03, ROADMAP section 4): a Dried Calf Stomach is 10 slices, a
   Dried Lamb Stomach 3. Soak Slices for Rennet on a dried stomach's right click (a sharp knife, a carried container of

@@ -699,7 +699,7 @@ function M.hoursToHot(cauldron, banked)
 end
 
 function M.cauldronHot(cauldron)
-    return M.MILKS[cauldron.fluid] == true and (cauldron.tempC or 0) >= M.HOT_C
+    return M.kettleMilk(cauldron) and (cauldron.tempC or 0) >= M.HOT_C
 end
 
 -- True once the cauldron's milk has steamed for the hold: what may go into the pot.
@@ -718,7 +718,7 @@ end
 
 -- Fills the pot from the cauldron with hot milk, as much as fits. Returns the ml (0 with a reason when refused).
 function M.cauldronToPot(cauldron, batch, now)
-    if not M.cauldronHot(cauldron) then return 0, M.MILKS[cauldron.fluid] and "NotHot" or "NoMilk" end
+    if not M.cauldronHot(cauldron) then return 0, M.kettleMilk(cauldron) and "NotHot" or "NoMilk" end
     if not M.cauldronScalded(cauldron) then return 0, "NotHeld" end
     local room, reason = M.milkRoom(batch, cauldron.ml)
     if room <= 0 then return 0, reason end
@@ -939,3 +939,4 @@ require "TraditionalPreservationDairyKefir"
 require "TraditionalPreservationDairyStomach"
 require "TraditionalPreservationDairyStomachDrying"
 require "TraditionalPreservationDairyRennet"
+require "TraditionalPreservationDairyCurd"

@@ -127,8 +127,13 @@ check("kit(\"vat\") gives the vat, 2 buckets of 10 L of milk, and what forges an
     and player.given[before + 9] == "Base.SteelRodQuarter" and player.given[before + 16] == "Base.SmithingMag2")
 run("give", "vat")
 check("give spawns a Copper Vat", player.given[before + 17] == "TraditionalPreservationDairy.CopperVat")
+check("kit(\"?\") lists the set's kit", run("kit", "?"):find("set:", 1, true) ~= nil)
 check("vatInfo says so with no vat near", run("vatInfo"):find("No Stone Hearth with the Copper Vat", 1, true) ~= nil)
 check("vat wants numbers first", run("vat", "CowMilk"):find("numbers first", 1, true) ~= nil)
+check("vatRennet and vatSet say so with no vat near", run("vatRennet"):find("No Stone Hearth with the Copper Vat", 1, true) ~= nil
+    and run("vatSet"):find("No Stone Hearth with the Copper Vat", 1, true) ~= nil)
+check("vatRennet and vatSet want numbers", run("vatRennet", "x"):find("a number", 1, true) ~= nil
+    and run("vatSet", "x"):find("a number", 1, true) ~= nil)
 check("fitVat says so with no Stone Hearth near", run("fitVat"):find("No Stone Hearth", 1, true) ~= nil)
 
 before = #player.given
