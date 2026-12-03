@@ -92,21 +92,27 @@ def icon(name):
     return ICONS[name]()
 
 
-# --- The Draining Board (mock WIP/TPCore/art/draining_board_mock.png, user's go session 86) ----------------------
-# 1 Plank, 1 Long Stick (its legs), 1 Bucket. The plank runs along x, its high end on longer legs at BOARD_X0, its low
-# end over the bucket's rim at BOARD_X1, a notched spout past it; the bucket stands at BUCKET_X. Bundles sit along it
-# (bundle overlays, one tile a count), the whey in the bucket is its own overlay.
+# --- The Draining Board (mock WIP/TPCore/art/draining_board_mock.png, user's go session 86; repainted the same
+# session to the malting floor's wood and a vanilla-looking metal bucket) ---------------------------------------------
+# 1 Plank, 1 Long Stick (its legs), 1 Bucket. The plank (two boards' width, as the malting floor's staves) runs along x,
+# its high end on longer legs at BOARD_X0, its low end over the bucket at BOARD_X1, a notched spout past it; the bucket
+# stands at BUCKET_X. Bundles sit along it (bundle overlays, one tile a count), the whey in the bucket is its own
+# overlay.
 TILE_SS = 4
-WOOD, WOOD_DARK, WOOD_EDGE = (176, 134, 88), (128, 94, 60), (84, 60, 38)
-STICK = (120, 92, 60)
-GROOVE = (110, 80, 52)
-BUCKET, BUCKET_DARK, RIM = (150, 156, 160), (104, 110, 116), (196, 200, 204)
-BUCKET_INSIDE = (60, 64, 66)
+STAVE = (130, 84, 50)          # Vinegar's malting floor and Core's chamber wood
+SEAM = (38, 22, 14)
+STICK = (96, 70, 46)           # the long stick's legs, bark on
+SHADOW = (0, 0, 0, 90)
+METAL, METAL_LIT, METAL_DARK = (104, 108, 112), (150, 154, 158), (70, 73, 76)   # vanilla's metal bucket: grey steel
+RIM, RIM_DARK = (176, 180, 184), (112, 116, 120)
+HANDLE = (44, 46, 48)
+BUCKET_INSIDE = (34, 36, 38)
 WHEY_SURFACE = (206, 210, 150)
-BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, BOARD_W = -0.4, 0.22, 22, 14, 0.13
-BUCKET_X, BUCKET_R, BUCKET_H = 0.38, 0.12, 22
+WOOD_WEATHER = 0.15
+BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, BOARD_W, BOARD_T = -0.42, 0.2, 24, 15, 0.15, 4
+BUCKET_X, BUCKET_R, BUCKET_FOOT_R, BUCKET_H = 0.40, 0.13, 0.11, 21
 BUNDLES = 4
-OCTAGON = ((1, 0), (0.7, 0.7), (0, 1), (-0.7, 0.7), (-1, 0), (-0.7, -0.7), (0, -1), (0.7, -0.7))
+SEGMENTS = 24
 
 
 def _p(x, y, z, face):
@@ -116,52 +122,128 @@ def _p(x, y, z, face):
     return px * TILE_SS, py * TILE_SS
 
 
-def _poly(draw, points, colour):
-    draw.polygon(points, fill=colour + (255,))
+def _shade(colour, k):
+    return pzart.tint(colour, k)
 
 
-def _ring(r, z, face):
-    return [_p(BUCKET_X + r * c, r * s, z, face) for c, s in OCTAGON]
+def _done(layer, seed, weather=True):
+    tile = pzart.hard_edges(layer.resize((pzart.TILE_W, pzart.TILE_H), Image.LANCZOS))
+    if not weather:
+        return tile
+    return pzart.weather(tile, random.Random(seed * 31 + 7), WOOD_WEATHER, True)
 
 
-def _done(layer):
+def _circle(r, z, face, cx=None):
+    cx = BUCKET_X if cx is None else cx
+    return [_p(cx + r * math.cos(a), r * math.sin(a), z, face) for a in (i * 2 * math.pi / SEGMENTS for i in range(SEGMENTS))]
+
+
+def _ellipse_box(r, z, face):
+    """The screen box of a level circle of radius r (tiles) at height z round the bucket's middle."""
+    pts = _circle(r, z, face)
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def paint_bucket(face):
+    """A metal bucket as vanilla's, on its own layer and smooth (no weathering): the body one shape, shaded across
+    in a soft gradient (lit left of middle, dark at the edges), a rolled rim, the dark inside, a thin wire bail."""
+    layer = pzart.new_layer(TILE_SS)
+    foot, top = _ellipse_box(BUCKET_FOOT_R, 0, face), _ellipse_box(BUCKET_R, BUCKET_H, face)
+    mask = Image.new("L", layer.size, 0)
+    m = ImageDraw.Draw(mask)
+    m.ellipse(foot, fill=255)
+    m.polygon([(foot[0], (foot[1] + foot[3]) / 2), (top[0], (top[1] + top[3]) / 2),
+               (top[2], (top[1] + top[3]) / 2), (foot[2], (foot[1] + foot[3]) / 2)], fill=255)
+    m.ellipse(top, fill=255)
+    left, right = top[0], top[2]
+    body = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    b = ImageDraw.Draw(body)
+    for x in range(int(left) - 2, int(right) + 3):
+        t = (x - left) / max(right - left, 1)
+        light = 0.62 + 0.55 * math.exp(-((t - 0.32) / 0.22) ** 2) - 0.18 * t
+        b.line([(x, 0), (x, layer.height)], fill=_shade(METAL, light))
+    layer.paste(body, (0, 0), mask)
+    draw = ImageDraw.Draw(layer)
+    rim_w = 1.6 * TILE_SS
+    draw.ellipse(top, fill=RIM + (255,))
+    draw.ellipse((top[0] + rim_w, top[1] + rim_w * 0.6, top[2] - rim_w, top[3] - rim_w * 0.6), fill=BUCKET_INSIDE + (255,))
+    # The bail: from a lug at each side, arching over and lying back towards the far rim.
+    cy = (top[1] + top[3]) / 2
+    lug_l, lug_r = (top[0] + rim_w * 0.5, cy + 2 * TILE_SS), (top[2] - rim_w * 0.5, cy + 2 * TILE_SS)
+    mid = ((lug_l[0] + lug_r[0]) / 2, top[1] - 22 * TILE_SS)   # a quadratic peaks halfway: about 7 px over the rim
+    arc = []
+    for i in range(25):
+        t = i / 24
+        arc.append(((1 - t) ** 2 * lug_l[0] + 2 * (1 - t) * t * mid[0] + t * t * lug_r[0],
+                    (1 - t) ** 2 * lug_l[1] + 2 * (1 - t) * t * mid[1] + t * t * lug_r[1]))
+    draw.line(arc, fill=HANDLE + (255,), width=int(TILE_SS * 1.7), joint="curve")
+    for lug in (lug_l, lug_r):
+        draw.ellipse([lug[0] - TILE_SS, lug[1] - TILE_SS, lug[0] + TILE_SS, lug[1] + TILE_SS], fill=_shade(METAL_DARK, 1))
     return pzart.hard_edges(layer.resize((pzart.TILE_W, pzart.TILE_H), Image.LANCZOS))
+
+
+def _plank_quad(x0, x1, y0, y1, face, z0=BOARD_Z0, z1=BOARD_Z1):
+    def z(x):
+        return z0 + (z1 - z0) * (x - BOARD_X0) / (BOARD_X1 - BOARD_X0)
+    return [_p(x0, y0, z(x0), face), _p(x1, y0, z(x1), face), _p(x1, y1, z(x1), face), _p(x0, y1, z(x0), face)]
 
 
 def paint_board(face):
     """The board and its empty bucket: the station's tile."""
+    rng = random.Random(41 + face)
     layer = pzart.new_layer(TILE_SS)
     draw = ImageDraw.Draw(layer)
-    w = BOARD_W
-    for x, z in ((BOARD_X0 + 0.05, BOARD_Z0), (BOARD_X1 - 0.06, BOARD_Z1)):
-        for y in (-w + 0.03, w - 0.03):
-            draw.line([_p(x, y, 0, face), _p(x, y, z, face)], fill=STICK + (255,), width=3 * TILE_SS)
-    top, foot = _ring(BUCKET_R, BUCKET_H, face), _ring(BUCKET_R * 0.85, 0, face)
-    _poly(draw, [foot[1], foot[2], foot[3], top[3], top[2], top[1]], BUCKET)
-    _poly(draw, [foot[3], foot[4], top[4], top[3]], BUCKET_DARK)
-    _poly(draw, [foot[0], foot[1], top[1], top[0]], BUCKET_DARK)
-    _poly(draw, top, RIM)
-    _poly(draw, _ring(BUCKET_R * 0.8, BUCKET_H - 1, face), BUCKET_INSIDE)
-    x0, x1, z0, z1 = BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1
-    tl, tr, br, bl = _p(x0, -w, z0, face), _p(x1, -w, z1, face), _p(x1, w, z1, face), _p(x0, w, z0, face)
-    _poly(draw, [bl, br, _p(x1, w, z1 - 3, face), _p(x0, w, z0 - 3, face)], WOOD_DARK)
-    _poly(draw, [br, tr, _p(x1, -w, z1 - 3, face), _p(x1, w, z1 - 3, face)], WOOD_DARK)
-    _poly(draw, [tl, tr, br, bl], WOOD)
-    for y in (-0.06, 0.0, 0.06):
-        draw.line([_p(x0 + 0.03, y, z0, face), _p(x1, 0, z1, face)], fill=GROOVE + (255,), width=TILE_SS)
-    _poly(draw, [_p(x1, -0.03, z1, face), _p(x1 + 0.12, -0.02, z1 - 1, face), _p(x1 + 0.12, 0.02, z1 - 1, face),
-                 _p(x1, 0.03, z1, face)], WOOD_DARK)
-    return _done(layer)
+    w, t = BOARD_W, BOARD_T
+    # Its shadow on the ground, then the bucket behind the spout.
+    draw.polygon([_p(BOARD_X0 - 0.03, -w - 0.03, 0, face), _p(BUCKET_X + 0.18, -w - 0.03, 0, face),
+                  _p(BUCKET_X + 0.18, w + 0.05, 0, face), _p(BOARD_X0 - 0.03, w + 0.05, 0, face)], fill=SHADOW)
+    # Legs: two posts of the long stick under each end, lit on one side.
+    for x, z in ((BOARD_X0 + 0.06, BOARD_Z0 - t), (BOARD_X1 - 0.07, BOARD_Z1 - t)):
+        for y in (-w + 0.035, w - 0.035):
+            a, b = _p(x, y, 0, face), _p(x, y, z, face)
+            draw.line([a, b], fill=_shade(STICK, 0.8), width=4 * TILE_SS)
+            draw.line([(a[0] - TILE_SS, a[1]), (b[0] - TILE_SS, b[1])], fill=_shade(STICK, 1.05), width=TILE_SS)
+    # The plank's thickness: its near long edge lit, its low end in shade.
+    x0, x1 = BOARD_X0, BOARD_X1
+    near = [_p(x0, w, BOARD_Z0, face), _p(x1, w, BOARD_Z1, face), _p(x1, w, BOARD_Z1 - t, face), _p(x0, w, BOARD_Z0 - t, face)]
+    end = [_p(x1, -w, BOARD_Z1, face), _p(x1, w, BOARD_Z1, face), _p(x1, w, BOARD_Z1 - t, face), _p(x1, -w, BOARD_Z1 - t, face)]
+    draw.polygon(near, fill=_shade(STAVE, 0.92 if not face else 0.72))
+    draw.polygon(end, fill=_shade(STAVE, 0.72 if not face else 0.92))
+    # The top: two boards, each a tone, grain along them, a dark seam between, two grooves in each to the spout.
+    for y0, y1 in ((-w, 0.0), (0.0, w)):
+        tone = rng.uniform(0.92, 1.08)
+        draw.polygon(_plank_quad(x0, x1, y0, y1, face), fill=_shade(STAVE, tone))
+        for _ in range(14):
+            gy = rng.uniform(y0 + 0.01, y1 - 0.01)
+            gx = rng.uniform(x0, x1 - 0.1)
+            seg = _plank_quad(gx, min(gx + rng.uniform(0.08, 0.25), x1), gy, gy + 0.004, face)
+            draw.line([seg[0], seg[1]], fill=_shade(STAVE, tone * rng.uniform(0.78, 0.9)), width=TILE_SS // 2)
+        for gy in (y0 + (y1 - y0) * 0.33, y0 + (y1 - y0) * 0.66):
+            g = _plank_quad(x0 + 0.03, x1, gy, gy + 0.008, face)
+            draw.line([g[0], g[1]], fill=_shade(STAVE, 0.62), width=TILE_SS)
+    seam = _plank_quad(x0, x1, -0.004, 0.004, face)
+    draw.line([seam[0], seam[1]], fill=SEAM + (255,), width=TILE_SS)
+    # The spout: a short trough past the low end, over the bucket.
+    zs = BOARD_Z1 - 1
+    draw.polygon([_p(x1, -0.035, BOARD_Z1, face), _p(x1 + 0.15, -0.03, zs, face), _p(x1 + 0.15, 0.03, zs, face),
+                  _p(x1, 0.035, BOARD_Z1, face)], fill=_shade(STAVE, 0.8))
+    draw.line([_p(x1, 0, BOARD_Z1, face), _p(x1 + 0.15, 0, zs, face)], fill=_shade(STAVE, 0.55), width=TILE_SS)
+    layer = pzart.darken_down(layer, pzart.FOOT[1] - BOARD_Z0, pzart.FOOT[1] + 20, 0.85, TILE_SS)
+    # The wood weathered, then the bucket over it, smooth, then the spout's lip again over the bucket's rim.
+    tile = paint_bucket(face)
+    tile.alpha_composite(_done(layer, 41 + face))
+    return tile
 
 
 def paint_whey(face):
     """Whey in the bucket and a thread of it running off the spout."""
     layer = pzart.new_layer(TILE_SS)
     draw = ImageDraw.Draw(layer)
-    _poly(draw, _ring(BUCKET_R * 0.8, BUCKET_H - 1, face), WHEY_SURFACE)
-    draw.line([_p(BOARD_X1 + 0.12, 0, BOARD_Z1 - 1, face), _p(BOARD_X1 + 0.13, 0, BUCKET_H, face)],
+    draw.polygon(_circle(BUCKET_R * 0.8, BUCKET_H - 2, face), fill=WHEY_SURFACE + (255,))
+    draw.line([_p(BOARD_X1 + 0.15, 0, BOARD_Z1 - 1, face), _p(BOARD_X1 + 0.17, 0, BUCKET_H - 2, face)],
               fill=WHEY_SURFACE + (255,), width=TILE_SS)
-    return _done(layer)
+    return _done(layer, 0, weather=False)
 
 
 def paint_bundles(count, face):
@@ -169,7 +251,7 @@ def paint_bundles(count, face):
     layer = pzart.new_layer(TILE_SS)
     draw = ImageDraw.Draw(layer)
     for index in range(count):
-        x = BOARD_X0 + 0.1 + index * 0.15
+        x = BOARD_X0 + 0.1 + index * 0.14
         z = BOARD_Z0 + (BOARD_Z1 - BOARD_Z0) * (x - BOARD_X0) / (BOARD_X1 - BOARD_X0)
         cx, cy = _p(x, 0, z + 6, face)
         r = 6.5 * TILE_SS
@@ -178,4 +260,4 @@ def paint_bundles(count, face):
         draw.ellipse([cx - r * 0.9, cy + r * 0.2, cx + r * 0.9, cy + r * 0.95], fill=WET + (255,))
         draw.polygon([(cx - 1.5 * TILE_SS, cy - r * 0.8), (cx - 3 * TILE_SS, cy - r * 1.5), (cx + 2 * TILE_SS, cy - r * 1.4),
                       (cx + 1.5 * TILE_SS, cy - r * 0.8)], fill=CLOTH_SHADE + (255,))
-    return _done(layer)
+    return _done(layer, 0, weather=False)

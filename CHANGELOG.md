@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.41
+- The Draining Board repainted (user, session 86; mock `WIP/TPCore/art/draining_board_look_mock.png`): the plank in
+  the Malting Floor's and the Smokehouse's wood (two boards, grain, a seam, the grooves, a thicker edge), its legs the
+  long stick with bark on, and the bucket as vanilla's metal bucket, smooth and unweathered (a grey pail with a rolled
+  rim and a wire bail). Tiles, build icon and depth boxes rebuilt; tile numbers unchanged.
+
 ## 0.0.40
 - **The Draining Board** (user, session 86: the dripping whey collected, later cheeses drain too; mock
   `WIP/TPCore/art/draining_board_mock.png`; `TraditionalPreservationDairyBoard.lua`). Built from 1 Plank, 1 Long
