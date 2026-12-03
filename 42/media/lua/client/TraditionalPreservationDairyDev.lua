@@ -23,7 +23,7 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full), whey (a bucket of 5 L; option \"souring\" or \"soured\", none is sweet). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
@@ -40,8 +40,8 @@ function TPD.help()
     say("TPD.boards()         every loaded Draining Board: its bundles, how long each has to drain, the whey in its bucket")
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
-    say("TPD.ages()           every container of milk you carry: fluid, stage, age, hours to the next stage, place")
-    say("TPD.sour(hours)      age the milk and kefir you carry by this many hours at 20 C (milk sours at 36, spoils at 72; kefir separates at 72, rots at 240)")
+    say("TPD.ages()           every container of milk, kefir or whey you carry: fluid, stage, age, hours to the next stage, place")
+    say("TPD.sour(hours)      age the milk and kefir you carry by this many hours at 20 C (milk sours at 36, spoils at 72; kefir separates at 72, rots at 240; whey: hours at its own 20 C rate, Souring at 6, Soured at 168)")
     say("TPD.butter()         every butter you carry or within 4 tiles (a fridge, a freezer): place, rate, age, days to stale and rotten there")
     say("TPD.rancid(days)     age that butter by this many days at its place (default 10)")
     say("TPD.grains()         kefir grains and grains drying on a cloth, carried or within 4 tiles: state, hours starved, place, drying left")
@@ -180,6 +180,19 @@ local GIVES = {
         jar:getModData()[FluidAgeing.KEY] = fluidAge
         FluidAgeing.look(jar, now)
     end,
+    -- A Bucket of 5 L of whey, aged to option: "sweet" (none), "souring" or "soured".
+    whey = function(inventory, stage)
+        local bucket = inventory:AddItem("Base.BucketEmpty")
+        local container = bucket:getFluidContainer()
+        container:Empty()
+        container:addFluid(M.SWEET_WHEY, 5)
+        local now = getGameTime():getWorldAgeHours()
+        local fluidAge = FluidAgeing.newFluidAge(M.WHEY_KIND, M.getLedger(), now,
+            FluidAgeing.placeOfItem(bucket) or FluidAgeing.DEFAULT_PLACE)
+        fluidAge.age = (stage == "souring" and M.WHEY_TURN_HOURS) or (stage == "soured" and M.WHEY_SOURED_HOURS) or 0
+        bucket:getModData()[FluidAgeing.KEY] = fluidAge
+        FluidAgeing.look(bucket, now)
+    end,
 }
 -- The stomachs, raw and salted: option is the animal's age at slaughter (days), which sets the strength.
 for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.STOMACHS.lamb,
@@ -191,7 +204,7 @@ for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.
 end
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1)") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1), whey (option \"sweet\", \"souring\" or \"soured\")") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
@@ -336,6 +349,13 @@ local KITS = {
                 if fill[2] > 0 then container:addFluid("Water", fill[2]) end
             end
             GIVES.liquidRennet(inventory)
+        end,
+    },
+    whey = {
+        about = "whey souring: three buckets of 5 L of whey, Whey (Fresh), Whey (Souring) and Soured Whey, and an empty Jar to pour sweet whey onto souring (it sours with it)",
+        give = function(inventory)
+            for _, stage in ipairs({ "sweet", "souring", "soured" }) do GIVES.whey(inventory, stage) end
+            inventory:AddItem("Base.EmptyJar")
         end,
     },
     wrap = {

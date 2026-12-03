@@ -46,5 +46,7 @@
   "Fluid_Name_LiquidRennet": "Liquid Rennet (Fresh)",
   "Fluid_Name_SpentRennet": "Liquid Rennet (Spent)",
   "Fluid_Name_SweetWhey": "Whey (Fresh)",
+  "Fluid_Name_SouringWhey": "Whey (Souring)",
+  "Fluid_Name_SouredWhey": "Soured Whey",
   "Fluid_Container_DrainingBoard": "Draining Board"
 }

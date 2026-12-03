@@ -2,7 +2,7 @@
 -- art/draining_board_mock.png, user's go session 86). Its right-click menu: the status, Draining Board Info, Put On (a
 -- row a carried bundle), Unwrap Done and Take All; vanilla's fluid rows fill containers from its bucket. Its window: a
 -- band (draining, drained), the Station block, Holds (the board as cells, an arrow into the bucket's tank) with the
--- lore beside, the bundles as a piece list, Unwrap Done / Take All / Fill from the Bucket buttons, the notes. A
+-- lore beside, the bundles as a piece list, Unwrap Done / Take All / Drain Whey buttons, the notes. A
 -- bundle dragged onto the cells goes on; an empty container dragged onto the tank fills from it. Dairy's menu
 -- (TraditionalPreservationDairyUI) calls addMenu for each board the click took in.
 require "TimedActions/TPDrainingBoard"
@@ -56,6 +56,13 @@ local function wheyMl(station)
     return container and container:getAmount() * 1000 or 0
 end
 
+-- The bucket's whey by its stage (Whey (Fresh), Whey (Souring), Soured Whey).
+local function wheyName(station)
+    local container = station:getFluidContainer()
+    local fluid = container and container:getPrimaryFluid()
+    return fluid and fluid:getTranslatedName() or getText("Fluid_Name_SweetWhey")
+end
+
 local function onBoard(playerObj, station, mode, item)
     if item then ISInventoryPaneContextMenu.transferIfNeeded(playerObj, item) end
     if not UI.walkTo(playerObj, station) then return end
@@ -107,7 +114,7 @@ BoardUI.addPutOnMenu = addPutOnMenu
 
 local function addFillMenu(menu, playerObj, station)
     if wheyMl(station) <= 0.5 then return end
-    local option = menu:addOption(getText(MENU .. "BoardFillFrom"))
+    local option = menu:addOption(getText(MENU .. "BoardDrainWhey"))
     option.iconTexture = getTexture(POUR_ICON)
     local items = emptyContainers(playerObj)
     if #items == 0 then return UI.disable(option, getText(KEY .. "BoardNoContainer")) end
@@ -174,7 +181,7 @@ function BoardWindow:refresh()
     local place = M.placeOf(station)
     local drained = M.boardCounts(board, now())
     self.boardView = { board = board, place = place, placeC = M.placeTemperature(M.getLedger(), place), drained = drained,
-        wheyMl = wheyMl(station), targets = #emptyContainers(self.playerObj) }
+        wheyMl = wheyMl(station), wheyName = wheyName(station), targets = #emptyContainers(self.playerObj) }
     self.bundleDrop = self.bundleDrop or { judge = function(items) return window:judgeBundles(items) end,
         drop = function(take) for _, item in ipairs(take) do onBoard(window.playerObj, window.station, "put", item) end end }
     self.fillDrop = self.fillDrop or { judge = function(items) return window:judgeFill(items) end,
@@ -241,7 +248,7 @@ function BoardWindow:holdings()
             drop = self.bundleDrop },
         { kind = "tank", name = getText(KEY .. "BoardBucket"), share = view.wheyMl / M.BOARD_ML, colour = WHEY_COLOUR,
             amount = say(KEY .. "TankAmount", litresText(view.wheyMl), litresText(M.BOARD_ML)),
-            state = view.wheyMl > 0.5 and getText("Fluid_Name_SweetWhey") or getText("IGUI_TraditionalPreservationCore_InfoNothing"),
+            state = view.wheyMl > 0.5 and view.wheyName or getText("IGUI_TraditionalPreservationCore_InfoNothing"),
             drop = self.fillDrop },
     }
 end
@@ -263,7 +270,7 @@ function BoardWindow:boardButtons(y)
             onClick = function() if count > 0 then onBoard(playerObj, station, "take") end end },
     }
     local canFill = view.wheyMl > 0.5 and view.targets > 0
-    table.insert(buttons, { title = getText(MENU .. "BoardFillFrom"), icon = POUR_ICON, enabled = canFill,
+    table.insert(buttons, { title = getText(MENU .. "BoardDrainWhey"), icon = POUR_ICON, enabled = canFill,
         tooltip = view.wheyMl <= 0.5 and getText(KEY .. "BoardNoWhey") or (view.targets == 0 and getText(KEY .. "BoardNoContainer")) or nil,
         onClick = function(button)
             if not canFill then return end

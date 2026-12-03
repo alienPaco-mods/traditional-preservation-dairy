@@ -471,7 +471,7 @@
   "IGUI_TraditionalPreservationDairy_BoardTakesBundles": "Takes Fresh Cheese (Draining).",
   "IGUI_TraditionalPreservationDairy_BoardDropPut": "Put %1 on the board",
   "IGUI_TraditionalPreservationDairy_BoardNoWhey": "No whey in the bucket yet.",
-  "IGUI_TraditionalPreservationDairy_BoardDropFill": "Fill %1 from the bucket",
+  "IGUI_TraditionalPreservationDairy_BoardDropFill": "Drain whey into %1",
   "IGUI_TraditionalPreservationDairy_BoardDrainingRow": "%1, %2 to go",
   "IGUI_TraditionalPreservationDairy_BoardBandEmpty": "Empty",
   "IGUI_TraditionalPreservationDairy_BoardBandEmptyText": "nothing on it",
@@ -485,5 +485,7 @@
   "IGUI_TraditionalPreservationDairy_BoardNoneDrained": "Nothing has drained yet.",
   "IGUI_TraditionalPreservationDairy_BoardBundles": "%1 bundles",
   "IGUI_TraditionalPreservationDairy_BoardLore": "Farm dairies drained curd on a sloping board cut with grooves, the whey running off its lip into a pail for the pigs or the kitchen.",
-  "IGUI_TraditionalPreservationDairy_BoardNote": "Put a draining cheese on the board from its right-click or drag it onto the board: the whey it drops runs into the bucket (10 L; past that it runs to the floor). Unwrap Done gives the drained ones' cheese and cloths, Take All the bundles as they are. Fill containers from the bucket, or drag an empty one onto it."
+  "IGUI_TraditionalPreservationDairy_BoardNote": "Put a draining cheese on the board from its right-click or drag it onto the board: the whey it drops runs into the bucket (10 L; past that it runs to the floor). Unwrap Done gives the drained ones' cheese and cloths, Take All the bundles as they are. Drain Whey fills your empty containers from the bucket, or drag an empty one onto it.",
+  "IGUI_TraditionalPreservationDairy_KeepWheySweet": "Sweet for %1 here, soured in %2",
+  "IGUI_TraditionalPreservationDairy_KeepWheySouring": "Souring: soured in %1 here"
 }

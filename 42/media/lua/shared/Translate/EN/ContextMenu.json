@@ -69,7 +69,7 @@
   "ContextMenu_TraditionalPreservationDairy_UnwrapCheese": "Unwrap the Cheese",
   "ContextMenu_TraditionalPreservationDairy_BoardBundle": "%1 (%2 kg)",
   "ContextMenu_TraditionalPreservationDairy_BoardPutOn": "Put On the Board",
-  "ContextMenu_TraditionalPreservationDairy_BoardFillFrom": "Fill from the Bucket",
+  "ContextMenu_TraditionalPreservationDairy_BoardDrainWhey": "Drain Whey",
   "ContextMenu_TraditionalPreservationDairy_BoardInfo": "Draining Board Info",
   "ContextMenu_TraditionalPreservationDairy_BoardUnwrapDone": "Unwrap Done (%1)",
   "ContextMenu_TraditionalPreservationDairy_BoardTakeAll": "Take All (%1)"

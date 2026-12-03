@@ -318,7 +318,9 @@ local PROCESSES = { [CROCK_PROCESS] = function(celsius) return M.cultureRate(cel
     stomachWarm = function(celsius) return M.stomachWarmRate(celsius) end,
     -- Liquid rennet soaking out of its slices, and its strength fading (TraditionalPreservationDairyRennet).
     rennetSteep = function(celsius) return M.steepRate(celsius) end,
-    rennet = function(celsius) return M.rennetRate(celsius) end }
+    rennet = function(celsius) return M.rennetRate(celsius) end,
+    -- Whey souring (TraditionalPreservationDairyWhey).
+    whey = function(celsius) return M.wheyRate(celsius) end }
 
 function M.newLedger(now)
     return Weather.newLedger(now, PROCESSES)
@@ -944,4 +946,5 @@ require "TraditionalPreservationDairyStomach"
 require "TraditionalPreservationDairyStomachDrying"
 require "TraditionalPreservationDairyRennet"
 require "TraditionalPreservationDairyCurd"
+require "TraditionalPreservationDairyWhey"
 require "TraditionalPreservationDairyBoard"

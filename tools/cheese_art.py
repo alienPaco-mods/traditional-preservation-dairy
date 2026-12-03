@@ -103,11 +103,13 @@ STAVE = (130, 84, 50)          # Vinegar's malting floor and Core's chamber wood
 SEAM = (38, 22, 14)
 STICK = (96, 70, 46)           # the long stick's legs, bark on
 SHADOW = (0, 0, 0, 90)
-METAL, METAL_LIT, METAL_DARK = (140, 144, 148), (186, 190, 194), (86, 90, 94)   # vanilla's metal bucket: light grey steel
-RIM, RIM_DARK = (196, 200, 204), (120, 124, 128)
+# Dark galvanised steel, mottled (user, session 87, look A of art/draining_board_bucket_mock.png).
+METAL, METAL_LIT, METAL_DARK = (104, 108, 110), (140, 144, 146), (62, 66, 68)
+RIM, RIM_DARK = (150, 154, 156), (90, 94, 96)
 HANDLE = (60, 62, 66)
 BUCKET_INSIDE = (34, 36, 38)
 WHEY_SURFACE = (206, 210, 150)
+BUCKET_ROUGH = 0.6             # 0 smooth; up to 1: mottled, scuffed galvanised steel (paint_bucket)
 WOOD_WEATHER = 0.15
 BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, BOARD_W, BOARD_T = -0.42, 0.2, 24, 15, 0.15, 4
 BUCKET_X, BUCKET_R, BUCKET_FOOT_R, BUCKET_H = 0.40, 0.135, 0.095, 21
@@ -145,8 +147,34 @@ def _ellipse_box(r, z, face):
     return min(xs), min(ys), max(xs), max(ys)
 
 
+def _roughen(body, rng, rough):
+    """Galvanised steel's mottle over the body: blocks a few pixels across lighter or darker at random, then a few
+    dull scuffs and dents, stronger with rough (0 to 1)."""
+    px = body.load()
+    w, h = body.size
+    block = 3 * TILE_SS
+    shades = {}
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            key = (x // block, y // block)
+            if key not in shades:
+                shades[key] = 1 + rough * rng.uniform(-0.16, 0.12)
+            k = shades[key] * (1 + rough * rng.uniform(-0.05, 0.05))
+            px[x, y] = (min(int(r * k), 255), min(int(g * k), 255), min(int(b * k), 255), a)
+    over = Image.new("RGBA", body.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(over)
+    for _ in range(int(10 * rough)):
+        cx, cy = rng.uniform(0, w), rng.uniform(0, h)
+        rx, ry = rng.uniform(1.5, 4) * TILE_SS, rng.uniform(1, 2.5) * TILE_SS
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(30, 32, 30, int(70 * rough)))
+    body.alpha_composite(over)
+
+
 def paint_bucket(face):
-    """A metal bucket as vanilla's, on its own layer and smooth (no weathering): the body one shape, shaded across
+    """A metal bucket as vanilla's, on its own layer, its steel mottled (BUCKET_ROUGH): the body one shape, shaded across
     in a soft gradient with a fine brushed streak (lit left of middle, dark at the edges), tapering to its foot, a rolled
     rim, the dark inside, a wire bail hanging down across its front."""
     layer = pzart.new_layer(TILE_SS)
@@ -169,6 +197,8 @@ def paint_bucket(face):
             streak = grain.uniform(0.96, 1.04)
         light = (0.66 + 0.42 * math.exp(-((t - 0.36) / 0.26) ** 2) - 0.16 * t) * streak
         b.line([(x, 0), (x, layer.height)], fill=_shade(METAL, light))
+    if BUCKET_ROUGH > 0:
+        _roughen(body, grain, BUCKET_ROUGH)
     layer.paste(body, (0, 0), mask)
     draw = ImageDraw.Draw(layer)
     rim_w = 1.4 * TILE_SS

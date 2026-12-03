@@ -394,7 +394,22 @@ The set curd stays in the vat until it is cut and taken: nothing can be poured i
 
 ### 16. The Draining Board
 
-A grooved plank on legs sloping to a spout over a bucket. Up to **4 Fresh Cheese (Draining)** lie on it (**Put On the Board** on its right-click menu, or drag them onto its cells in Draining Board Info). They drain as they would anywhere, but the whey they drop runs into its **10 L bucket** instead of being lost (past full it runs to the floor). The bucket takes only that whey; fill containers from it with vanilla's fluid rows, **Fill from the Bucket**, or by dragging an empty container onto its tank. **Unwrap Done** unwraps the drained bundles into the inventory, **Take All** gives every bundle back as it is. A board with bundles on it or whey in its bucket can't be picked up. Its record is `tpdBoard` in its movableData; tiles 190 to 201 (the board, its bundles one overlay a count, the whey in its bucket).
+A grooved plank on legs sloping to a spout over a bucket. Up to **4 Fresh Cheese (Draining)** lie on it (**Put On the Board** on its right-click menu, or drag them onto its cells in Draining Board Info). They drain as they would anywhere, but the whey they drop runs into its **10 L bucket** instead of being lost (past full it runs to the floor). The bucket takes only that whey; fill containers from it with vanilla's fluid rows, **Drain Whey**, or by dragging an empty container onto its tank. **Unwrap Done** unwraps the drained bundles into the inventory, **Take All** gives every bundle back as it is. A board with bundles on it or whey in its bucket can't be picked up. Its record is `tpdBoard` in its movableData; tiles 190 to 201 (the board, its bundles one overlay a count, the whey in its bucket).
+
+### 17. Whey sours
+
+Whey never spoils: it sours. **Whey (Fresh)** is the sweet whey the curd leaves (ricotta, still to come, wants it sweet); it turns to **Whey (Souring)**, then **Soured Whey**, which keeps for good (Iceland's sýra: summer whey kept in barrels in the larder floor, food stored in it a year or more). Growing sourer after that is flavour only. All three drink the same (about 245 kcal a litre, a little cheer). It ages by place on TP Core's FluidAgeing (the `whey` kind, `TraditionalPreservationDairyWhey.lua`), on its own curve, rate 1 at 20 C:
+
+| Where | Sweet for | Soured in |
+|---|---|---|
+| 28 C (by a lit fire) | about 4.5 hours | about 5 days |
+| 20 C | 6 hours | a week |
+| 12 C | a day | about 4 weeks |
+| 8 C (a cool larder) | about 2 days | about 2 months |
+| 4 C (a fridge) | about 2.5 days | about 10 weeks |
+| Frozen | stops | stops |
+
+One age for the whole lot, the older winning: sweet whey poured onto souring whey sours with it, and the Draining Board's bucket ages its whey the same way (each drop takes the bucket's age). Its tooltip says *Sweet for ... here, soured in ...*, then *Souring: soured in ... here*. It always sours, whatever Dairy's milk settings say; vanilla's Food Spoilage sets its speed.
 
 ## Sandbox options
 

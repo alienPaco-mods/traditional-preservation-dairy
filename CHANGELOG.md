@@ -1,5 +1,17 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.43
+- Whey sours (numbers agreed with the user, session 87): Whey (Fresh) turns to Whey (Souring) and then Soured Whey,
+  which keeps for good; it never spoils. By place on TP Core's FluidAgeing (the `whey` kind, its own curve): sweet
+  about 6 hours at 20 C and 2.5 days in a fridge, soured in a week at 20 C and about 2 months in a cool larder, stopped
+  frozen. Same food in all three. Always sours (user): Dairy's milk settings don't touch it; vanilla's Food Spoilage sets its speed.
+- The Draining Board's bucket ages its whey and takes all three; its window names the whey by its stage.
+- The Draining Board's bucket in darker, mottled galvanised steel (user, session 87; look A of
+  `WIP/TPCore/art/draining_board_bucket_mock.png`). Tiles and build icon rebuilt; tile numbers unchanged.
+- Fill from the Bucket is now **Drain Whey** (user, session 87), on the button and the right-click row.
+- Tooltips: *Sweet for ... here, soured in ...* and *Souring: soured in ... here* (TP Core 0.1.92's own words for a kind).
+- Console: `TPD.give("whey", n, stage)` and `TPD.kit("whey")`; `TPD.ages()` and `TPD.sour()` cover whey.
+
 ## 0.0.42
 - The Draining Board's bucket closer to vanilla's metal bucket (user, session 86): it tapers to its foot, lighter
   brushed steel, the wire bail hanging down across its front. Tiles and build icon rebuilt; tile numbers unchanged.

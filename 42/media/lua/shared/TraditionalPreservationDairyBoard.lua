@@ -9,6 +9,7 @@
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Station = require "TraditionalPreservationCore/Station"
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local Tiles = require "TraditionalPreservationDairy/Tiles"
 
 M.BOARD_SPRITE = Tiles.BOARD
@@ -17,7 +18,7 @@ M.BOARD_WHEY_OVERLAY = Tiles.BOARD_WHEY
 M.BOARD_MOST = Tiles.BOARD_MOST or 4
 M.BOARD_ML = 10000             -- the bucket, as the entity script's FluidContainer
 M.BOARD_KEY = "tpdBoard"       -- the board's record in its movableData: { bundles = { draining records } }. Never rename.
-M.BOARD_FLUIDS = { M.SWEET_WHEY }
+M.BOARD_FLUIDS = { M.SWEET_WHEY, M.SOURING_WHEY, M.SOURED_WHEY }
 
 -- The board's record as saved.
 function M.boardOf(station)
@@ -100,12 +101,14 @@ function M.fitBoard(container)
     if not container:isInputLocked() then container:setInputLocked(true) end
 end
 
--- Brings the board up to now: the whey dropped since runs into the bucket, as much as it holds. Returns the board.
+-- Brings the board up to now: the whey in the bucket ages (TP Core's FluidAgeing, the whey kind), then the whey dropped
+-- since runs in, as much as it holds, and takes the bucket's age. Returns the board.
 function M.updateBoard(station, now)
     now = now or getGameTime():getWorldAgeHours()
     local board = M.boardOf(station)
     local container = station:getFluidContainer()
     M.fitBoard(container)
+    FluidAgeing.look(station, now)
     local ml = M.boardDrip(board, now)
     if container and ml > 0 then
         local room = (container:getCapacity() - container:getAmount()) * 1000
@@ -114,6 +117,7 @@ function M.updateBoard(station, now)
             container:setInputLocked(false)
             container:addFluid(M.SWEET_WHEY, poured / 1000)
             container:setInputLocked(true)
+            FluidAgeing.look(station, now)
         end
     end
     return board

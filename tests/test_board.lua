@@ -12,7 +12,9 @@ H.installGetText()
 SandboxVars = { FoodRotSpeed = 3 }
 function isClient() return false end
 function getDebug() return false end
-function instanceof(object, class) return type(object) == "table" and (object.class == class or class == "InventoryItem") end
+function instanceof(object, class)
+    return type(object) == "table" and (object.class == class or (class == "InventoryItem" and object.class ~= "IsoObject"))
+end
 ButcheringUtil = { getCarcassName = function() return "" end, getAnimalDef = function() return nil end,
     butcherAnimalFromGround = function() return "" end }
 function setAnimalBodyData() end
@@ -54,17 +56,27 @@ FluidFilter = { FilterType = { Whitelist = 1 }, new = function()
     function f:add(fluid) self.names[fluid.name] = true end
     return f
 end }
-local bucket = { amount = 9.8, locked = false }
+local bucket = { fluids = { [M.SWEET_WHEY] = 9.8 }, locked = false }
+local function total() local t = 0 for _, l in pairs(bucket.fluids) do t = t + l end return t end
 function bucket:getWhitelist() return self.whitelist end
 function bucket:setWhitelist(w) self.whitelist = w end
 function bucket:isInputLocked() return self.locked end
 function bucket:setInputLocked(l) self.locked = l end
 function bucket:getCapacity() return 10 end
-function bucket:getAmount() return self.amount end
-function bucket:addFluid(name, litres) assert(not self.locked, "added while locked") self.amount = self.amount + litres self.name = name end
-function bucket:isEmpty() return self.amount <= 0 end
+function bucket:getAmount() return total() end
+function bucket:addFluid(name, litres) assert(not self.locked, "added while locked") self.fluids[name] = (self.fluids[name] or 0) + litres end
+function bucket:isEmpty() return total() <= 0 end
+function bucket:getSpecificFluidAmount(f) return self.fluids[f.name] or 0 end
+function bucket:adjustSpecificFluidAmount(f, l) self.fluids[f.name] = l > 0 and l or nil end
+function bucket:Empty() self.fluids = {} end
+function bucket:getPrimaryFluid()
+    local best
+    for name, l in pairs(self.fluids) do if not best or l > self.fluids[best] then best = name end end
+    return best and { getFluidTypeString = function() return best end } or nil
+end
+function bucket:getPrimaryFluidAmount() local p = self:getPrimaryFluid() return p and self.fluids[p:getFluidTypeString()] or 0 end
 local modData = {}
-local station = { getFluidContainer = function() return bucket end, getModData = function() return modData end,
+local station = { class = "IsoObject", getSquare = function() return nil end, getFluidContainer = function() return bucket end, getModData = function() return modData end,
     hasModData = function() return true end }
 local Station = require "TraditionalPreservationCore/Station"
 local realMovable = Station.movableData
@@ -72,8 +84,16 @@ Station.movableData = function() modData.movableData = modData.movableData or {}
 local onBoard = M.boardOf(station)
 M.putOnBoard(onBoard, record(2.4, 100, 1000), 100)
 M.updateBoard(station, 106)
-check("the bucket: whey only, shut to the player, filled up to its 10 L (the rest to the floor)",
-    bucket.whitelist.names[M.SWEET_WHEY] and bucket.locked and near(bucket.amount, 10) and bucket.name == M.SWEET_WHEY)
+check("the bucket: whey only (each stage), shut to the player, filled up to its 10 L (the rest to the floor)",
+    bucket.whitelist.names[M.SWEET_WHEY] and bucket.whitelist.names[M.SOURING_WHEY] and bucket.whitelist.names[M.SOURED_WHEY]
+    and bucket.locked and near(bucket:getAmount(), 10) and near(bucket.fluids[M.SWEET_WHEY], 10))
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+check("the bucket's whey has an age (TP Core's FluidAgeing)", modData[FluidAgeing.KEY] ~= nil
+    and modData[FluidAgeing.KEY].process == M.WHEY_PROCESS)
+modData[FluidAgeing.KEY].age = M.WHEY_TURN_HOURS
+M.updateBoard(station, 106)
+check("past its sweet hours the bucket's whey is Whey (Souring), still locked", near(bucket.fluids[M.SOURING_WHEY] or 0, 10)
+    and bucket.fluids[M.SWEET_WHEY] == nil and bucket.locked)
 Station.movableData = realMovable
 
 H.done()
