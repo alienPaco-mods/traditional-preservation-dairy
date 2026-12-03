@@ -1,0 +1,12 @@
+module Base
+{
+    xuiSkin default
+    {
+        entity ES_DrainingBoard
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = Draining Board,
+            Icon = Item_DrainingBoard,
+        }
+    }
+}

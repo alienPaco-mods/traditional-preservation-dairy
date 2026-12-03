@@ -5,11 +5,11 @@ return {
     SHEETS = {
         {
             prefix = "traditionalpreservationdairy_01_",
-            tiles = 192,
+            tiles = 208,
         },
     },
     FACE_COUNT = 2,
-    STATIONS = { "traditionalpreservationdairy_01_0", "traditionalpreservationdairy_01_1", "traditionalpreservationdairy_01_2", "traditionalpreservationdairy_01_3", "traditionalpreservationdairy_01_34", "traditionalpreservationdairy_01_35", "traditionalpreservationdairy_01_40", "traditionalpreservationdairy_01_41" },
+    STATIONS = { "traditionalpreservationdairy_01_0", "traditionalpreservationdairy_01_1", "traditionalpreservationdairy_01_2", "traditionalpreservationdairy_01_3", "traditionalpreservationdairy_01_34", "traditionalpreservationdairy_01_35", "traditionalpreservationdairy_01_40", "traditionalpreservationdairy_01_41", "traditionalpreservationdairy_01_190", "traditionalpreservationdairy_01_191" },
     INCUBATOR = 0,
     CROCK = 2,
     SETTING_PAN = 34,
@@ -57,4 +57,8 @@ return {
     STOMACH_LOOKS = 4,
     STOMACH_ANIMALS = { "calf", "lamb" },
     FRAME_SPOTS = 8,
+    BOARD = 190,
+    BOARD_BUNDLES = 192,
+    BOARD_WHEY = 200,
+    BOARD_MOST = 4,
 }

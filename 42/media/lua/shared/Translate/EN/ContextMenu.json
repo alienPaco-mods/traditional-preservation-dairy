@@ -66,5 +66,11 @@
   "ContextMenu_TraditionalPreservationDairy_RennetDoubleDoseBare": "A Double Dose",
   "ContextMenu_TraditionalPreservationDairy_CutCurd": "Cut the Curd",
   "ContextMenu_TraditionalPreservationDairy_TakeCurd": "Take the Curd",
-  "ContextMenu_TraditionalPreservationDairy_UnwrapCheese": "Unwrap the Cheese"
+  "ContextMenu_TraditionalPreservationDairy_UnwrapCheese": "Unwrap the Cheese",
+  "ContextMenu_TraditionalPreservationDairy_BoardBundle": "%1 (%2 kg)",
+  "ContextMenu_TraditionalPreservationDairy_BoardPutOn": "Put On the Board",
+  "ContextMenu_TraditionalPreservationDairy_BoardFillFrom": "Fill from the Bucket",
+  "ContextMenu_TraditionalPreservationDairy_BoardInfo": "Draining Board Info",
+  "ContextMenu_TraditionalPreservationDairy_BoardUnwrapDone": "Unwrap Done (%1)",
+  "ContextMenu_TraditionalPreservationDairy_BoardTakeAll": "Take All (%1)"
 }

@@ -90,3 +90,92 @@ ICONS = {"FreshCheeseDraining": draining_icon, "FreshCheese": cheese_icon}
 
 def icon(name):
     return ICONS[name]()
+
+
+# --- The Draining Board (mock WIP/TPCore/art/draining_board_mock.png, user's go session 86) ----------------------
+# 1 Plank, 1 Long Stick (its legs), 1 Bucket. The plank runs along x, its high end on longer legs at BOARD_X0, its low
+# end over the bucket's rim at BOARD_X1, a notched spout past it; the bucket stands at BUCKET_X. Bundles sit along it
+# (bundle overlays, one tile a count), the whey in the bucket is its own overlay.
+TILE_SS = 4
+WOOD, WOOD_DARK, WOOD_EDGE = (176, 134, 88), (128, 94, 60), (84, 60, 38)
+STICK = (120, 92, 60)
+GROOVE = (110, 80, 52)
+BUCKET, BUCKET_DARK, RIM = (150, 156, 160), (104, 110, 116), (196, 200, 204)
+BUCKET_INSIDE = (60, 64, 66)
+WHEY_SURFACE = (206, 210, 150)
+BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, BOARD_W = -0.4, 0.22, 22, 14, 0.13
+BUCKET_X, BUCKET_R, BUCKET_H = 0.38, 0.12, 22
+BUNDLES = 4
+OCTAGON = ((1, 0), (0.7, 0.7), (0, 1), (-0.7, 0.7), (-1, 0), (-0.7, -0.7), (0, -1), (0.7, -0.7))
+
+
+def _p(x, y, z, face):
+    if face:
+        x, y = y, x
+    px, py = pzart.project(x, y, z)
+    return px * TILE_SS, py * TILE_SS
+
+
+def _poly(draw, points, colour):
+    draw.polygon(points, fill=colour + (255,))
+
+
+def _ring(r, z, face):
+    return [_p(BUCKET_X + r * c, r * s, z, face) for c, s in OCTAGON]
+
+
+def _done(layer):
+    return pzart.hard_edges(layer.resize((pzart.TILE_W, pzart.TILE_H), Image.LANCZOS))
+
+
+def paint_board(face):
+    """The board and its empty bucket: the station's tile."""
+    layer = pzart.new_layer(TILE_SS)
+    draw = ImageDraw.Draw(layer)
+    w = BOARD_W
+    for x, z in ((BOARD_X0 + 0.05, BOARD_Z0), (BOARD_X1 - 0.06, BOARD_Z1)):
+        for y in (-w + 0.03, w - 0.03):
+            draw.line([_p(x, y, 0, face), _p(x, y, z, face)], fill=STICK + (255,), width=3 * TILE_SS)
+    top, foot = _ring(BUCKET_R, BUCKET_H, face), _ring(BUCKET_R * 0.85, 0, face)
+    _poly(draw, [foot[1], foot[2], foot[3], top[3], top[2], top[1]], BUCKET)
+    _poly(draw, [foot[3], foot[4], top[4], top[3]], BUCKET_DARK)
+    _poly(draw, [foot[0], foot[1], top[1], top[0]], BUCKET_DARK)
+    _poly(draw, top, RIM)
+    _poly(draw, _ring(BUCKET_R * 0.8, BUCKET_H - 1, face), BUCKET_INSIDE)
+    x0, x1, z0, z1 = BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1
+    tl, tr, br, bl = _p(x0, -w, z0, face), _p(x1, -w, z1, face), _p(x1, w, z1, face), _p(x0, w, z0, face)
+    _poly(draw, [bl, br, _p(x1, w, z1 - 3, face), _p(x0, w, z0 - 3, face)], WOOD_DARK)
+    _poly(draw, [br, tr, _p(x1, -w, z1 - 3, face), _p(x1, w, z1 - 3, face)], WOOD_DARK)
+    _poly(draw, [tl, tr, br, bl], WOOD)
+    for y in (-0.06, 0.0, 0.06):
+        draw.line([_p(x0 + 0.03, y, z0, face), _p(x1, 0, z1, face)], fill=GROOVE + (255,), width=TILE_SS)
+    _poly(draw, [_p(x1, -0.03, z1, face), _p(x1 + 0.12, -0.02, z1 - 1, face), _p(x1 + 0.12, 0.02, z1 - 1, face),
+                 _p(x1, 0.03, z1, face)], WOOD_DARK)
+    return _done(layer)
+
+
+def paint_whey(face):
+    """Whey in the bucket and a thread of it running off the spout."""
+    layer = pzart.new_layer(TILE_SS)
+    draw = ImageDraw.Draw(layer)
+    _poly(draw, _ring(BUCKET_R * 0.8, BUCKET_H - 1, face), WHEY_SURFACE)
+    draw.line([_p(BOARD_X1 + 0.12, 0, BOARD_Z1 - 1, face), _p(BOARD_X1 + 0.13, 0, BUCKET_H, face)],
+              fill=WHEY_SURFACE + (255,), width=TILE_SS)
+    return _done(layer)
+
+
+def paint_bundles(count, face):
+    """count bundles along the plank, wet under them."""
+    layer = pzart.new_layer(TILE_SS)
+    draw = ImageDraw.Draw(layer)
+    for index in range(count):
+        x = BOARD_X0 + 0.1 + index * 0.15
+        z = BOARD_Z0 + (BOARD_Z1 - BOARD_Z0) * (x - BOARD_X0) / (BOARD_X1 - BOARD_X0)
+        cx, cy = _p(x, 0, z + 6, face)
+        r = 6.5 * TILE_SS
+        draw.ellipse([cx - r, cy - r * 0.85, cx + r, cy + r * 0.95], fill=CLOTH_SHADE + (255,))
+        draw.ellipse([cx - r * 0.85, cy - r * 0.85, cx + r * 0.7, cy + r * 0.6], fill=CLOTH + (255,))
+        draw.ellipse([cx - r * 0.9, cy + r * 0.2, cx + r * 0.9, cy + r * 0.95], fill=WET + (255,))
+        draw.polygon([(cx - 1.5 * TILE_SS, cy - r * 0.8), (cx - 3 * TILE_SS, cy - r * 1.5), (cx + 2 * TILE_SS, cy - r * 1.4),
+                      (cx + 1.5 * TILE_SS, cy - r * 0.8)], fill=CLOTH_SHADE + (255,))
+    return _done(layer)

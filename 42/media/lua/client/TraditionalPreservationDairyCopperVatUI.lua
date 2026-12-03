@@ -301,6 +301,8 @@ ItemTooltip.add(function(item)
     if item:getFullType() ~= M.DRAINING_CHEESE then return nil end
     local record = item:getModData()[M.DRAIN_KEY]
     if not record then return nil end
+    -- Its whey drips away as it drains, in the inventory lost: it weighs less as it goes.
+    M.weighDraining(item, record, now())
     local left = M.drainHoursLeft(record, now())
     local lines = { say(KEY .. "CheeseCurdKg", string.format("%.1f", record.kg), tostring(#M.pieceShares(record.kg))) }
     table.insert(lines, left > 0 and say(KEY .. "CheeseDrainLeft", minutesText(left)) or getText(KEY .. "CheeseDrained"))

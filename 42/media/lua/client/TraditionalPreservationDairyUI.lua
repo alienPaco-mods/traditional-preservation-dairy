@@ -1560,6 +1560,8 @@ local function onFillContextMenu(playerNum, context, worldobjects, test)
             addPanMenu(context, playerObj, station)
         elseif M.isChurn(station) then
             TraditionalPreservationDairyButterUI.addMenu(context, playerObj, station)
+        elseif M.isBoard(station) then
+            TraditionalPreservationDairyBoardUI.addMenu(context, playerObj, station)
         elseif M.isCrock(station) then
             addCrockMenu(context, playerObj, station, #stations > 1)
         else

@@ -156,8 +156,8 @@ end
 check("only a set curd is cut", select(2, M.cutCurd(vat(40, 35), 0, KETTLE)) == "NotSet")
 local cow = setVat(40)
 check("40 L of cow's milk: 4.8 kg of curd", near(M.cutCurd(cow, 10, KETTLE), 4.8, 0.001))
-check("the vat holds 35.2 L of whey, the curd under it, settling",
-    cow.fluid == M.SWEET_WHEY and near(cow.ml, 35200, 1) and M.rennetStage(cow) == "Cut" and M.curdState(cow, 10.1) == "Settling")
+check("the vat holds 31.2 L of whey (35.2 less the 4 L the curd carries out), the curd under it, settling",
+    cow.fluid == M.SWEET_WHEY and near(cow.ml, 31200, 1) and near(cow[M.CURD_DRIP_KEY], 4000) and M.rennetStage(cow) == "Cut" and M.curdState(cow, 10.1) == "Settling")
 check("whole milk's cheese: 3,000 kcal a kg", near(cow[M.CURD_FOOD_KEY].calories, 3000))
 check("locked while the curd is in: no pour, no fill, no rennet", CauldronFluid.cauldronRoom(cow, M.SWEET_WHEY, 100, KETTLE) == 0
     and not CauldronFluid.poursOut(cow) and M.rennetRefusal(cow) == "CurdSet")
@@ -166,9 +166,9 @@ local curd = M.takeCurd(cow, 10.25)
 check("settled after 15 minutes: all 4.8 kg out, the whey free", curd and near(curd.kg, 4.8, 0.001) and curd.cutAt == 10
     and CauldronFluid.poursOut(cow) and cow[M.CURD_KG_KEY] == nil and M.rennetStage(cow) == "None")
 local sheep = setVat(10, "SheepMilk")
-check("10 L of sheep's: 2 kg, 8 L of whey", near(M.cutCurd(sheep, 0, KETTLE), 2) and near(sheep.ml, 8000, 1))
+check("10 L of sheep's: 2 kg, 7 L of whey in the vat", near(M.cutCurd(sheep, 0, KETTLE), 2) and near(sheep.ml, 7000, 1))
 local skim = setVat(10, "SkimCowMilk")
-check("10 L of skim: 0.6 kg, 9.4 L, leaner", near(M.cutCurd(skim, 0, KETTLE), 0.6) and near(skim.ml, 9400, 1)
+check("10 L of skim: 0.6 kg, 8.4 L, leaner", near(M.cutCurd(skim, 0, KETTLE), 0.6) and near(skim.ml, 8400, 1)
     and near(skim[M.CURD_FOOD_KEY].calories, 1330))
 local mixed = vat(10, 35)
 CauldronFluid.pourInto(mixed, "SheepMilk", 10000, 35, 0, KETTLE)
@@ -186,6 +186,11 @@ check("4.8 kg: 19 pieces of 0.25 kg and one of a fifth", #M.pieceShares(4.8) == 
 check("exactly 1 kg: 4 pieces", #M.pieceShares(1) == 4)
 local piece = M.pieceFood(M.CHEESE_FOOD.whole)
 check("a whole-milk piece: 750 kcal, hunger -20", near(piece.calories, 750) and near(piece.hunger, -0.2))
+local drip = { start = 10, dripMl = 1000, collected = 0 }
+check("drip: three quarters in the first 3 hours, all by 6", near(M.drippedMl(drip, 13), 750) and near(M.drippedMl(drip, 16), 1000)
+    and near(M.wheyLeftMl(drip, 13), 250))
+check("taken as it drips: 750, then 250, then none", near(M.takeDrip(drip, 13), 750) and near(M.takeDrip(drip, 16), 250)
+    and M.takeDrip(drip, 20) == 0)
 check("drains 6 hours", M.drainHoursLeft({ start = 10 }, 13) == 3 and M.drainHoursLeft({ start = 10 }, 16) == 0)
 check("keeps about 4 days fresh at 20 C, about 7 at 5 C", near(6 / M.CHEESE_KEEPER.ageRate(20), 4, 0.01)
     and near(6 / M.CHEESE_KEEPER.ageRate(5), 6.8, 0.2))
@@ -215,8 +220,8 @@ check("the cloth is found", M.curdCloth(inventory) == cloth)
 local toTake = setVat(10)
 M.cutCurd(toTake, 100, KETTLE)
 local bundle = M.curdIntoCloth(toTake, cloth, inventory, 100.3)
-check("Take the Curd: the cloth gone, a draining cheese of 1.2 kg plus the cloth", bundle and #inventory.items == 1
-    and bundle.fullType == M.DRAINING_CHEESE and near(bundle.weight, 1.3) and bundle:getModData()[M.DRAIN_KEY].cloth == "Base.RippedSheets")
+check("Take the Curd: the cloth gone, a draining cheese of 1.2 kg, its litre of whey and the cloth", bundle and #inventory.items == 1
+    and bundle.fullType == M.DRAINING_CHEESE and near(bundle.weight, 2.3) and bundle:getModData()[M.DRAIN_KEY].cloth == "Base.RippedSheets")
 check("not unwrapped while it drains", M.unwrapRefusal(bundle, 103) == "Draining" and M.unwrapCheese(bundle, inventory, 103) == 0)
 check("drained: 5 pieces (4 whole and four fifths)", M.unwrapCheese(bundle, inventory, 106.3) == 5)
 local pieces, dirty = 0, 0

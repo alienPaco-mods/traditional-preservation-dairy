@@ -50,6 +50,9 @@ M.CHEESE_FOOD = {
     skim = { calories = 1330, carbohydrates = 30, lipids = 10, proteins = 280 },
 }
 M.SWEET_WHEY = "SweetWhey"
+-- Of the whey, this much a litre of milk leaves the vat in the curd and drips out of it while it drains (user, session
+-- 86: a Draining Board collects it; about 1 L per 10 L, our estimate): front-loaded, most in the first hours.
+M.DRIP_ML_PER_L = 100
 M.SETTLE_HOURS = 0.25
 M.DRAIN_HOURS = 6
 M.PIECE_KG = 0.25
@@ -63,6 +66,7 @@ M.CLOTH_AFTER = { ["Base.RippedSheets"] = "Base.RippedSheetsDirty", ["Base.DishC
 M.CUT_KEY = "tpdCutAt"
 M.CURD_KG_KEY = "tpdCurdKg"
 M.CURD_FOOD_KEY = "tpdCurdFood"
+M.CURD_DRIP_KEY = "tpdCurdDrip"
 M.DRAIN_KEY = "tpdDrain"
 -- The longest step the set is reckoned in while the vat warms or cools: the heat is read at each step's middle.
 M.SET_STEP_HOURS = 0.1
@@ -157,7 +161,7 @@ function M.reconcileRennet(vat)
     if ml <= 0 then
         clearRennet(vat)
         vat[M.CURD_KEY], vat[M.RUINED_KEY] = nil, nil
-        vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY] = nil, nil, nil
+        vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
         return
     end
     if vat[M.CURD_KG_KEY] then return end
@@ -220,30 +224,33 @@ end)
 
 -- Cutting the curd
 
--- What the set curd in the vat makes: kg of curd, ml of whey, and the cheese's food per kg (by the milks' shares).
+-- What the set curd in the vat makes: kg of drained curd, ml of whey left in the vat, the cheese's food per kg (by the
+-- milks' shares), and the ml of whey the curd carries out to drip.
 function M.curdOf(vat)
-    local kg, wheyMl = 0, 0
+    local kg, wheyMl, milkMl = 0, 0, 0
     local food = { calories = 0, carbohydrates = 0, lipids = 0, proteins = 0 }
     for name, ml in pairs(CauldronFluid.partsOf(vat)) do
+        milkMl = milkMl + ml
         local yield = M.CURD_YIELD[name] or M.CURD_YIELD.CowMilk
         local partKg = ml / 10000 * yield.kg
         kg, wheyMl = kg + partKg, wheyMl + ml / 10 * yield.wheyL
         for key, value in pairs(M.CHEESE_FOOD[yield.skim and "skim" or "whole"]) do food[key] = food[key] + value * partKg end
     end
     if kg > 0 then for key in pairs(food) do food[key] = food[key] / kg end end
-    return kg, wheyMl, food
+    local dripMl = milkMl / 1000 * M.DRIP_ML_PER_L
+    return kg, wheyMl - dripMl, food, dripMl
 end
 
 -- Cuts the set curd: the vat holds Sweet Whey with the curd under it. Returns the curd's kg (0 and why when it can't).
 function M.cutCurd(vat, now, kettle)
     if not M.curdSet(vat) then return 0, "NotSet" end
-    local kg, wheyMl, food = M.curdOf(vat)
+    local kg, wheyMl, food, dripMl = M.curdOf(vat)
     local tempC = vat.tempC
     CauldronFluid.take(vat)
     vat[M.CURD_KEY] = nil
     vat[FluidAgeing.KEY] = nil
     CauldronFluid.pourInto(vat, M.SWEET_WHEY, math.floor(wheyMl + 0.5), tempC, now, kettle)
-    vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY] = kg, food, now
+    vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = kg, food, now, dripMl
     return kg
 end
 
@@ -263,15 +270,35 @@ end
 function M.takeCurd(vat, now)
     local state = M.curdState(vat, now)
     if state ~= "Settled" then return nil, state and "Settling" or "NoCurd" end
-    local curd = { kg = vat[M.CURD_KG_KEY], food = vat[M.CURD_FOOD_KEY], cutAt = vat[M.CUT_KEY] }
-    vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY] = nil, nil, nil
+    local curd = { kg = vat[M.CURD_KG_KEY], food = vat[M.CURD_FOOD_KEY], cutAt = vat[M.CUT_KEY], dripMl = vat[M.CURD_DRIP_KEY] or 0 }
+    vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
     return curd
 end
 
 -- Draining and the pieces
 
 function M.drainRecord(curd, cloth, now)
-    return { kg = curd.kg, food = curd.food, cutAt = curd.cutAt, start = now, cloth = cloth }
+    return { kg = curd.kg, food = curd.food, cutAt = curd.cutAt, start = now, cloth = cloth, dripMl = curd.dripMl or 0,
+        collected = 0 }
+end
+
+-- The ml of whey a draining cheese has dripped by now: front-loaded, 1 - (1 - t)^2 of it over DRAIN_HOURS.
+function M.drippedMl(record, now)
+    local t = math.min(math.max((now - record.start) / M.DRAIN_HOURS, 0), 1)
+    return (record.dripMl or 0) * (1 - (1 - t) ^ 2)
+end
+
+-- Whey still in the cheese, ml.
+function M.wheyLeftMl(record, now)
+    return math.max((record.dripMl or 0) - M.drippedMl(record, now), 0)
+end
+
+-- What has dripped since the record last gave its whey (collected), noted as given: the ml for a pail, or lost.
+function M.takeDrip(record, now)
+    local dripped = M.drippedMl(record, now)
+    local fresh = math.max(dripped - (record.collected or 0), 0)
+    record.collected = dripped
+    return fresh
 end
 
 function M.drainHoursLeft(record, now)
@@ -356,10 +383,10 @@ function M.curdCloth(inventory)
     return nil
 end
 
--- Weighs a draining cheese as its curd and its cloth.
-function M.weighDraining(item, record)
+-- Weighs a draining cheese as its curd, the whey still in it and its cloth.
+function M.weighDraining(item, record, now)
     local cloth = ScriptManager.instance:getItem(record.cloth)
-    item:setActualWeight(record.kg + (cloth and cloth:getActualWeight() or 0))
+    item:setActualWeight(record.kg + M.wheyLeftMl(record, now or record.start) / 1000 + (cloth and cloth:getActualWeight() or 0))
     item:setCustomWeight(true)
 end
 
@@ -373,7 +400,7 @@ function M.curdIntoCloth(vat, cloth, inventory, now)
     if container then container:DoRemoveItem(cloth) end
     local bundle = inventory:AddItem(M.DRAINING_CHEESE)
     bundle:getModData()[M.DRAIN_KEY] = record
-    M.weighDraining(bundle, record)
+    M.weighDraining(bundle, record, now)
     return bundle
 end
 

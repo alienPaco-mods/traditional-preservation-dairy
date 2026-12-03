@@ -36,7 +36,8 @@ function TPD.help()
     say("TPD.vatRennet(dose)  put dose full doses of full-strength rennet into the vat's milk now, no item (default 1; 0.2 is under a quarter: no set)")
     say("TPD.vatSet(minutes)  move the vat's set on this many minutes at full speed (default: straight to set)")
     say("TPD.settle()         the cut curd in the vat has settled now: Take the Curd is ready")
-    say("TPD.drain()          every Fresh Cheese (Draining) you carry has drained now: Unwrap the Cheese is ready")
+    say("TPD.drain()          every Fresh Cheese (Draining) you carry or on a loaded Draining Board has drained now (a board's whey runs into its bucket)")
+    say("TPD.boards()         every loaded Draining Board: its bundles, how long each has to drain, the whey in its bucket")
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
     say("TPD.ages()           every container of milk you carry: fluid, stage, age, hours to the next stage, place")
@@ -281,7 +282,7 @@ local KITS = {
         end,
     },
     set = {
-        about = "the set: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 2 buckets of 10 L of cow's milk (raw), a bucket of 5 L of skim milk (sets too), a pot of 2 L of scalded milk (refused), jars of 100 ml of liquid rennet at full strength, at 40% and spent, a Kitchen Knife to cut the curd, Ripped Sheets and a Cheesecloth to drain it in; bank the fire, pour the milk in, Add Rennet from the slot, Cut the Curd, Take the Curd, Unwrap the Cheese",
+        about = "the set: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 2 buckets of 10 L of cow's milk (raw), a bucket of 5 L of skim milk (sets too), a pot of 2 L of scalded milk (refused), jars of 100 ml of liquid rennet at full strength, at 40% and spent, a Kitchen Knife to cut the curd, Ripped Sheets and a Cheesecloth to drain it in, and what builds a Draining Board (a Plank, a Long Stick, an empty Bucket, a saw and a hammer; Build menu, Farming, Carpentry 1); bank the fire, pour the milk in, Add Rennet from the slot, Cut the Curd, Take the Curd, put it on the board, Unwrap Done",
         give = function(inventory)
             inventory:AddItem(CopperVat.ITEM)
             for _, fill in ipairs({ { "CowMilk", 10 }, { "CowMilk", 10 }, { "SkimCowMilk", 5 } }) do
@@ -293,7 +294,9 @@ local KITS = {
             pot:getFluidContainer():Empty()
             pot:getFluidContainer():addFluid("ScaldedCowMilk", 2)
             for _, strength in ipairs({ 1, 0.4, 0.05 }) do GIVES.liquidRennet(inventory, strength) end
-            for _, tool in ipairs({ "Base.KitchenKnife", "Base.RippedSheets", "Base.CheeseCloth" }) do inventory:AddItem(tool) end
+            for _, tool in ipairs({ "Base.KitchenKnife", "Base.RippedSheets", "Base.CheeseCloth", "Base.Plank", "Base.LongStick",
+                "Base.Saw", "Base.Hammer" }) do inventory:AddItem(tool) end
+            inventory:AddItem("Base.Bucket"):getFluidContainer():Empty()
         end,
     },
     stomach = {
@@ -448,12 +451,38 @@ function TPD.settle()
 end
 
 function TPD.drain()
+    local at = getGameTime():getWorldAgeHours()
     local items = getPlayer():getInventory():getAllTypeRecurse(M.DRAINING_CHEESE)
     for index = 0, items:size() - 1 do
         local record = items:get(index):getModData()[M.DRAIN_KEY]
-        if record then record.start = getGameTime():getWorldAgeHours() - M.DRAIN_HOURS end
+        if record then record.start = at - M.DRAIN_HOURS end
     end
-    say(string.format("%d draining cheese(s) drained.", items:size()))
+    local onBoards = 0
+    for _, station in ipairs(TraditionalPreservationDairyWorld.stations("board")) do
+        for _, record in ipairs(M.boardOf(station).bundles) do
+            record.start = at - M.DRAIN_HOURS
+            onBoards = onBoards + 1
+        end
+        TraditionalPreservationDairyWorld.refresh(station)
+    end
+    say(string.format("%d draining cheese(s) carried and %d on boards drained.", items:size(), onBoards))
+end
+
+function TPD.boards()
+    local stations = TraditionalPreservationDairyWorld.stations("board")
+    if #stations == 0 then return say("No Draining Board loaded and tracked. Right-click one to start tracking it.") end
+    local at = getGameTime():getWorldAgeHours()
+    for _, station in ipairs(stations) do
+        TraditionalPreservationDairyWorld.refresh(station)
+        local board = M.boardOf(station)
+        local container = station:getFluidContainer()
+        say(string.format("%d,%d,%d: %d of %d bundles, %.2f L of whey", station:getX(), station:getY(), station:getZ(),
+            #board.bundles, M.BOARD_MOST, container and container:getAmount() or 0))
+        for _, record in ipairs(board.bundles) do
+            say(string.format("  %.2f kg, %.0f min to drain, %.0f of %.0f ml dripped", record.kg, M.drainHoursLeft(record, at) * 60,
+                M.drippedMl(record, at), record.dripMl or 0))
+        end
+    end
 end
 
 function TPD.fitVat(on)

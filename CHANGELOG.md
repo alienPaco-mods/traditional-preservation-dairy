@@ -1,5 +1,26 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.40
+- **The Draining Board** (user, session 86: the dripping whey collected, later cheeses drain too; mock
+  `WIP/TPCore/art/draining_board_mock.png`; `TraditionalPreservationDairyBoard.lua`). Built from 1 Plank, 1 Long
+  Stick and an empty Bucket, a hammer and a saw kept, Carpentry 1 (Build menu, Farming): a grooved plank on legs
+  sloping to a spout over the bucket. Up to 4 Fresh Cheese (Draining) lie on it (Put On the Board from its
+  right-click, or drag them onto its cells); the whey they drop runs into the bucket, a 10 L fluid container that
+  takes only that whey (past full it runs to the floor), filled out as any container or from its window. Unwrap Done
+  unwraps the drained ones into the inventory, Take All gives the bundles back as they are. A board with bundles on
+  it or whey in it stays where it is.
+- **The curd carries its whey out** (user, session 86): of the whey, 1 L for each 10 L of milk leaves the vat in the
+  curd (the vat keeps 7.8 L per 10 L of cow's milk) and drips out while it drains, most in the first hours. On the
+  board it runs into the bucket; in the inventory it is lost, and the bundle weighs less as it goes. The cheese and
+  the total whey are as agreed.
+- Draining Board Info: its band (empty, draining, drained), the Station block, the board as cells with an arrow into
+  the bucket's tank, the bundles as a list (drained in green), Unwrap Done / Take All / Fill from the Bucket. Tiles
+  190-201 (the board, its bundles one overlay a count, the whey in its bucket), the build icon and the Station
+  block's outline icon (TP Core's tools/station_icons.py); the tileset is 26 rows now, every older tile keeps its
+  number.
+- Console: `TPD.boards()`; `TPD.drain()` drains the boards' bundles too; `TPD.kit("set")` adds what builds a board.
+  test_board, test_curd.
+
 ## 0.0.39
 - **The fresh cheese, end to end** (numbers agreed session 83 and 86; icons `WIP/TPCore/art/fresh_cheese_mock.png`,
   drawn by `tools/cheese_art.py`). **Cut the Curd** (the vat's window button and right-click row, a sharp knife)
