@@ -956,4 +956,52 @@ module Base
         }
     }
 
+    /* Liquid rennet (TraditionalPreservationDairyRennet.lua): brine with slices of a dried stomach soaking in it
+       (Steeping, kept in its vessel until soaked), then the liquid rennet (Fresh), weakening to Spent. Its strength is
+       kept as its age on TP Core's FluidAgeing, so the fluid carries no strength of its own. Salty as the brine it was
+       made from; nothing to eat. Never rename them once the mod is out: saves hold the names. */
+    fluid SteepingRennet
+    {
+        ColorReference = Khaki,
+        DisplayName = Fluid_Name_SteepingRennet,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            ThirstChange = 40.0,
+            UnhappyChange = 20.0,
+        }
+    }
+
+    fluid LiquidRennet
+    {
+        ColorReference = BurlyWood,
+        DisplayName = Fluid_Name_LiquidRennet,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            ThirstChange = 40.0,
+            UnhappyChange = 20.0,
+        }
+    }
+
+    fluid SpentRennet
+    {
+        ColorReference = DarkKhaki,
+        DisplayName = Fluid_Name_SpentRennet,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            ThirstChange = 40.0,
+            UnhappyChange = 20.0,
+        }
+    }
 }

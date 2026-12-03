@@ -158,7 +158,7 @@ local function newPiece(item, place, now, ledger)
     local piece = { fullType = M.SALTED_STOMACHS[raw], raw = raw, weight = item:getActualWeight(),
         name = item:getDisplayName(), age = age, shelf = shelf, hour = now, place = place,
         strength = M.strengthOf(item), dried = M.driedHours(item), spoiled = modData[M.DRY_SPOILED_KEY] or 0, wet = modData[M.DRY_WET_KEY] or 0,
-        marks = {} }
+        slices = modData[M.SLICES_KEY], marks = {} }
     for _, process in ipairs(M.DRY_PROCESSES) do piece.marks[process] = Weather.mark({}, ledger, process) end
     return piece
 end
@@ -230,6 +230,8 @@ function M.stomachOutput(piece, now)
         local modData = item:getModData()
         modData[M.DRIED_KEY], modData[M.DRY_SPOILED_KEY], modData[M.DRY_WET_KEY] = piece.dried, piece.spoiled, piece.wet
         modData[M.LOST_AGE_KEY] = lostDays
+        -- A stomach part cut for rennet (TraditionalPreservationDairyRennet) keeps the slices it had left.
+        if piece.slices then M.setSlices(item, piece.slices) end
     else
         item = instanceItem(piece.fullType)
         local modData = item:getModData()

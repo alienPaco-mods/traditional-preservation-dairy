@@ -238,6 +238,8 @@ Weather.onReading(function(now, climate)
     Station.eachPlayer(function(player) M.keepKefirFrostIn(player:getInventory(), now) end)
     -- Milk a player carries keeps its cream rising up to date (TraditionalPreservationDairyCream).
     Station.eachPlayer(function(player) M.creamLookIn(player:getInventory(), now) end)
+    -- Brine a player carries with slices in it steeps on (TraditionalPreservationDairyRennet).
+    Station.eachPlayer(function(player) M.steepLookIn(player:getInventory(), now) end)
 end)
 
 -- A vanilla pour carries the heat: what goes in mixes, by volume, with what was there, so a pot just off the stove
@@ -277,5 +279,18 @@ end
 
 Pour.before("stop", finishPour)
 Pour.after("complete", finishPour)
+
+-- Rennet poured onto rennet mixes its strength by volume (TraditionalPreservationDairyRennet): noted before Core's
+-- start hands the target the older age, set back once the fluid has moved (after Core's look at both ends).
+Pour.before("start", function(self)
+    M.beforeRennetPour(self, Pour.owner(self.source), Pour.owner(self.target), getGameTime():getWorldAgeHours())
+end)
+
+local function afterRennetPour(self)
+    M.afterRennetPour(self, Pour.owner(self.target), getGameTime():getWorldAgeHours())
+end
+
+Pour.after("stop", afterRennetPour)
+Pour.after("complete", afterRennetPour)
 
 tracker.start()

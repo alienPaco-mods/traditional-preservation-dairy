@@ -62,6 +62,9 @@ ItemTooltip.add(function(item)
     local lines = { UI.say(KEY .. "StomachStrength", UI.percent(M.strengthOf(item))) }
     local drying = not M.isStomach(item) and dryingLine(item) or nil
     if drying then table.insert(lines, drying) end
+    if M.isDriedStomach(item) then
+        table.insert(lines, UI.say(KEY .. "StomachSlices", tostring(M.slicesLeft(item)), tostring(M.slicesOf(item))))
+    end
     local keeping = keepingLine(item)
     if keeping then table.insert(lines, keeping) end
     return table.concat(lines, "\n")

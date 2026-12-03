@@ -23,11 +23,14 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
     say("TPD.dry(days)        the stomachs hanging on Drying Frames dry this many days more at full speed wherever they hang (default 10; usable at 30, fully dry at 60); they update within a few seconds")
+    say("TPD.rennet()         each container of steeping or liquid rennet you carry: slices, hours to go, strength, the dose a full vat needs, age")
+    say("TPD.soak(hours)      the slices steeping in what you carry soak this many hours more at full speed (default 24: done)")
+    say("TPD.fade(days)       the liquid rennet you carry ages this many days at 10 C (default 183: half its strength); spent below 10%")
     say(string.format("TPD.vatInfo()        the nearest Stone Hearth with the Copper Vat within %d tiles: fire (lit, banked or out), fuel, the vat, its heat", Fire.FIRE_RADIUS))
     say(string.format("TPD.vat(l, c, f)     fill its vat: l litres (0 empties it) of fluid f at c degrees (default 20 L CowMilk at 10 C; it holds %g)", CopperVat.KETTLE.ml / 1000))
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
@@ -159,6 +162,19 @@ local GIVES = {
     pan = function(inventory) inventory:AddItem("TraditionalPreservationDairy.SettingPan") end,
     unfired = function(inventory) inventory:AddItem("TraditionalPreservationDairy.SettingPanUnfired") end,
     vat = function(inventory) inventory:AddItem(CopperVat.ITEM) end,
+    -- A jar of 100 ml of liquid rennet, at strength option (0 to 1; none is full).
+    liquidRennet = function(inventory, strength)
+        local jar = inventory:AddItem("Base.EmptyJar")
+        local container = jar:getFluidContainer()
+        container:Empty()
+        container:addFluid(M.LIQUID_RENNET, M.STEEP_ML / 1000)
+        local now = getGameTime():getWorldAgeHours()
+        local fluidAge = FluidAgeing.newFluidAge(FluidAgeing.fluidKind(M.RENNET_PROCESS), M.getLedger(), now,
+            FluidAgeing.placeOfItem(jar) or FluidAgeing.DEFAULT_PLACE)
+        fluidAge.age = M.rennetAgeFor(tonumber(strength) or 1)
+        jar:getModData()[FluidAgeing.KEY] = fluidAge
+        FluidAgeing.look(jar, now)
+    end,
 }
 -- The stomachs, raw and salted: option is the animal's age at slaughter (days), which sets the strength.
 for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.STOMACHS.lamb,
@@ -170,7 +186,7 @@ for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.
 end
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days)") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1)") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
@@ -281,6 +297,22 @@ local KITS = {
             for _ = 1, 3 do inventory:AddItem("Base.Nails") end
             for _ = 1, 4 do inventory:AddItem("Base.Twine") end
             inventory:AddItem("Base.Hammer")
+        end,
+    },
+    rennet = {
+        about = string.format("liquid rennet: a Dried Calf Stomach (full strength, %d slices), a Dried Lamb Stomach from a lamb killed at 120 days (two thirds, %d slices), a Kitchen Knife, a jar of 1 L of Brine (10 slices fit), a jar of 0.3 L of Brine and 0.2 L of water (5 fit), a jar of 0.2 L of Brine and 0.3 L of water (refused: too weak), and a jar of 100 ml of full-strength liquid rennet",
+            M.SLICES[M.STOMACHS.cowcalf], M.SLICES[M.STOMACHS.lamb]),
+        give = function(inventory)
+            GIVES.driedCalfStomach(inventory)
+            GIVES.driedLambStomach(inventory, 120)
+            inventory:AddItem("Base.KitchenKnife")
+            for _, fill in ipairs({ { 1, 0 }, { 0.3, 0.2 }, { 0.2, 0.3 } }) do
+                local container = inventory:AddItem("Base.EmptyJar"):getFluidContainer()
+                container:Empty()
+                container:addFluid("Brine", fill[1])
+                if fill[2] > 0 then container:addFluid("Water", fill[2]) end
+            end
+            GIVES.liquidRennet(inventory)
         end,
     },
     wrap = {
@@ -674,4 +706,70 @@ function TPD.dry(days)
     for _, place in ipairs(Weather.PLACES) do ledger["stomachDry" .. place] = ledger["stomachDry" .. place] + days * 24 end
     say(string.format("Added %g days of full-speed drying for the stomachs on the frames: usable at %d days, fully dry at %d.",
         days, M.USABLE_HOURS / 24, M.FULL_HOURS / 24))
+end
+
+-- Liquid rennet (TraditionalPreservationDairyRennet)
+
+local function carriedRennet()
+    local found, now = {}, getGameTime():getWorldAgeHours()
+    local items = getPlayer():getInventory():getAllEvalRecurse(function(item) return item:getFluidContainer() ~= nil end)
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        M.steepLook(item, now)
+        FluidAgeing.look(item, now)
+        if M.rennetForecast(item, now) then table.insert(found, item) end
+    end
+    return found
+end
+
+function TPD.rennet()
+    local found = carriedRennet()
+    if #found == 0 then return say("You carry no steeping or liquid rennet.") end
+    for _, item in ipairs(found) do
+        local forecast = M.rennetForecast(item)
+        local litres = item:getFluidContainer():getAmount()
+        if forecast.steeping then
+            local record = item:getModData()[M.STEEP_KEY]
+            say(string.format("%s: %.2f L steeping, %d slice(s), %.1f of %d h soaked, %s, about %.0f%% strength, at %s",
+                item:getDisplayName(), litres, forecast.slices, record.work, M.STEEP_HOURS,
+                forecast.frozen and "frozen" or string.format("%.1f h to go here", forecast.hoursLeft),
+                forecast.strength * 100, tostring(record.place)))
+        else
+            local fluidAge = item:getModData()[FluidAgeing.KEY]
+            say(string.format("%s: %.2f L, strength %.0f%%, %.0f ml a full vat, age %.0f h at 10 C (spent at %.0f), half-life here %s, at %s",
+                item:getDisplayName(), litres, forecast.strength * 100, forecast.doseMl, fluidAge and fluidAge.age or 0,
+                M.SPENT_HOURS, forecast.halfDays and string.format("%.0f days", forecast.halfDays) or "none",
+                tostring(fluidAge and fluidAge.place)))
+        end
+    end
+end
+
+function TPD.soak(hours)
+    hours = hours or M.STEEP_HOURS
+    local count, now = 0, getGameTime():getWorldAgeHours()
+    local items = getPlayer():getInventory():getAllEvalRecurse(function(item) return item:getFluidContainer() ~= nil end)
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        local record = M.steepLook(item, now)
+        if record then
+            record.work = record.work + hours
+            M.steepLook(item, now)
+            count = count + 1
+        end
+    end
+    say(string.format("Soaked %d container(s) %g hours more. TPD.rennet() to see them.", count, hours))
+end
+
+function TPD.fade(days)
+    days = days or M.HALF_LIFE_HOURS / 24
+    local count, now = 0, getGameTime():getWorldAgeHours()
+    for _, item in ipairs(carriedRennet()) do
+        local fluidAge, fluidKind = FluidAgeing.look(item, now)
+        if fluidAge and fluidKind.process == M.RENNET_PROCESS then
+            fluidAge.age = fluidAge.age + days * 24
+            FluidAgeing.apply(item:getFluidContainer(), fluidAge, fluidKind)
+            count = count + 1
+        end
+    end
+    say(string.format("Aged %d container(s) of liquid rennet by %g days at 10 C. TPD.rennet() to see them.", count, days))
 end

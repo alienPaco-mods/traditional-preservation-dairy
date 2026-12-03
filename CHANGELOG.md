@@ -1,5 +1,22 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.37
+- **Liquid rennet** (numbers agreed with the user 2026-12-03, ROADMAP section 4): a Dried Calf Stomach is 10 slices, a
+  Dried Lamb Stomach 3. Soak Slices for Rennet on a dried stomach's right click (a sharp knife, a carried container of
+  brine: 100 ml a slice, at least half Brine, the rest clean water; one slice or all that fit) cuts and soaks in one
+  action, no slice item. Each slice takes its share of the stomach's weight (`tpdSlices`); a part-cut stomach hangs
+  again with its slices kept.
+- New fluids: Liquid Rennet (Steeping) stays in its container for 24 hours at full speed (full from 15 C, half at 5 C,
+  none frozen), then Liquid Rennet (Fresh), at the slices' strength over the litres they soaked in. Its strength is its
+  age on TP Core's FluidAgeing (kind `rennet`): half lost in 4,380 hours at 10 C or cooler, twice as fast each 10 C
+  warmer, a quarter frozen outdoors; below 10% it is Liquid Rennet (Spent). Poured together, two rennets mix their strength by volume (user, 2026-12-03),
+  not the older age (a Pour handler in the World after Core's); a strong enough mix makes spent rennet fresh again.
+- Tooltips: slices left on a dried stomach; a container's steeping (slices, hours to rennet) or its rennet's strength,
+  the dose a full 60 L vat needs (20 ml at full strength) and its half-life where it is.
+- Console: `TPD.give("liquidRennet", n, strength)`, `TPD.kit("rennet")`, `TPD.rennet()`, `TPD.soak(hours)`,
+  `TPD.fade(days)`.
+- test_rennet.
+
 ## 0.0.36
 - **Drying the stomach on TP Core's Drying Frame** (user, 2026-11-29; mock `art/stomach_drying_mock.png`): a salted
   stomach hangs (a raw one is refused: salt it first), the frame only. It dries by the frame's place on this mod's

@@ -311,7 +311,10 @@ local PROCESSES = { [CROCK_PROCESS] = function(celsius) return M.cultureRate(cel
     creamDeep = function(celsius) return M.deepRiseRate(celsius) end,
     -- The stomach's cure in the Salting Tub, and its warm spoiling (TraditionalPreservationDairyStomach).
     stomachCure = function(celsius) return M.stomachCureRate(celsius) end,
-    stomachWarm = function(celsius) return M.stomachWarmRate(celsius) end }
+    stomachWarm = function(celsius) return M.stomachWarmRate(celsius) end,
+    -- Liquid rennet soaking out of its slices, and its strength fading (TraditionalPreservationDairyRennet).
+    rennetSteep = function(celsius) return M.steepRate(celsius) end,
+    rennet = function(celsius) return M.rennetRate(celsius) end }
 
 function M.newLedger(now)
     return Weather.newLedger(now, PROCESSES)
@@ -935,3 +938,4 @@ require "TraditionalPreservationDairyChurn"
 require "TraditionalPreservationDairyKefir"
 require "TraditionalPreservationDairyStomach"
 require "TraditionalPreservationDairyStomachDrying"
+require "TraditionalPreservationDairyRennet"

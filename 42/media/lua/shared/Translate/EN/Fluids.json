@@ -41,5 +41,8 @@
   "Fluid_Name_SeparatedSkimCowKefir": "Kefir (Skim, Separated)",
   "Fluid_Name_SkimSheepKefir": "Kefir (Skim, Fresh)",
   "Fluid_Name_SeparatedSkimSheepKefir": "Kefir (Skim, Separated)",
-  "Fluid_Container_Churn": "Churn"
+  "Fluid_Container_Churn": "Churn",
+  "Fluid_Name_SteepingRennet": "Liquid Rennet (Steeping)",
+  "Fluid_Name_LiquidRennet": "Liquid Rennet (Fresh)",
+  "Fluid_Name_SpentRennet": "Liquid Rennet (Spent)"
 }
