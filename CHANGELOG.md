@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.42
+- The Draining Board's bucket closer to vanilla's metal bucket (user, session 86): it tapers to its foot, lighter
+  brushed steel, the wire bail hanging down across its front. Tiles and build icon rebuilt; tile numbers unchanged.
+
 ## 0.0.41
 - The Draining Board repainted (user, session 86; mock `WIP/TPCore/art/draining_board_look_mock.png`): the plank in
   the Malting Floor's and the Smokehouse's wood (two boards, grain, a seam, the grooves, a thicker edge), its legs the

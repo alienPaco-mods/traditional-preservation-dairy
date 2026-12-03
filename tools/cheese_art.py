@@ -103,14 +103,14 @@ STAVE = (130, 84, 50)          # Vinegar's malting floor and Core's chamber wood
 SEAM = (38, 22, 14)
 STICK = (96, 70, 46)           # the long stick's legs, bark on
 SHADOW = (0, 0, 0, 90)
-METAL, METAL_LIT, METAL_DARK = (104, 108, 112), (150, 154, 158), (70, 73, 76)   # vanilla's metal bucket: grey steel
-RIM, RIM_DARK = (176, 180, 184), (112, 116, 120)
-HANDLE = (44, 46, 48)
+METAL, METAL_LIT, METAL_DARK = (140, 144, 148), (186, 190, 194), (86, 90, 94)   # vanilla's metal bucket: light grey steel
+RIM, RIM_DARK = (196, 200, 204), (120, 124, 128)
+HANDLE = (60, 62, 66)
 BUCKET_INSIDE = (34, 36, 38)
 WHEY_SURFACE = (206, 210, 150)
 WOOD_WEATHER = 0.15
 BOARD_X0, BOARD_X1, BOARD_Z0, BOARD_Z1, BOARD_W, BOARD_T = -0.42, 0.2, 24, 15, 0.15, 4
-BUCKET_X, BUCKET_R, BUCKET_FOOT_R, BUCKET_H = 0.40, 0.13, 0.11, 21
+BUCKET_X, BUCKET_R, BUCKET_FOOT_R, BUCKET_H = 0.40, 0.135, 0.095, 21
 BUNDLES = 4
 SEGMENTS = 24
 
@@ -147,7 +147,8 @@ def _ellipse_box(r, z, face):
 
 def paint_bucket(face):
     """A metal bucket as vanilla's, on its own layer and smooth (no weathering): the body one shape, shaded across
-    in a soft gradient (lit left of middle, dark at the edges), a rolled rim, the dark inside, a thin wire bail."""
+    in a soft gradient with a fine brushed streak (lit left of middle, dark at the edges), tapering to its foot, a rolled
+    rim, the dark inside, a wire bail hanging down across its front."""
     layer = pzart.new_layer(TILE_SS)
     foot, top = _ellipse_box(BUCKET_FOOT_R, 0, face), _ellipse_box(BUCKET_R, BUCKET_H, face)
     mask = Image.new("L", layer.size, 0)
@@ -159,27 +160,33 @@ def paint_bucket(face):
     left, right = top[0], top[2]
     body = Image.new("RGBA", layer.size, (0, 0, 0, 0))
     b = ImageDraw.Draw(body)
+    grain = random.Random(57 + face)
+    streak = 1.0
     for x in range(int(left) - 2, int(right) + 3):
         t = (x - left) / max(right - left, 1)
-        light = 0.62 + 0.55 * math.exp(-((t - 0.32) / 0.22) ** 2) - 0.18 * t
+        # Lit a little left of middle, rolling off to both edges; a fine brushed streak across, as vanilla's steel.
+        if x % 2 == 0:
+            streak = grain.uniform(0.96, 1.04)
+        light = (0.66 + 0.42 * math.exp(-((t - 0.36) / 0.26) ** 2) - 0.16 * t) * streak
         b.line([(x, 0), (x, layer.height)], fill=_shade(METAL, light))
     layer.paste(body, (0, 0), mask)
     draw = ImageDraw.Draw(layer)
-    rim_w = 1.6 * TILE_SS
+    rim_w = 1.4 * TILE_SS
     draw.ellipse(top, fill=RIM + (255,))
     draw.ellipse((top[0] + rim_w, top[1] + rim_w * 0.6, top[2] - rim_w, top[3] - rim_w * 0.6), fill=BUCKET_INSIDE + (255,))
-    # The bail: from a lug at each side, arching over and lying back towards the far rim.
+    # The bail hangs down: from a lug at each side just under the rim, sagging across the front of the body.
     cy = (top[1] + top[3]) / 2
-    lug_l, lug_r = (top[0] + rim_w * 0.5, cy + 2 * TILE_SS), (top[2] - rim_w * 0.5, cy + 2 * TILE_SS)
-    mid = ((lug_l[0] + lug_r[0]) / 2, top[1] - 22 * TILE_SS)   # a quadratic peaks halfway: about 7 px over the rim
+    lug_l, lug_r = (top[0] + 0.6 * TILE_SS, cy + 2.5 * TILE_SS), (top[2] - 0.6 * TILE_SS, cy + 2.5 * TILE_SS)
+    sag = ((lug_l[0] + lug_r[0]) / 2, top[3] + 22 * TILE_SS)    # a quadratic sags halfway: about 9 px under the rim's front
     arc = []
     for i in range(25):
         t = i / 24
-        arc.append(((1 - t) ** 2 * lug_l[0] + 2 * (1 - t) * t * mid[0] + t * t * lug_r[0],
-                    (1 - t) ** 2 * lug_l[1] + 2 * (1 - t) * t * mid[1] + t * t * lug_r[1]))
-    draw.line(arc, fill=HANDLE + (255,), width=int(TILE_SS * 1.7), joint="curve")
+        arc.append(((1 - t) ** 2 * lug_l[0] + 2 * (1 - t) * t * sag[0] + t * t * lug_r[0],
+                    (1 - t) ** 2 * lug_l[1] + 2 * (1 - t) * t * sag[1] + t * t * lug_r[1]))
+    draw.line(arc, fill=HANDLE + (255,), width=int(TILE_SS * 1.5), joint="curve")
     for lug in (lug_l, lug_r):
-        draw.ellipse([lug[0] - TILE_SS, lug[1] - TILE_SS, lug[0] + TILE_SS, lug[1] + TILE_SS], fill=_shade(METAL_DARK, 1))
+        draw.ellipse([lug[0] - 1.2 * TILE_SS, lug[1] - 1.2 * TILE_SS, lug[0] + 1.2 * TILE_SS, lug[1] + 1.2 * TILE_SS],
+                     fill=_shade(METAL_DARK, 1))
     return pzart.hard_edges(layer.resize((pzart.TILE_W, pzart.TILE_H), Image.LANCZOS))
 
 
