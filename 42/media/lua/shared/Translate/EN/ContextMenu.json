@@ -72,5 +72,11 @@
   "ContextMenu_TraditionalPreservationDairy_BoardDrainWhey": "Drain Whey",
   "ContextMenu_TraditionalPreservationDairy_BoardInfo": "Draining Board Info",
   "ContextMenu_TraditionalPreservationDairy_BoardUnwrapDone": "Unwrap Done (%1)",
-  "ContextMenu_TraditionalPreservationDairy_BoardTakeAll": "Take All (%1)"
+  "ContextMenu_TraditionalPreservationDairy_BoardTakeAll": "Take All (%1)",
+  "ContextMenu_TraditionalPreservationDairy_AddAcid": "Add Acid",
+  "ContextMenu_TraditionalPreservationDairy_AcidVinegar": "Vinegar, uses: %1",
+  "ContextMenu_TraditionalPreservationDairy_AcidVinegarBare": "Vinegar",
+  "ContextMenu_TraditionalPreservationDairy_AcidSoured": "%1 (%2 L of Soured Whey)",
+  "ContextMenu_TraditionalPreservationDairy_SkimRicotta": "Skim the Ricotta",
+  "ContextMenu_TraditionalPreservationDairy_UnwrapRicotta": "Unwrap the Ricotta"
 }

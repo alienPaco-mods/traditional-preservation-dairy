@@ -71,7 +71,7 @@ end
 
 local function carriedBundles(playerObj)
     return UI.findItems(playerObj, function(item)
-        return item:getFullType() == M.DRAINING_CHEESE and item:getModData()[M.DRAIN_KEY] ~= nil
+        return M.isDrainingBundle(item)
     end)
 end
 
@@ -194,7 +194,7 @@ function BoardWindow:judgeBundles(items)
     local room = M.boardRoom(self.boardView.board)
     local take, refused = {}, nil
     for _, item in ipairs(items) do
-        if item:getFullType() ~= M.DRAINING_CHEESE or not item:getModData()[M.DRAIN_KEY] then
+        if not M.isDrainingBundle(item) then
             refused = refused or getText(KEY .. "BoardTakesBundles")
         elseif #take >= room then
             refused = refused or say(KEY .. "BoardFull", tostring(M.BOARD_MOST))
@@ -223,9 +223,9 @@ function BoardWindow:bundleRows()
     local rows, at = {}, now()
     for _, record in ipairs(self.boardView.board.bundles) do
         local left = M.drainHoursLeft(record, at)
-        local share = 1 - left / M.DRAIN_HOURS
+        local share = 1 - left / M.drainHoursOf(record)
         table.insert(rows, { icon = getTexture(DRAINING_ICON),
-            name = say(MENU .. "BoardBundle", getItemNameFromFullType(M.DRAINING_CHEESE), string.format("%.1f", record.kg)),
+            name = say(MENU .. "BoardBundle", getItemNameFromFullType(M.cheeseKind(record).bundle), string.format("%.1f", record.kg)),
             share = share, colour = left <= 0 and DONE or GOOD,
             text = left <= 0 and getText(KEY .. "CheeseDrained") or say(KEY .. "BoardDrainingRow", UI.percent(share), minutesText(left)) })
     end

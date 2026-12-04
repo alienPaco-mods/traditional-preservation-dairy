@@ -4,9 +4,13 @@
 -- has its slot left of the tank (mock art/vat_rennet_slot_mock.png): a Full or Double Dose from a carried container
 -- by a click, a right click or a drag (a Full Dose), and Add Rennet on the right-click menu; the tank says how the set
 -- goes. Then Cut the Curd and Take the Curd, as window buttons and right-click rows; a draining cheese's tooltip and
--- Unwrap the Cheese. Ricotta comes with its piece.
+-- Unwrap the Cheese. Then ricotta from the whey left: rennet and acid are either / or, so once the vat holds whey (the
+-- curd out), ricotta or scotta, the same slot is the acid's (mock art/vat_acid_slot_mock.png): vinegar, or Soured
+-- Whey from a carried container, by a click, a right click or a drag, and Add Acid on the right-click menu; Skim the
+-- Ricotta as a window button and right-click row, the tank saying how the ricotta goes; Unwrap the Ricotta.
 require "TimedActions/TPAddRennet"
 require "TimedActions/TPVatCurd"
+require "TimedActions/TPVatRicotta"
 require "TimedActions/TPUnwrapCheese"
 local Action = require "TraditionalPreservationCore/Action"
 local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
@@ -23,7 +27,10 @@ local RENNET_ICON = "Item_Jar_Full"   -- vanilla's full jar: liquid rennet has n
 local KNIFE_ICON = "Item_KitchenKnife"
 local DRAINING_ICON = "media/textures/Item_FreshCheeseDraining.png"
 local CHEESE_ICON = "media/textures/Item_FreshCheese.png"
+local RICOTTA_ICON = "media/textures/Item_Ricotta.png"
+local VINEGAR_ICON = "Item_Vinegar"
 local CURD_COLOUR = { 0.93, 0.9, 0.75 }
+local RICOTTA_COLOUR = { 0.98, 0.98, 0.95 }
 local DIM, NOTE_AMBER, NOTE_RED = { 0.47, 0.47, 0.47 }, InfoWindow.BAND_WAITING[1], { 0.86, 0.35, 0.27 }
 local DOSES = { { dose = 1, label = MENU .. "RennetFullDose", bare = MENU .. "RennetFullDoseBare" },
     { dose = 2, label = MENU .. "RennetDoubleDose", bare = MENU .. "RennetDoubleDoseBare" } }
@@ -172,9 +179,31 @@ local function rennetSlot(fireView)
 end
 
 -- The tank's words while rennet works in it, ruined, or once the curd has set.
+local function ricottaTank(vat, tank)
+    local state = M.ricottaState(vat, now())
+    if state then
+        local kg = vat[M.RICOTTA_KG_KEY]
+        tank.settled = { share = math.min(kg / (CopperVat.KETTLE.ml / 1000), 1), colour = RICOTTA_COLOUR }
+        if state == "Rising" then
+            tank.state = say(KEY .. "VatRicottaRising", minutesText(M.riseHoursLeft(vat, now())))
+        elseif state == "TooCool" then
+            tank.state, tank.stateColour = say(KEY .. "VatRicottaTooCool", UI.degrees(M.SKIM_C)), NOTE_AMBER
+        else
+            tank.state = getText(KEY .. "VatRicottaReady")
+        end
+        tank.under = say(KEY .. "VatRicottaKg", string.format("%.2f", kg))
+        return true
+    end
+    if not M.ricottaWhey(vat) or (vat[M.CURD_KG_KEY] or 0) > 0 then return false end
+    tank.state = say(KEY .. "VatRicottaForms", UI.degrees(M.RICOTTA_C))
+    tank.under = say(KEY .. "VatAcidDose", UI.percent(math.min(M.acidDose(vat), 1)))
+    return true
+end
+
 local function rennetTank(fireView, tank)
     local vat = fireView.part
     if not vat or (vat.ml or 0) <= 0 then return end
+    if ricottaTank(vat, tank) then return end
     local stage = M.rennetStage(vat)
     if stage == "Cut" then
         local kg = vat[M.CURD_KG_KEY]
@@ -239,6 +268,95 @@ local function curdAction(playerObj, vat)
     return nil
 end
 
+-- Ricotta: the acid and the skimming
+
+local function onRicotta(playerObj, fire, mode, item)
+    if item then ISInventoryPaneContextMenu.transferIfNeeded(playerObj, item) end
+    if not luautils.walkAdj(playerObj, fire:getSquare(), true) then return end
+    ISTimedActionQueue.add(TPVatRicotta:new(playerObj, fire, mode, item))
+end
+
+local function souredItems(playerObj)
+    return UI.findItems(playerObj, function(item) return M.souredWheyIn(item) > 0 end)
+end
+
+-- Add Acid's rows: { title, icon, enabled, tooltip, onClick }: vinegar, then each carried container of Soured
+-- Whey; one greyed row when none can go in.
+local function acidRows(playerObj, fire, vat)
+    local refusal = M.acidRefusal(vat, now())
+    if refusal then
+        return { { title = getText(MENU .. "AddAcid"), icon = VINEGAR_ICON, enabled = false, tooltip = getText(KEY .. "VatAcid" .. refusal) } }
+    end
+    local rows = {}
+    local uses = math.floor(M.vinegarCarried(playerObj) + 1e-6)
+    if uses > 0 then
+        local need = M.vinegarUsesFor(vat)
+        table.insert(rows, { title = say(MENU .. "AcidVinegar", tostring(math.min(need, uses))), icon = VINEGAR_ICON, enabled = true,
+            tooltip = uses < need and say(KEY .. "VatAcidVinegarShort", tostring(uses))
+                or say(KEY .. "VatAcidVinegarHelp", string.format("%g", M.VINEGAR_WHEY_ML / 1000)),
+            onClick = function() onRicotta(playerObj, fire, "vinegar") end })
+    end
+    for _, item in ipairs(souredItems(playerObj)) do
+        local plan, why = M.souredDoseFrom(vat, item, now())
+        local row = { title = say(MENU .. "AcidSoured", UI.itemName(item), string.format("%.1f", (plan and plan.ml or 0) / 1000)),
+            icon = item:getTex(), enabled = plan ~= nil, onClick = function() onRicotta(playerObj, fire, "soured", item) end }
+        row.tooltip = not plan and getText(KEY .. "VatAcid" .. why)
+            or getText(KEY .. (plan.short and "VatAcidSouredShort" or "VatAcidSouredHelp"))
+        table.insert(rows, row)
+    end
+    if #rows == 0 then
+        return { { title = getText(MENU .. "AddAcid"), icon = VINEGAR_ICON, enabled = false, tooltip = getText(KEY .. "VatAcidNoneCarried") } }
+    end
+    return rows
+end
+
+-- Skim the Ricotta: { title, icon, enabled, tooltip, cloth }, or nil when there is no ricotta.
+local function skimAction(playerObj, vat)
+    local state = M.ricottaState(vat, now())
+    if not state then return nil end
+    local action = { title = getText(MENU .. "SkimRicotta"), icon = RICOTTA_ICON }
+    if state == "Rising" then
+        action.enabled, action.tooltip = false, say(KEY .. "VatRicottaRising", minutesText(M.riseHoursLeft(vat, now())))
+    elseif state == "TooCool" then
+        action.enabled, action.tooltip = false, say(KEY .. "VatRicottaTooCool", UI.degrees(M.SKIM_C))
+    else
+        action.cloth = M.curdCloth(playerObj:getInventory())
+        action.enabled = action.cloth ~= nil
+        action.tooltip = action.cloth and say(KEY .. "VatSkimHelp", UI.itemName(action.cloth), string.format("%.2f", vat[M.RICOTTA_KG_KEY]))
+            or getText(KEY .. "VatSkimNoCloth")
+    end
+    return action
+end
+
+-- Whey with no curd under it takes acid (Soured Whey shows why it can't), and the ricotta while it rises; once risen
+-- it is skimmed.
+local function wantsAcid(vat)
+    if M.ricottaIn(vat) then return M.ricottaState(vat, now()) == "Rising" end
+    local factor, why = M.ricottaWhey(vat)
+    return (factor ~= nil or why == "Soured") and (vat[M.CURD_KG_KEY] or 0) <= 0
+end
+
+local function addRicottaMenu(menu, playerObj, fire, vat)
+    local skim = skimAction(playerObj, vat)
+    if skim then
+        local option = menu:addOption(skim.title, playerObj, function() onRicotta(playerObj, fire, "skim", skim.cloth) end)
+        option.iconTexture = getTexture(skim.icon)
+        if skim.enabled then UI.tooltip(option, skim.tooltip) else UI.disable(option, skim.tooltip) end
+    end
+    if not wantsAcid(vat) then return end
+    local option = menu:addOption(getText(MENU .. "AddAcid"))
+    option.iconTexture = getTexture(VINEGAR_ICON)
+    local rows = acidRows(playerObj, fire, vat)
+    if #rows == 1 and not rows[1].onClick then return UI.disable(option, rows[1].tooltip) end
+    local sub = menu:getNew(menu)
+    menu:addSubMenu(option, sub)
+    for _, row in ipairs(rows) do
+        local entry = sub:addOption(row.title, nil, row.onClick)
+        entry.iconTexture = type(row.icon) == "string" and getTexture(row.icon) or row.icon
+        if row.enabled then UI.tooltip(entry, row.tooltip) else UI.disable(entry, row.tooltip) end
+    end
+end
+
 local function addCurdMenu(menu, playerObj, fire, vat)
     local action = curdAction(playerObj, vat)
     if not action then return end
@@ -247,10 +365,19 @@ local function addCurdMenu(menu, playerObj, fire, vat)
     if action.enabled then UI.tooltip(option, action.tooltip) else UI.disable(option, action.tooltip) end
 end
 
--- The window's button under Holds: Cut the Curd, then Take the Curd.
+-- The window's button under Holds: Cut the Curd, then Take the Curd; for ricotta, Skim the Ricotta (the acid is the slot's).
 local function curdRows(window, y, fireView)
     local vat = fireView.part
     local action = vat and curdAction(fireView.playerObj, vat)
+    if vat and not action then
+        local buttons = {}
+        local skim = skimAction(fireView.playerObj, vat)
+        if skim then
+            table.insert(buttons, { title = skim.title, icon = skim.icon, enabled = skim.enabled, tooltip = skim.tooltip,
+                onClick = function() onRicotta(fireView.playerObj, fireView.fire, "skim", skim.cloth) end })
+        end
+        return window:buttonRow(y, buttons)
+    end
     if not action then return window:buttonRow(y, {}) end
     return window:buttonRow(y, { { title = action.title, icon = action.icon, enabled = action.enabled, tooltip = action.tooltip,
         onClick = function() onCurd(fireView.playerObj, fireView.fire, action.mode, action.cloth) end } })
@@ -260,6 +387,8 @@ end
 local function rennetNotes(fireView, notes)
     local vat = fireView.part
     if not vat or (vat.ml or 0) <= 0 then return end
+    if M.ricottaIn(vat) then return table.insert(notes, say(KEY .. "VatHelpRicotta", UI.degrees(M.SKIM_C))) end
+    if wantsAcid(vat) then return table.insert(notes, say(KEY .. "VatHelpWhey", UI.degrees(M.RICOTTA_C))) end
     local stage = M.rennetStage(vat)
     if stage == "Cut" then return table.insert(notes, getText(KEY .. "VatHelpCut")) end
     if stage == "Set" then return table.insert(notes, getText(KEY .. "VatHelpSet")) end
@@ -267,6 +396,101 @@ local function rennetNotes(fireView, notes)
     if stage == "TooLittle" then return table.insert(notes, getText(KEY .. "VatHelpTooLittle")) end
     if stage == "None" and M.settable(vat) then return table.insert(notes, getText(KEY .. "VatHelpRennet")) end
     if stage == "Waiting" or stage == "Setting" then table.insert(notes, getText(KEY .. "VatHelpSetting")) end
+end
+
+-- The acid slot
+
+-- What acid went in, as words: "2 uses", "1.2 L", "1 use, 0.6 L"; nil with none.
+local function acidInText(vat)
+    local parts = {}
+    local uses, souredMl = vat[M.ACID_USES_KEY] or 0, vat[M.ACID_SOURED_KEY] or 0
+    if uses == 1 then table.insert(parts, getText(KEY .. "VatAcidOneUse")) end
+    if uses > 1 then table.insert(parts, say(KEY .. "VatAcidUses", tostring(uses))) end
+    if souredMl > 0 then table.insert(parts, say(KEY .. "VatAcidLitres", string.format("%.1f", souredMl / 1000))) end
+    return #parts > 0 and table.concat(parts, ", ") or nil
+end
+
+-- The slot's menu: what is in and what a full dose takes, then acidRows'.
+local function fillAcidMenu(context, playerObj, fire, vat)
+    local undosed = math.max((vat.ml or 0) - (vat[M.ACID_KEY] or 0), 0)
+    if not M.ricottaIn(vat) and undosed > 0 then
+        local head = context:addOption(say(KEY .. "VatAcidMenuHead", acidInText(vat) or getText(KEY .. "VatAcidNone"),
+            string.format("%.0f", undosed / 1000), tostring(M.vinegarUsesFor(vat)),
+            string.format("%.1f", undosed * M.SOURED_ACID_SHARE / 1000)))
+        head.notAvailable = true
+    end
+    for _, row in ipairs(acidRows(playerObj, fire, vat)) do
+        local option = context:addOption(row.title, nil, row.onClick)
+        option.iconTexture = type(row.icon) == "string" and getTexture(row.icon) or row.icon
+        if row.enabled then UI.tooltip(option, row.tooltip) else UI.disable(option, row.tooltip) end
+    end
+end
+
+local function isVinegar(item)
+    return item.hasTag and item:hasTag(ItemTag.VINEGAR) and item:getCurrentUses() > 0
+end
+
+-- A drag onto the acid slot: the first vinegar or Soured Whey container gives a full dose (all of it when short).
+local function acidJudge(vat, playerObj, items)
+    local refusal = M.acidRefusal(vat, now())
+    if refusal then return { take = {}, lines = { getText(KEY .. "VatAcid" .. refusal) } } end
+    for _, item in ipairs(items) do
+        if isVinegar(item) then
+            local uses = math.min(M.vinegarUsesFor(vat), math.floor(M.vinegarCarried(playerObj) + item:getCurrentUses() + 1e-6))
+            return { take = { item }, lines = { say(KEY .. "VatAcidDropVinegar", tostring(uses)) },
+                refused = #items > 1 and getText(KEY .. "VatRennetDropOne") or nil }
+        end
+        local plan = M.souredDoseFrom(vat, item, now())
+        if plan then
+            return { take = { item }, lines = { say(KEY .. "VatAcidDropSoured", string.format("%.1f", plan.ml / 1000)) },
+                refused = #items > 1 and getText(KEY .. "VatRennetDropOne") or nil }
+        end
+    end
+    return { take = {}, lines = { getText(KEY .. "VatAcidDropWhat") } }
+end
+
+-- The slot follows what the vat holds: the acid's for whey with the curd out, ricotta and scotta.
+local function acidMode(vat)
+    if (vat.ml or 0) <= 0 or M.curdSet(vat) or (vat[M.CURD_KG_KEY] or 0) > 0 then return false end
+    if M.ricottaIn(vat) or vat.fluid == M.SCOTTA then return true end
+    local factor, why = M.ricottaWhey(vat)
+    return factor ~= nil or why == "Soured"
+end
+
+local function acidSlot(fireView)
+    local vat, fire, playerObj = fireView.part, fireView.fire, fireView.playerObj
+    local function fill(context) fillAcidMenu(context, playerObj, fire, vat) end
+    local slot = { kind = "slot", icons = { VINEGAR_ICON }, click = menuAt(playerObj, fill), menu = fill,
+        drop = { judge = function(items) return acidJudge(vat, playerObj, items) end,
+            drop = function(take)
+                local item = take[1]
+                onRicotta(playerObj, fire, isVinegar(item) and "vinegar" or "soured", item)
+            end } }
+    local refusal = M.acidRefusal(vat, now())
+    local dose = M.acidDose(vat)
+    if refusal == "Soured" then
+        slot.look, slot.name, slot.nameColour, slot.arrowColour = "empty", getText(KEY .. "VatSlotNoRicotta"), NOTE_RED, DIM
+    elseif refusal == "Formed" or refusal == "NotWhey" then
+        -- Risen (or only scotta left): too late for acid.
+        slot.look, slot.name, slot.nameColour, slot.arrowColour = "empty", getText(KEY .. "SlotUsed"), InfoWindow.NOTE_COLOUR, DIM
+        slot.click, slot.menu, slot.drop = nil, nil, nil
+    elseif dose <= 0 then
+        local rising = M.ricottaIn(vat)
+        local colour = rising and InfoWindow.NOTE_COLOUR or DIM
+        slot.look, slot.name, slot.nameColour, slot.arrowColour = "empty", getText(KEY .. "VatSlotAdd"), colour, DIM
+        slot.state, slot.stateColour = getText(KEY .. (rising and "VatSlotWhileRising" or "VatSlotAcid")), colour
+    else
+        slot.look, slot.name = "in", acidInText(vat) or UI.percent(dose)
+        slot.state = doseText(math.min(dose, 1))
+        if dose < 1 - 0.02 then slot.nameColour, slot.stateColour = NOTE_AMBER, NOTE_AMBER end
+    end
+    return slot
+end
+
+local function vatSlot(fireView)
+    local vat = fireView.part
+    if vat and acidMode(vat) then return acidSlot(fireView) end
+    return rennetSlot(fireView)
 end
 
 CauldronUI.kettle({
@@ -288,8 +512,8 @@ CauldronUI.kettle({
         dragHint = "IGUI_TraditionalPreservationDairy_VatDragHint", tank = "IGUI_TraditionalPreservationDairy_InfoCopperVat",
         helpEmpty = "IGUI_TraditionalPreservationDairy_VatHelpEmpty", helpOut = "IGUI_TraditionalPreservationDairy_VatHelpOut",
         helpBanked = "IGUI_TraditionalPreservationDairy_VatHelpBanked" },
-    menus = { addRennetMenu, addCurdMenu },
-    slot = rennetSlot,
+    menus = { addRennetMenu, addCurdMenu, addRicottaMenu },
+    slot = vatSlot,
     tank = rennetTank,
     rows = curdRows,
 })
@@ -298,26 +522,29 @@ CauldronUI.addNotes(rennetNotes, CopperVat.ID)
 -- The draining cheese: its tooltip (the curd's weight, hours to go or drained) and Unwrap the Cheese.
 
 ItemTooltip.add(function(item)
-    if item:getFullType() ~= M.DRAINING_CHEESE then return nil end
+    if not M.isDrainingBundle(item) then return nil end
     local record = item:getModData()[M.DRAIN_KEY]
-    if not record then return nil end
     -- Its whey drips away as it drains, in the inventory lost: it weighs less as it goes.
     M.weighDraining(item, record, now())
     local left = M.drainHoursLeft(record, now())
-    local lines = { say(KEY .. "CheeseCurdKg", string.format("%.1f", record.kg), tostring(#M.pieceShares(record.kg))) }
+    local lines = { say(KEY .. (record.kind == "ricotta" and "RicottaKg" or "CheeseCurdKg"), string.format("%.1f", record.kg),
+        tostring(#M.pieceShares(record.kg))) }
     table.insert(lines, left > 0 and say(KEY .. "CheeseDrainLeft", minutesText(left)) or getText(KEY .. "CheeseDrained"))
     return table.concat(lines, "\n")
 end)
 
 Events.OnFillInventoryObjectContextMenu.Add(function(playerNum, context, items)
-    local bundle = UI.firstSelected(items, function(item) return item:getFullType() == M.DRAINING_CHEESE end)
+    local bundle = UI.firstSelected(items, function(item)
+        return item:getFullType() == M.DRAINING_CHEESE or item:getFullType() == M.DRAINING_RICOTTA
+    end)
     if not bundle then return end
     local playerObj = getSpecificPlayer(playerNum)
-    local option = context:addOption(getText(MENU .. "UnwrapCheese"), playerObj, function(player, item)
+    local kind = M.cheeseKind(bundle:getModData()[M.DRAIN_KEY])
+    local option = context:addOption(getText(kind.unwrap), playerObj, function(player, item)
         ISInventoryPaneContextMenu.transferIfNeeded(player, item)
         ISTimedActionQueue.add(TPUnwrapCheese:new(player, item))
     end, bundle)
-    option.iconTexture = getTexture(CHEESE_ICON)
+    option.iconTexture = getTexture(kind == M.CHEESE_KINDS.ricotta and RICOTTA_ICON or CHEESE_ICON)
     local refusal = M.unwrapRefusal(bundle, now())
     if refusal == "Draining" then
         UI.disable(option, say(KEY .. "CheeseDrainLeft", minutesText(M.drainHoursLeft(bundle:getModData()[M.DRAIN_KEY], now()))))

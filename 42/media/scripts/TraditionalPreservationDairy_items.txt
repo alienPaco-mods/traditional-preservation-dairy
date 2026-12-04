@@ -496,4 +496,41 @@ module TraditionalPreservationDairy
         Tags = base:cheese,
         Tooltip = Tooltip_TraditionalPreservationDairy_FreshCheese,
     }
+
+    /* Ricotta (session 88): Skim the Ricotta ladles all the vat's risen ricotta into a cloth: this bundle, the fresh
+       cheese's look, weighed in Lua as its ricotta and cloth, drains 8 hours, then Unwrap the Ricotta gives the
+       pieces. Not food while it drains. */
+    item RicottaDraining
+    {
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = FreshCheeseDraining,
+        StaticModel = RippedSheets,
+        WorldStaticModel = RippedSheets,
+        Tooltip = Tooltip_TraditionalPreservationDairy_RicottaDraining,
+    }
+
+    /* A quarter kilo of whey ricotta, about 150 kcal per 100 g. Keeps by place (TraditionalPreservationDairyCurd):
+       these days are a 15 C cellar's, about 3.3 at 20 C and 5.7 at 5 C, a little under the fresh cheese. */
+    item Ricotta
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.25,
+        Icon = Ricotta,
+        EvolvedRecipe = Soup:10;Stew:10;Sandwich:5;Salad:5;Pasta:10;Bread:5;Toast:5;Omelette:5,
+        FoodType = Cheese,
+        DaysFresh = 5,
+        DaysTotallyRotten = 7,
+        HungerChange = -15.0,
+        Calories = 375.0,
+        Carbohydrates = 12.5,
+        Lipids = 22.5,
+        Proteins = 28.75,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tags = base:cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_Ricotta,
+    }
 }

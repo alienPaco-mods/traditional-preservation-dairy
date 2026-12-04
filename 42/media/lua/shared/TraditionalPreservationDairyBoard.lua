@@ -1,5 +1,5 @@
 -- Traditional Preservation (Dairy): the Draining Board (user, session 86; mock art/draining_board_mock.png). A grooved
--- plank sloping to a bucket: up to BOARD_MOST Fresh Cheese (Draining) bundles lie on it, each its draining record
+-- plank sloping to a bucket: up to BOARD_MOST Fresh Cheese (Draining) or Ricotta (Draining) bundles lie on it, each its draining record
 -- (TraditionalPreservationDairyCurd) kept in the board's movableData, and the whey they drop (M.takeDrip) runs into the
 -- bucket, the board's 10 L fluid container, as Whey (Fresh); past full it runs to the floor. A bundle drains the same
 -- 6 hours anywhere; in the inventory its whey is lost, so the board adds the whey, not the draining (no station
@@ -139,9 +139,7 @@ function M.bundlesOffBoard(station, inventory, now, unwrap)
     local board = M.updateBoard(station, now)
     local taken = M.takeOffBoard(board, now, unwrap)
     for _, record in ipairs(taken) do
-        local bundle = inventory:AddItem(M.DRAINING_CHEESE)
-        bundle:getModData()[M.DRAIN_KEY] = record
-        M.weighDraining(bundle, record, now)
+        local bundle = M.bundleOf(record, inventory, now)
         if unwrap then M.unwrapCheese(bundle, inventory, now) end
     end
     return #taken

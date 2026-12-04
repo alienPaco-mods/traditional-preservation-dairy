@@ -1,6 +1,6 @@
 """The fresh cheese's art, for build_tileset.py: Fresh Cheese (Draining), the curd tied up in its cloth with whey
 darkening the cloth's foot and a drop falling, and Fresh Cheese, a soft white round with the cloth's weave pressed into
-its top (mock WIP/TPCore/art/fresh_cheese_mock.png, session 86).
+its top (mock WIP/TPCore/art/fresh_cheese_mock.png, session 86); Ricotta, a grainy white heap (art/ricotta_mock.png, B).
 
 Usage: imported by build_tileset.py.
 """
@@ -85,7 +85,42 @@ def cheese_icon():
     return outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), CHEESE_EDGE)
 
 
-ICONS = {"FreshCheeseDraining": draining_icon, "FreshCheese": cheese_icon}
+RICOTTA = (250, 249, 243)       # whiter than the fresh cheese: whey proteins, little fat
+RICOTTA_SHADE = (222, 220, 208)
+RICOTTA_EDGE = (124, 120, 106)
+GRAIN_LIT = (255, 255, 252)
+GRAIN_DARK = (214, 211, 198)
+
+
+def ricotta_icon(rx=13.5, height=10, seed=5):
+    """Ricotta: a soft low heap (look B of art/ricotta_mock.png, user's go session 88), a shaded dome on a wider foot,
+    fine grains over it, a bead of scotta at its foot. Ricotta (Draining) is the fresh cheese's bundle."""
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    cx, foot = 16, 23
+    ellipse(draw, cx + 0.8, foot, rx + 1, 4.5, RICOTTA_SHADE)
+    draw.chord(((cx - rx) * SS, (foot - height) * SS, (cx + rx) * SS, (foot + height) * SS), 180, 360,
+               fill=RICOTTA_SHADE + (255,))
+    draw.chord(((cx - rx) * SS, (foot - height) * SS, (cx + rx - 2) * SS, (foot + height - 3) * SS), 180, 360,
+               fill=RICOTTA + (255,))
+    ellipse(draw, cx - 0.5, foot - 0.3, rx - 0.3, 3.6, RICOTTA)
+    mask = layer.split()[3]
+    grain = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    grain_draw = ImageDraw.Draw(grain)
+    rng = random.Random(seed)
+    for _ in range(70):
+        x, y = rng.uniform(cx - rx, cx + rx), rng.uniform(foot - height, foot + 4)
+        colour = GRAIN_DARK if rng.random() < 0.55 else GRAIN_LIT
+        grain_draw.ellipse(((x - 0.6) * SS, (y - 0.5) * SS, (x + 0.6) * SS, (y + 0.5) * SS), fill=colour + (255,))
+    clipped = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    clipped.paste(grain, (0, 0), mask)
+    layer.alpha_composite(clipped)
+    art = outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), RICOTTA_EDGE)
+    art.putpixel((cx + int(rx) - 2, foot + 4), WHEY_DROP + (255,))
+    return art
+
+
+ICONS = {"FreshCheeseDraining": draining_icon, "FreshCheese": cheese_icon, "Ricotta": ricotta_icon}
 
 
 def icon(name):

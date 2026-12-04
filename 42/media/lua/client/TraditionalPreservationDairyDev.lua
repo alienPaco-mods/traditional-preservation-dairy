@@ -36,7 +36,8 @@ function TPD.help()
     say("TPD.vatRennet(dose)  put dose full doses of full-strength rennet into the vat's milk now, no item (default 1; 0.2 is under a quarter: no set)")
     say("TPD.vatSet(minutes)  move the vat's set on this many minutes at full speed (default: straight to set)")
     say("TPD.settle()         the cut curd in the vat has settled now: Take the Curd is ready")
-    say("TPD.drain()          every Fresh Cheese (Draining) you carry or on a loaded Draining Board has drained now (a board's whey runs into its bucket)")
+    say("TPD.ricotta()        the vat's whey (curd taken) heats to 92 C now: its ricotta forms and has risen, ready to skim")
+    say("TPD.drain()          every Fresh Cheese (Draining) and Ricotta (Draining) you carry or on a loaded Draining Board has drained now (a board's whey runs into its bucket)")
     say("TPD.boards()         every loaded Draining Board: its bundles, how long each has to drain, the whey in its bucket")
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
@@ -351,6 +352,17 @@ local KITS = {
             GIVES.liquidRennet(inventory)
         end,
     },
+    ricotta = {
+        about = string.format("ricotta: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), two buckets of 5 L of Whey (Fresh), a bucket of 5 L of Whey (Souring) (half the ricotta), a bucket of 5 L of Soured Whey (the acid; refused as the whey), 2 Vinegar (a use for %g L of whey), Ripped Sheets and a Cheesecloth to drain it in; pour the whey in, Add Acid, stoke the fire to %d C (or TPD.ricotta()), Skim the Ricotta, Unwrap the Ricotta after %d h (or TPD.drain())",
+            M.VINEGAR_WHEY_ML / 1000, M.RICOTTA_C, M.CHEESE_KINDS.ricotta.drainHours),
+        give = function(inventory)
+            inventory:AddItem(CopperVat.ITEM)
+            for _, stage in ipairs({ "sweet", "sweet", "souring", "soured" }) do GIVES.whey(inventory, stage) end
+            for _ = 1, 2 do inventory:AddItem("Base.Vinegar2") end
+            inventory:AddItem("Base.RippedSheets")
+            inventory:AddItem("Base.CheeseCloth")
+        end,
+    },
     whey = {
         about = "whey souring: three buckets of 5 L of whey, Whey (Fresh), Whey (Souring) and Soured Whey, and an empty Jar to pour sweet whey onto souring (it sours with it)",
         give = function(inventory)
@@ -406,6 +418,28 @@ function TPD.vatInfo()
     say(string.format("rennet: %s, %.1f full-strength ml, dose %.0f%%, set %.0f%%, %s",
         M.rennetStage(vat), vat[M.RENNET_KEY] or 0, M.doseOf(vat) * 100, (vat[M.SET_KEY] or 0) * 100,
         left and string.format("sets in %.0f min at this heat", left * 60) or "not setting now"))
+    local factor, why = M.ricottaWhey(vat)
+    say(string.format("ricotta: %s, acid %.0f%% (%.0f ml of it), %s", tostring(M.ricottaState(vat, getGameTime():getWorldAgeHours()) or why or "whey"),
+        M.acidDose(vat) * 100, vat[M.ACID_ML_KEY] or 0,
+        M.ricottaIn(vat) and string.format("%.2f kg on the scotta", vat[M.RICOTTA_KG_KEY])
+            or factor and string.format("would give %.2f kg at %d C", M.ricottaOf(vat), M.RICOTTA_C) or "none from this"))
+end
+
+function TPD.ricotta()
+    local fire = nearestVat()
+    if not fire then return end
+    local vat = CopperVat.of(fire)
+    local at = getGameTime():getWorldAgeHours()
+    if not M.ricottaIn(vat) then
+        local factor, why = M.ricottaWhey(vat)
+        if not factor or (vat[M.CURD_KG_KEY] or 0) > 0 then return say("No ricotta from the vat: " .. tostring(why or "the curd is still in it")) end
+        vat.tempC = 92
+        M.formRicotta(vat, at, CopperVat.KETTLE)
+    end
+    vat[M.RICOTTA_AT_KEY] = at - M.RICOTTA_HOLD_HOURS
+    vat.tempC = math.max(vat.tempC or 0, 92)
+    Fire.World.refresh(fire)
+    TPD.vatInfo()
 end
 
 function TPD.vat(litres, celsius, fluid)
@@ -472,20 +506,26 @@ end
 
 function TPD.drain()
     local at = getGameTime():getWorldAgeHours()
-    local items = getPlayer():getInventory():getAllTypeRecurse(M.DRAINING_CHEESE)
-    for index = 0, items:size() - 1 do
-        local record = items:get(index):getModData()[M.DRAIN_KEY]
-        if record then record.start = at - M.DRAIN_HOURS end
+    local carried = 0
+    for _, fullType in ipairs({ M.DRAINING_CHEESE, M.DRAINING_RICOTTA }) do
+        local items = getPlayer():getInventory():getAllTypeRecurse(fullType)
+        for index = 0, items:size() - 1 do
+            local record = items:get(index):getModData()[M.DRAIN_KEY]
+            if record then
+                record.start = at - M.drainHoursOf(record)
+                carried = carried + 1
+            end
+        end
     end
     local onBoards = 0
     for _, station in ipairs(TraditionalPreservationDairyWorld.stations("board")) do
         for _, record in ipairs(M.boardOf(station).bundles) do
-            record.start = at - M.DRAIN_HOURS
+            record.start = at - M.drainHoursOf(record)
             onBoards = onBoards + 1
         end
         TraditionalPreservationDairyWorld.refresh(station)
     end
-    say(string.format("%d draining cheese(s) carried and %d on boards drained.", items:size(), onBoards))
+    say(string.format("%d draining cheese(s) and ricotta carried and %d on boards drained.", carried, onBoards))
 end
 
 function TPD.boards()

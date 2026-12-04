@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.42)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.44)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -398,7 +398,7 @@ A grooved plank on legs sloping to a spout over a bucket. Up to **4 Fresh Cheese
 
 ### 17. Whey sours
 
-Whey never spoils: it sours. **Whey (Fresh)** is the sweet whey the curd leaves (ricotta, still to come, wants it sweet); it turns to **Whey (Souring)**, then **Soured Whey**, which keeps for good (Iceland's sýra: summer whey kept in barrels in the larder floor, food stored in it a year or more). Growing sourer after that is flavour only. All three drink the same (about 245 kcal a litre, a little cheer). It ages by place on TP Core's FluidAgeing (the `whey` kind, `TraditionalPreservationDairyWhey.lua`), on its own curve, rate 1 at 20 C:
+Whey never spoils: it sours. **Whey (Fresh)** is the sweet whey the curd leaves (ricotta wants it sweet); it turns to **Whey (Souring)**, then **Soured Whey**, which keeps for good (Iceland's sýra: summer whey kept in barrels in the larder floor, food stored in it a year or more). Growing sourer after that is flavour only. All three drink the same (about 245 kcal a litre, a little cheer). It ages by place on TP Core's FluidAgeing (the `whey` kind, `TraditionalPreservationDairyWhey.lua`), on its own curve, rate 1 at 20 C:
 
 | Where | Sweet for | Soured in |
 |---|---|---|
@@ -410,6 +410,20 @@ Whey never spoils: it sours. **Whey (Fresh)** is the sweet whey the curd leaves 
 | Frozen | stops | stops |
 
 One age for the whole lot, the older winning: sweet whey poured onto souring whey sours with it, and the Draining Board's bucket ages its whey the same way (each drop takes the bucket's age). Its tooltip says *Sweet for ... here, soured in ...*, then *Souring: soured in ... here*. It always sours, whatever Dairy's milk settings say; vanilla's Food Spoilage sets its speed.
+
+### 18. Ricotta
+
+Once the curd is out, the whey left in the vat gives up its last protein when it is stoked hot: at **90 C** the **ricotta** forms and floats on what is left, **Scotta** (ricotta's whey). How much, by weight of the whey:
+
+| Whey | No acid | Full dose of acid |
+|---|---|---|
+| Whey (Fresh) | 3.7% (0.32 kg from 8.8 L) | 5.5% (0.48 kg from 8.8 L) |
+| Whey (Souring) | half | half |
+| Soured Whey | none | none |
+
+**Add Acid** puts in a full dose for the whey, or all there is when short: **vanilla Vinegar**, a use for every 6 L of whey (about 16 ml a litre), or **Soured Whey** from a carried container, a tenth of the whey's volume (Italy's *agra*, acid whey). Rennet and acid are either / or, so in the Stone Hearth window the vat's one slot is the acid's once it holds whey with the curd out, ricotta or scotta: a click or right click opens its menu (what is in, what a full dose takes, a row for vinegar and one for each Soured Whey container), dragging a Vinegar or a container of Soured Whey onto it gives a full dose; it shows what went in (*2 uses*, *1.2 L*) and the dose, amber when part, *no ricotta* in red for Soured Whey in the vat, *used* once the ricotta has risen. The vat's right-click menu has Add Acid too. It goes in any time before the ricotta forms, or while it rises (the slot reads *Add while rising*): then it tops the ricotta up to the full dose's and the rise starts over. The acid is counted on the vat (`tpdAcid`, the whey ml it doses; `tpdAcidMl`, its own ml), not poured as fluid: Soured Whey poured onto sweet whey would sour the lot. More whey poured in thins the dose, whey taken out takes its share; its litres join the scotta.
+
+The ricotta **rises 10 minutes**, then **Skim the Ricotta** ladles all of it into a carried cloth while the vat is **85 C or hotter** (cooler, the tank says to heat it again): one **Ricotta (Draining)**, the fresh cheese's bundle. It drains **8 hours** (no whey drips out to collect), on the Draining Board too; **Unwrap the Ricotta** gives **Ricotta (Fresh)** pieces of 0.25 kg (375 kcal, hunger -15; about 150 kcal per 100 g) and the cloth back as the fresh cheese does. It keeps by place a little under the fresh cheese: about 3.3 days at 20 C and 5.7 at 5 C (its 5 / 7 days are a 15 C cellar's), on the same ledger. The ricotta locks the vat until it is skimmed. The scotta left drinks as water with a small food (about 190 kcal a litre), doesn't age, and is filled out or emptied as any fluid (pigs later). Vat keys: `tpdAcidUses`, `tpdAcidSouredMl` (what went in, for the slot), `tpdRicottaKg`, `tpdRicottaAt`, `tpdRicottaWheyMl`, `tpdRicottaFactor`; the module is `TraditionalPreservationDairyRicotta.lua`.
 
 ## Sandbox options
 
@@ -432,7 +446,7 @@ Volumes, temperatures, cooling times, the setting and culture curves, the crock'
 
 `python3 tools/build_tileset.py` (needs Pillow) paints the Culturing Pot, the crock and their stage overlays and writes `42/media/traditionalpreservationdairy.tiles`, `42/media/texturepacks/traditionalpreservationdairy.pack`, the icons and the generated `42/media/lua/shared/TraditionalPreservationDairy/Tiles.lua` (don't edit it by hand). `luajit tests/test_tiles.lua` checks the entity scripts against it. The wrapped containers' icons are painted there too, from vanilla's own icons (`towel_wrap`). `python3 tools/build_model.py` (needs Pillow and numpy) writes the towel bundle, `42/media/Models_X/TowelBundle.glb`, a narrow copy for the tall ceramic jar (`TowelBundleTall.glb`) and its texture; each container's size is the scale of its `TowelBundle_*` model in the items script, worked out there from vanilla's meshes.
 
-`luajit tests/test_incubator.lua` checks the rules (cooling, setting, mixing, refusals, the crock, catching up), `tests/test_menu.lua` the right-click menus on stand-ins for the engine, `tests/test_jar.lua` the Jar of Yogurt (portions, food, weight, the empty jar back), `tests/test_baking.lua` the milks added to vanilla's recipes, `tests/test_console.lua` the debug console, `tests/test_frost.lua` frost, and `luajit tools/season_report.lua` prints the season tables (golden-checked by `tp test Dairy`).
+`luajit tests/test_incubator.lua` checks the rules (cooling, setting, mixing, refusals, the crock, catching up), `tests/test_menu.lua` the right-click menus on stand-ins for the engine, `tests/test_jar.lua` the Jar of Yogurt (portions, food, weight, the empty jar back), `tests/test_baking.lua` the milks added to vanilla's recipes, `tests/test_console.lua` the debug console, `tests/test_frost.lua` frost, `tests/test_ricotta.lua` ricotta, and `luajit tools/season_report.lua` prints the season tables (golden-checked by `tp test Dairy`).
 
 ## Realism notes for review
 

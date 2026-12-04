@@ -60,6 +60,17 @@ M.PIECE_HUNGER = -0.2          -- a piece's hunger as the engine keeps it (the s
 M.CUT_TAG = "SHARP_KNIFE"
 M.FRESH_CHEESE = "TraditionalPreservationDairy.FreshCheese"
 M.DRAINING_CHEESE = "TraditionalPreservationDairy.FreshCheeseDraining"
+M.RICOTTA = "TraditionalPreservationDairy.Ricotta"
+M.DRAINING_RICOTTA = "TraditionalPreservationDairy.RicottaDraining"
+-- What drains in a cloth, by the record's kind (none is the fresh cheese): its bundle, its pieces, its hours, and a
+-- piece's hunger as the engine keeps it. Ricotta (TraditionalPreservationDairyRicotta) drains longer (Roman ricotta
+-- baskets 8-24 h) and is lighter food.
+M.CHEESE_KINDS = {
+    cheese = { bundle = M.DRAINING_CHEESE, piece = M.FRESH_CHEESE, drainHours = M.DRAIN_HOURS, pieceHunger = -0.2,
+        unwrap = "ContextMenu_TraditionalPreservationDairy_UnwrapCheese" },
+    ricotta = { bundle = M.DRAINING_RICOTTA, piece = M.RICOTTA, drainHours = 8, pieceHunger = -0.15,
+        unwrap = "ContextMenu_TraditionalPreservationDairy_UnwrapRicotta" },
+}
 -- A cloth back from the curd: whey-soaked, the game's dirty or wet one where it has one.
 M.CLOTH_AFTER = { ["Base.RippedSheets"] = "Base.RippedSheetsDirty", ["Base.DishCloth"] = "Base.DishClothWet" }
 -- Save keys: the hour it was cut, the curd's kg in the vat and its food per kg; a draining cheese's record.
@@ -193,11 +204,14 @@ end
 
 -- The vat brought up to now by its fire (CauldronFluid.advance's arguments), the set reckoned on the way: in steps of
 -- at most SET_STEP_HOURS while rennet works in it, the heat read at each step's middle.
+-- Whey stoked to ricotta's heat gives its ricotta (TraditionalPreservationDairyRicotta) at the end.
 function M.advanceVat(vat, now, roomC, fire, kettle)
     M.reconcileRennet(vat)
+    M.reconcileRicotta(vat)
     local from = vat.lastHour or now
     if (vat[M.RENNET_KEY] or 0) <= 0 or now <= from or (vat.ml or 0) <= 0 then
         CauldronFluid.advance(vat, now, roomC, fire, kettle)
+        M.formRicotta(vat, now, kettle)
         return
     end
     local steps = math.min(math.max(math.ceil((now - from) / M.SET_STEP_HOURS), 1), M.SET_MOST_STEPS)
@@ -277,14 +291,28 @@ end
 
 -- Draining and the pieces
 
-function M.drainRecord(curd, cloth, now)
-    return { kg = curd.kg, food = curd.food, cutAt = curd.cutAt, start = now, cloth = cloth, dripMl = curd.dripMl or 0,
-        collected = 0 }
+function M.cheeseKind(record)
+    return M.CHEESE_KINDS[record and record.kind or "cheese"] or M.CHEESE_KINDS.cheese
 end
 
--- The ml of whey a draining cheese has dripped by now: front-loaded, 1 - (1 - t)^2 of it over DRAIN_HOURS.
+-- True for a draining bundle of any kind with its record.
+function M.isDrainingBundle(item)
+    local fullType = item:getFullType()
+    return (fullType == M.DRAINING_CHEESE or fullType == M.DRAINING_RICOTTA) and item:getModData()[M.DRAIN_KEY] ~= nil
+end
+
+function M.drainRecord(curd, cloth, now)
+    return { kg = curd.kg, food = curd.food, cutAt = curd.cutAt, start = now, cloth = cloth, dripMl = curd.dripMl or 0,
+        collected = 0, kind = curd.kind }
+end
+
+function M.drainHoursOf(record)
+    return M.cheeseKind(record).drainHours
+end
+
+-- The ml of whey a draining cheese has dripped by now: front-loaded, 1 - (1 - t)^2 of it over its drain hours.
 function M.drippedMl(record, now)
-    local t = math.min(math.max((now - record.start) / M.DRAIN_HOURS, 0), 1)
+    local t = math.min(math.max((now - record.start) / M.drainHoursOf(record), 0), 1)
     return (record.dripMl or 0) * (1 - (1 - t) ^ 2)
 end
 
@@ -302,7 +330,7 @@ function M.takeDrip(record, now)
 end
 
 function M.drainHoursLeft(record, now)
-    return math.max(record.start + M.DRAIN_HOURS - now, 0)
+    return math.max(record.start + M.drainHoursOf(record) - now, 0)
 end
 
 -- The pieces kg of cheese makes: whole PIECE_KG pieces, then the last at its share (nothing under a hundredth).
@@ -316,9 +344,10 @@ function M.pieceShares(kg)
     return shares
 end
 
--- One piece's food (Portions' portion: hunger as the engine keeps it) for food per kg.
-function M.pieceFood(food)
-    return { hunger = M.PIECE_HUNGER, calories = food.calories * M.PIECE_KG, carbohydrates = food.carbohydrates * M.PIECE_KG,
+-- One piece's food (Portions' portion: hunger as the engine keeps it) for food per kg; hunger the kind's, else the
+-- fresh cheese's.
+function M.pieceFood(food, hunger)
+    return { hunger = hunger or M.PIECE_HUNGER, calories = food.calories * M.PIECE_KG, carbohydrates = food.carbohydrates * M.PIECE_KG,
         lipids = food.lipids * M.PIECE_KG, proteins = food.proteins * M.PIECE_KG }
 end
 
@@ -366,7 +395,8 @@ end
 -- counts 1.5 a day (about 4 days fresh), 5 C about 0.9 (about 7: FAO and NMSU give 2-4 days warm, 5-7 cold), frozen
 -- nothing.
 M.CHEESE_AGE_CURVE = { { -2, 0 }, { 4, 0.85 }, { 15, 1.2 }, { 20, 1.5 }, { 25, 2 } }
-M.CHEESE_DAYS = { [M.FRESH_CHEESE] = { 6, 9 } }
+-- Ricotta a little less: 5 / 7 is about 3.3 days at 20 C and 5.7 at 5 C (agreed session 88: 3 and 6).
+M.CHEESE_DAYS = { [M.FRESH_CHEESE] = { 6, 9 }, [M.RICOTTA] = { 5, 7 } }
 M.CHEESE_KEEPER = PlaceKeeping.new({
     process = "freshCheese", curve = M.CHEESE_AGE_CURVE, ledgerKey = "TraditionalPreservationDairyCheese",
     modDataKey = "tpdCheeseKeep", days = M.CHEESE_DAYS,
@@ -398,7 +428,12 @@ function M.curdIntoCloth(vat, cloth, inventory, now)
     local record = M.drainRecord(curd, cloth:getFullType(), now)
     local container = cloth:getContainer()
     if container then container:DoRemoveItem(cloth) end
-    local bundle = inventory:AddItem(M.DRAINING_CHEESE)
+    return M.bundleOf(record, inventory, now)
+end
+
+-- A draining bundle of the record's kind into the inventory, weighed. Returns it.
+function M.bundleOf(record, inventory, now)
+    local bundle = inventory:AddItem(M.cheeseKind(record).bundle)
     bundle:getModData()[M.DRAIN_KEY] = record
     M.weighDraining(bundle, record, now)
     return bundle
@@ -412,16 +447,17 @@ function M.unwrapRefusal(item, now)
     return nil
 end
 
--- Unwraps a drained cheese: its pieces (aged from the cut, a day a day) and the cloth back, dirty where the game has
+-- Unwraps a drained cheese or ricotta: its pieces (aged from the cut, a day a day) and the cloth back, dirty where the game has
 -- a dirty one. Returns the pieces made.
 function M.unwrapCheese(item, inventory, now)
     if M.unwrapRefusal(item, now) then return 0 end
     local record = item:getModData()[M.DRAIN_KEY]
-    local portion = M.pieceFood(record.food)
+    local kind = M.cheeseKind(record)
+    local portion = M.pieceFood(record.food, kind.pieceHunger)
     local days = math.max(now - (record.cutAt or record.start), 0) / 24
     local shares = M.pieceShares(record.kg)
     for _, share in ipairs(shares) do
-        local piece = inventory:AddItem(M.FRESH_CHEESE)
+        local piece = inventory:AddItem(kind.piece)
         Portions.set(piece, portion, share, share)
         piece:setAge(days)
         if share < 1 then

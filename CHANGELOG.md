@@ -1,5 +1,20 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.44
+- Ricotta from the vat's whey (numbers agreed with the user, sessions 83 and 88): stoked to 90 C, the whey left after
+  the curd gives 5.5% of its weight as ricotta with a full dose of acid, two thirds of that without, half from Whey
+  (Souring), none from Soured Whey. What it leaves is the new fluid **Scotta**.
+- **Add Acid**: vanilla Vinegar (a use for 6 L of whey) or Soured Whey from a carried container (a tenth of the whey's
+  volume), counted on the vat; before the ricotta forms, or while it rises (it tops the ricotta up and the rise starts over).
+  In the Stone Hearth window it is the vat's slot (rennet and acid are either / or; mock
+  `WIP/TPCore/art/vat_acid_slot_mock.png`, user's go): click, right click or drag Vinegar or Soured Whey onto it; the
+  vat's right-click menu has an Add Acid row. Vinegar used up leaves vanilla's empty bottle.
+- **Skim the Ricotta** after a 10 minute rise, at 85 C or hotter, into a carried cloth: Ricotta (Draining), the fresh
+  cheese's bundle, drains 8 hours (on the Draining Board too); **Unwrap the Ricotta** gives Ricotta (Fresh), 0.25 kg
+  pieces, kept by place a little under the fresh cheese. Its icon is look B of `WIP/TPCore/art/ricotta_mock.png`.
+- Draining records carry a kind (none is the fresh cheese); the board's window names each bundle by its kind.
+- Console: `TPD.kit("ricotta")`, `TPD.ricotta()`; `TPD.vatInfo()` gives the ricotta's line, `TPD.drain()` covers ricotta.
+
 ## 0.0.43
 - Whey sours (numbers agreed with the user, session 87): Whey (Fresh) turns to Whey (Souring) and then Soured Whey,
   which keeps for good; it never spoils. By place on TP Core's FluidAgeing (the `whey` kind, its own curve): sweet

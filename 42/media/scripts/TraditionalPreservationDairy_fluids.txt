@@ -1093,4 +1093,33 @@ module Base
             }
         }
     }
+
+    /* What ricotta leaves in the vat (scotta, ricotta's whey): the milk sugar, little protein, the acid. Pig feed later.
+       It does not age. Never rename it once the mod is out: saves hold the name. */
+    fluid Scotta
+    {
+        ColorReference = PaleGoldenrod,
+        DisplayName = Fluid_Name_Scotta,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            HungerChange = -10.0,
+            ThirstChange = -60.0,
+            Calories = 190.0,
+            Carbohydrates = 45.0,
+            Lipids = 0.5,
+            Proteins = 2.0,
+        }
+        BlendWhiteList
+        {
+            whitelist = true,
+            categories
+            {
+                Beverage,
+            }
+        }
+    }
 }
