@@ -585,4 +585,77 @@ module TraditionalPreservationDairy
         Tags = base:cheese,
         Tooltip = Tooltip_TraditionalPreservationDairy_Ricotta,
     }
+
+    /* The pressed hard cheese (session 91, TraditionalPreservationDairyHardCheese): the cooked curd ladled into a cloth,
+       for a hoop of the Cheese Press. Weighed in Lua as its curd and cloth. Not food: it is pressed first. */
+    item CheesePressing
+    {
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 2.0,
+        Icon = CheesePressing,
+        StaticModel = RippedSheets,
+        WorldStaticModel = RippedSheets,
+        Tooltip = Tooltip_TraditionalPreservationDairy_CheesePressing,
+    }
+
+    /* A pressed wheel: unsalted out of the press (it keeps as Firm Curd: Lua sets 3 / 5 days), then salted it ripens
+       by place, read Green Cheese Wheel (its icon from modData) until young at 60 days at 12 C, a Cheese Wheel after.
+       Its days are set in Lua: uncut and salted a year at 12 C. Cut, never eaten whole: weight set in Lua. */
+    item CheeseWheel
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 2.0,
+        Icon = CheeseWheel,
+        CantEat = true,
+        DaysFresh = 365,
+        DaysTotallyRotten = 400,
+        HungerChange = -20.0,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_CheeseWheel,
+    }
+
+    /* A cut wheel: what is left after Cut a Piece, keeping as its pieces (HARD_KEEPER: these days a 15 C cellar's,
+       about 3 weeks at 20 C). Weight set in Lua. */
+    item CheeseWheelCut
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 1.0,
+        Icon = CheeseWheelCut,
+        CantEat = true,
+        DaysFresh = 32,
+        DaysTotallyRotten = 45,
+        HungerChange = -20.0,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_CheeseWheel,
+    }
+
+    /* Hard Cheese: a quarter kilo cut from a ripe wheel, about 400 kcal per 100 g from cow's milk (food set in Lua by
+       the wheel's milk); a mature wheel's pieces cheer (-10 unhappiness), a tough curd's don't (+5). Keeps by place
+       (HARD_KEEPER): about 3 weeks at 20 C, 6 cold. Used as vanilla's Cheese is, and Make Pizza takes it. */
+    item HardCheese
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.25,
+        Icon = HardCheese,
+        EvolvedRecipe = Pizza:15;Soup:10;Stew:10;Sandwich:5;Burger:5;Hotdog:5;Salad:5;Pasta:10;Taco:5;Burrito:5;Bread:5;Toast:5;Omelette:5;AddBaitToChum:10,
+        FoodType = Cheese,
+        FishingLure = true,
+        DaysFresh = 32,
+        DaysTotallyRotten = 45,
+        HungerChange = -20.0,
+        Calories = 1000.0,
+        Carbohydrates = 10.0,
+        Lipids = 80.0,
+        Proteins = 60.0,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tags = base:cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_HardCheese,
+    }
 }

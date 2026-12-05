@@ -103,8 +103,21 @@ function World.updateBoard(station, now)
     return #board.bundles, container ~= nil and not container:isEmpty()
 end
 
+-- The Cheese Press: its wheels' unsalted clocks and whey up to now; one overlay a count of wheels pressing (the stones
+-- on the hoops or on the floor), and the whey in its bucket.
+local function refreshPress(station, sessionState)
+    local count = math.min(#M.updatePress(station).wheels, M.PRESS_MOST)
+    local container = station:getFluidContainer()
+    local whey = container ~= nil and not container:isEmpty()
+    local names = { M.spriteName(M.PRESS_WHEEL_OVERLAYS + count * M.FACE_COUNT + sessionState.faceIndex) }
+    if whey then table.insert(names, M.spriteName(M.PRESS_WHEY_OVERLAY + sessionState.faceIndex)) end
+    walkThrough(station)
+    Station.showSprites(station, sessionState, "p" .. count .. (whey and "w" or ""), names)
+end
+
 local function refresh(station, sessionState)
     local overlay
+    if sessionState.kind == "press" then return refreshPress(station, sessionState) end
     if sessionState.kind == "board" then
         local count, whey = World.updateBoard(station)
         local names = {}
@@ -165,12 +178,12 @@ function M.afterChurnChange(station)
     if M.isChurn(station) then World.refresh(station) end
 end
 
--- A pour's side that is a Setting Pan, a churn or a Draining Board's bucket.
+-- A pour's side that is a Setting Pan, a churn, or a Draining Board's or Cheese Press's bucket.
 local function stationOf(fluidObject)
     local owner = fluidObject and fluidObject:getOwner()
     if not owner or instanceof(owner, "InventoryItem") then return nil end
     local kind = M.stationKind(owner)
-    return (kind == "pan" or kind == "churn" or kind == "board") and owner or nil
+    return (kind == "pan" or kind == "churn" or kind == "board" or kind == "press") and owner or nil
 end
 
 local function afterStationPour(action)
@@ -184,9 +197,10 @@ Pour.after("stop", afterStationPour)
 Pour.after("complete", afterStationPour)
 
 -- Every tracked station of the kind that is loaded, for the dev console: incubators, or crocks if crock is true, or
--- Setting Pans if crock is "pan", churns if "churn", Draining Boards if "board".
+-- Setting Pans if crock is "pan", churns if "churn", Draining Boards if "board", Cheese Presses if "press".
 function World.stations(crock)
-    local kind = (crock == "pan" or crock == "churn" or crock == "board") and crock or (crock and "crock" or "incubator")
+    local kind = (crock == "pan" or crock == "churn" or crock == "board" or crock == "press") and crock
+        or (crock and "crock" or "incubator")
     local stations = {}
     for station, sessionState in pairs(tracker.tracked) do
         if Station.isLoaded(station) and (sessionState.kind or (sessionState.crock and "crock" or "incubator")) == kind then

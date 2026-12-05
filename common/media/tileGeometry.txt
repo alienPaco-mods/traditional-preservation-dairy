@@ -1432,5 +1432,315 @@ tileGeometry
 
         }
 
+        /* traditionalpreservationdairy_01_206 */
+        tile
+        {
+            xy = 6x25,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_207 */
+        tile
+        {
+            xy = 7x25,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_208 */
+        tile
+        {
+            xy = 0x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_209 */
+        tile
+        {
+            xy = 1x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_210 */
+        tile
+        {
+            xy = 2x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_211 */
+        tile
+        {
+            xy = 3x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_212 */
+        tile
+        {
+            xy = 4x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_213 */
+        tile
+        {
+            xy = 5x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_214 */
+        tile
+        {
+            xy = 6x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
+        /* traditionalpreservationdairy_01_215 */
+        tile
+        {
+            xy = 7x26,
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -5000x0x-5000,
+                max = 5000x100x5000,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -2728x0x-1779,
+                max = 2728x4515x1779,
+            }
+
+            box
+            {
+                translate = 0x0x0,
+                rotate = 0x0x0,
+                min = -1779x0x-2728,
+                max = 1779x4515x2728,
+            }
+
+        }
+
     }
 }

@@ -107,23 +107,27 @@ end
 function M.updateBoard(station, now)
     now = now or getGameTime():getWorldAgeHours()
     local board = M.boardOf(station)
-    local container = station:getFluidContainer()
-    M.fitBoard(container)
+    M.fitBoard(station:getFluidContainer())
     local place, fire = Fire.placeOf(station)
     for _, record in ipairs(board.bundles) do M.updateFirm(record, now, place, fire, station) end
     FluidAgeing.look(station, now)
-    local ml = M.boardDrip(board, now)
-    if container and ml > 0 then
-        local room = (container:getCapacity() - container:getAmount()) * 1000
-        local poured = math.min(ml, math.max(room, 0))
-        if poured > 0.5 then
-            container:setInputLocked(false)
-            container:addFluid(M.SWEET_WHEY, poured / 1000)
-            container:setInputLocked(true)
-            FluidAgeing.look(station, now)
-        end
-    end
+    M.wheyIntoBucket(station, M.boardDrip(board, now), now)
     return board
+end
+
+-- ml of whey dropped into a station's whey bucket (the Draining Board's, the Cheese Press's), as much as it holds
+-- (the rest to the floor), taking the bucket's age. The bucket's rules are set first (M.fitBoard).
+function M.wheyIntoBucket(station, ml, now)
+    local container = station:getFluidContainer()
+    if not container or ml <= 0 then return end
+    local room = (container:getCapacity() - container:getAmount()) * 1000
+    local poured = math.min(ml, math.max(room, 0))
+    if poured > 0.5 then
+        container:setInputLocked(false)
+        container:addFluid(M.SWEET_WHEY, poured / 1000)
+        container:setInputLocked(true)
+        FluidAgeing.look(station, now)
+    end
 end
 
 -- A carried bundle onto the board: its record moves over and the item goes. Returns true when it went on.

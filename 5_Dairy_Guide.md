@@ -17,16 +17,17 @@
 9. The Copper Vat and Fresh Cheese
 10. Whey and Ricotta
 11. Brined Cheese
-12. How Long It Keeps
-13. Places and Seasons
-14. Tips and Troubleshooting
-15. Sandbox Settings
+12. Hard Cheese
+13. How Long It Keeps
+14. Places and Seasons
+15. Tips and Troubleshooting
+16. Sandbox Settings
 
 ---
 
 ## 1. What This Mod Does
 
-A cow or a sheep gives milk every day, and vanilla gives you little to do with it. Here milk is the start of a dairy: **yogurt** set in a clay pot, **kefir** from grains, **butter** from cream, and **cheese** from rennet, fresh, ricotta and brined. In return milk goes off now, by the temperature of where it is kept, so the dairy is also how you keep it.
+A cow or a sheep gives milk every day, and vanilla gives you little to do with it. Here milk is the start of a dairy: **yogurt** set in a clay pot, **kefir** from grains, **butter** from cream, and **cheese** from rennet, fresh, ricotta, brined and pressed. In return milk goes off now, by the temperature of where it is kept, so the dairy is also how you keep it.
 
 > **Requires Traditional Preservation (Core)**, the series' shared mod. Enable it alongside this one; it loads first. The Stone Hearth and its cauldron are Core's.
 
@@ -61,6 +62,7 @@ No Stone Hearth yet? A pot of milk held on any lit stove or fire scalds too: **P
 | **Churn** | None | 2 Planks, 2 Nails; hammer kept | 6 L of cream into butter |
 | **Draining Board** | Carpentry 1 | 1 Plank, 1 Long Stick, 1 empty Bucket; hammer and saw kept | 4 cheeses draining, their whey caught |
 | **Brine Barrel** (Core) | Carpentry 3 | 6 Planks, 10 Nails, 4 Twine; hammer and saw kept | Ripens brined cheese |
+| **Cheese Press** | Carpentry 1 | 3 Planks, 4 Nails, 2 Stone Blocks, 1 empty Bucket; hammer and saw kept | Presses 2 hard cheese wheels, their whey caught |
 
 The stomachs for rennet also pass through Core's **Salting Tub** and **Drying Frame**, and kefir grains dry on Core's **Drying Cloth** (the Core guide). Every station has an **Info** row on its right-click menu.
 
@@ -185,7 +187,7 @@ Rennet comes from the fourth stomach of a calf or a lamb still on milk. One stom
 - **Strength** is the animal's age: full up to 60 days old, falling to a third at 180. The tooltip shows it.
 - **Slices.** A dried calf stomach is 10 slices, a lamb's 3.
 - **Dose.** At full strength **20 ml sets a full 60 L vat**, so one calf stomach sets about 3,000 L of milk.
-- **Drying** runs at full speed from 15 C in moving air, slower in a shut room. Flies, rain on an open frame and a muggy season can spoil a stomach in its first days, so hang it in the cold half of the year or in a basement (chapter 13); above 35 C the rennet weakens.
+- **Drying** runs at full speed from 15 C in moving air, slower in a shut room. Flies, rain on an open frame and a muggy season can spoil a stomach in its first days, so hang it in the cold half of the year or in a basement (chapter 14); above 35 C the rennet weakens.
 - **Brine** is made with Core's **Stir In Salt**.
 
 > *Margin note:* a calf's stomach curdles its mother's milk so that it stays long enough to be digested. Weaning swaps that enzyme for another, which is why only the young animal's stomach will do, and why the strength falls with its age.
@@ -283,7 +285,39 @@ The white cheese of the Balkans: feta, sirene, telemea, brynza. It starts from a
 
 ---
 
-## 12. How Long It Keeps
+## 12. Hard Cheese
+
+A wheel pressed from cooked curd and ripened for months, then cut into pieces: a farmhouse cheese of the Cheddar and tomme kind. It starts in the copper vat, as the fresh cheese does.
+
+**To make a hard cheese**
+1. Set the milk and **Cut the Curd**, as for the fresh cheese.
+2. **Stoke the Fire**. From 37 C the curd cooks: **30 minutes** in all. **Bank the Fire** before 45 C, or the curd goes **tough** (+5 unhappiness on every piece).
+3. **Take the Curd** into a cloth: **Cheese (Pressing)**. Over 4 kg it fills two bundles and needs two cloths.
+4. **Put In** the **Cheese Press**: it presses **12 hours**, its whey running into the bucket under the spout (about a litre for every 10 L of milk; **Drain Whey**). **Take Done**: a **Green Cheese Wheel** and the cloth back.
+5. **Salt the Wheel** (right-click): a salt a kg. Unsalted it keeps only 2 days in a warm room.
+6. Let it ripen where it is kept. At 60 days in a 12 C cellar it reads **Cheese Wheel**.
+7. **Cut a Piece** or **Cut All** with a sharp knife: **Hard Cheese**, 0.25 kg pieces.
+
+| 10 L of milk | Wheel, ripe | A piece |
+|---|---|---|
+| Cow's | 1.0 kg | About 1,000 kcal |
+| Sheep's | 1.7 kg | About 930 kcal |
+| Skim | Half | Leaner |
+
+| The wheel is kept at | Young (can be cut) | Mature (-10 unhappiness) |
+|---|---|---|
+| 4 C | About 105 days | About 10 months |
+| 12 C | 60 days | 6 months |
+| 20 C | About 35 days | About 3.5 months |
+| Above 25 C | **72 hours of it spoil the wheel** | |
+
+**Hard Cheese** is used as vanilla's Cheese is, and Make Pizza takes it. An uncut wheel keeps about a year in a cellar; once cut, the rest keeps as its pieces.
+
+> *Margin note:* A farmhouse press could be no more than a board and a stone: the curd in its cloth in a wooden hoop, a follower on top, the weight on that, overnight.
+
+---
+
+## 13. How Long It Keeps
 
 Days fresh / days to rotten. Everything keeps by the place it stands in; colder is longer.
 
@@ -302,12 +336,15 @@ Days fresh / days to rotten. Everything keeps by the place it stands in; colder 
 | Firm Curd | About 2 days | 3 / 5 | | |
 | Brined Cheese, out of its brine | About 2 weeks | 21 / 30 | About 5 weeks | |
 | Brined Cheese, under its brine | About 2 months | About 6 months | About a year at 8 C | |
+| Cheese (Pressing), unsalted wheel | About 2 days | 3 / 5 | | |
+| Cheese Wheel, salted, uncut | About 4 months | About 7 months | About 20 months | |
+| Hard Cheese, a cut wheel | About 3 weeks | 32 / 45 | About 6 weeks | |
 
 A powered freezer keeps all of it for good. A basement never freezes, nor does a place by a lit fire.
 
 ---
 
-## 13. Places and Seasons
+## 14. Places and Seasons
 
 Every pot, pan and barrel works at the temperature of the place it stands in. The places themselves, and what a fire does to each, are in the Core guide.
 
@@ -335,7 +372,7 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 
 ---
 
-## 14. Tips and Troubleshooting
+## 15. Tips and Troubleshooting
 
 - **Keep one yogurt back. Always.** Otherwise it is a day and a half with the crock.
 - **Set it by the fire in winter.** A lit fire within 2 tiles indoors sets a pot in any month.
@@ -364,7 +401,7 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 
 ---
 
-## 15. Sandbox Settings
+## 16. Sandbox Settings
 
 Under **Traditional Preservation (Dairy)**:
 

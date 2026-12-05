@@ -1,0 +1,63 @@
+module TraditionalPreservationDairy
+{
+    entity CheesePress
+    {
+        /* The Cheese Press (user, session 91; mock WIP/TPCore/art/cheese_press_mock.png): a low bench of planks with
+           two wooden hoops. A Cheese (Pressing) goes in a hoop with a follower board and a Stone Block on it, pressed
+           12 hours (TraditionalPreservationDairyHardCheese; the records in its modData). The two Stone Blocks are its
+           weights, kept on it. The whey the curd gives up runs off a spout into the bucket, this 10 L fluid container
+           (whey only, filled by the press: its whitelist and lock set from Lua, as the Draining Board's). */
+        component UiConfig
+        {
+            xuiSkin = default,
+            entityStyle = ES_CheesePress,
+            uiEnabled = false,
+        }
+        component FluidContainer
+        {
+            ContainerName = CheesePress,
+            Capacity = 10.0,
+            RainFactor = 0.0,
+            InitialPercentMin = 0.0,
+            InitialPercentMax = 0.0,
+        }
+        component SpriteConfig
+        {
+            isThumpable = false,
+            OnIsValid = TraditionalPreservationCore.doorFits,
+            face S
+            {
+                layer
+                {
+                    row = traditionalpreservationdairy_01_206,
+                }
+            }
+            face E
+            {
+                layer
+                {
+                    row = traditionalpreservationdairy_01_207,
+                }
+            }
+        }
+        component CraftRecipe
+        {
+            timedAction = BuildWoodenStructureSmall,
+            time = 100,
+            SkillRequired = Woodwork:1,
+            xpAward = Woodwork:10,
+            category = Furniture,
+            Tags = Carpentry,
+            Tooltip = Tooltip_craft_CheesePressDesc,
+            inputs
+            {
+                item 1 tags[base:hammer] mode:keep flags[Prop1;MayDegradeVeryLight],
+                item 1 tags[base:saw;base:smallsaw;base:crudesaw] mode:keep flags[MayDegradeLight],
+                item 3 [Base.Plank],
+                item 4 [Base.Nails],
+                item 2 [Base.StoneBlock],
+                item 1 [Base.Bucket] flags[IsEmpty],
+            }
+        }
+    }
+}

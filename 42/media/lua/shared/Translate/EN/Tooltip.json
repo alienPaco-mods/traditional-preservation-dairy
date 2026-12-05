@@ -26,7 +26,11 @@
   "Tooltip_TraditionalPreservationDairy_FreshCheese": "Fresh rennet cheese, soft and mild. Keeps a few days, longer in the cold.",
   "Tooltip_TraditionalPreservationDairy_FirmCurd": "Curd drained a day until firm and sour, unsalted. Pack it in a Brine Barrel within a day or two.",
   "Tooltip_TraditionalPreservationDairy_BrinedCheese": "White cheese ripened two months under brine. Keeps a couple of weeks out of it, longer in the cold.",
+  "Tooltip_TraditionalPreservationDairy_CheesePressing": "Cooked curd in its cloth. Press it 12 hours in a Cheese Press.",
+  "Tooltip_TraditionalPreservationDairy_CheeseWheel": "A pressed cheese. Salt it, then it ripens where it is kept, best in a cool cellar.",
+  "Tooltip_TraditionalPreservationDairy_HardCheese": "Cut from a ripe wheel. Keeps about three weeks, longer in the cold.",
   "Tooltip_craft_DrainingBoardDesc": "A grooved plank on legs, sloping to a bucket. Put up to 4 draining cheeses on it: the whey they drop runs into the bucket instead of being lost.",
+  "Tooltip_craft_CheesePressDesc": "A low bench with two wooden hoops and a bucket under its spout. Cooked curd in its cloth goes in a hoop under a board and a stone block and presses into a wheel in 12 hours; the whey it gives up runs into the bucket.",
   "Tooltip_TraditionalPreservationDairy_RicottaDraining": "Ricotta tied up in its cloth, dripping. Unwrap it once drained.",
   "Tooltip_TraditionalPreservationDairy_Ricotta": "Fresh whey ricotta, soft and light. Keeps a few days, longer in the cold."
 }

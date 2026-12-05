@@ -187,6 +187,7 @@ function M.reconcileRennet(vat)
         vat[M.CURD_KEY], vat[M.RUINED_KEY] = nil, nil
         vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
         vat[M.CURD_CULTURE_KEY] = nil
+        M.clearHardCurd(vat)
         return
     end
     if vat[M.CURD_KG_KEY] then return end
@@ -218,13 +219,15 @@ end
 
 -- The vat brought up to now by its fire (CauldronFluid.advance's arguments), the set reckoned on the way: in steps of
 -- at most SET_STEP_HOURS while rennet works in it, the heat read at each step's middle.
--- Whey stoked to ricotta's heat gives its ricotta (TraditionalPreservationDairyRicotta) at the end.
+-- Whey stoked to ricotta's heat gives its ricotta (TraditionalPreservationDairyRicotta) at the end. A cut curd still
+-- in the vat cooks the same way, step by step (TraditionalPreservationDairyHardCheese).
 function M.advanceVat(vat, now, roomC, fire, kettle)
     M.reconcileRennet(vat)
     M.reconcileRicotta(vat)
     M.reconcileCulture(vat)
     local from = vat.lastHour or now
-    if (vat[M.RENNET_KEY] or 0) <= 0 or now <= from or (vat.ml or 0) <= 0 then
+    local working = (vat[M.RENNET_KEY] or 0) > 0 or (vat[M.CURD_KG_KEY] or 0) > 0
+    if not working or now <= from or (vat.ml or 0) <= 0 then
         CauldronFluid.advance(vat, now, roomC, fire, kettle)
         M.reconcileCulture(vat)
         M.formRicotta(vat, now, kettle)
@@ -237,6 +240,7 @@ function M.advanceVat(vat, now, roomC, fire, kettle)
         CauldronFluid.advance(vat, from + span * index, roomC, fire, kettle)
         local afterC = vat.tempC or beforeC
         M.stepSet(vat, span, (beforeC + afterC) / 2, math.max(beforeC, afterC))
+        M.stepCook(vat, span, (beforeC + afterC) / 2, math.max(beforeC, afterC))
     end
     M.reconcileCulture(vat)
 end
@@ -277,6 +281,7 @@ function M.cutCurd(vat, now, kettle)
     if not M.curdSet(vat) then return 0, "NotSet" end
     local kg, wheyMl, food, dripMl = M.curdOf(vat)
     local tempC, culture = vat.tempC, M.cultureDose(vat)
+    M.noteHardCurd(vat)
     CauldronFluid.take(vat)
     vat[M.CURD_KEY] = nil
     vat[FluidAgeing.KEY] = nil
@@ -307,6 +312,7 @@ function M.takeCurd(vat, now)
         culture = vat[M.CURD_CULTURE_KEY] }
     vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
     vat[M.CURD_CULTURE_KEY] = nil
+    M.clearHardCurd(vat)
     return curd
 end
 
@@ -536,8 +542,9 @@ function M.weighDraining(item, record, now)
 end
 
 -- Ladles the vat's settled curd into the cloth: the cloth goes, Fresh Cheese (Draining) comes. Returns the item, or
--- nil and why.
+-- nil and why. A cooked curd goes to the press instead (M.curdIntoPressing).
 function M.curdIntoCloth(vat, cloth, inventory, now)
+    if M.curdCooked(vat) then return nil, "Cooked" end
     local curd, why = M.takeCurd(vat, now)
     if not curd then return nil, why end
     local record = M.drainRecord(curd, cloth:getFullType(), now)

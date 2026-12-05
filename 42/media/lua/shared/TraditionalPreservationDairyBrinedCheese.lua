@@ -480,11 +480,12 @@ M.CHEESE_KIND = BrineBarrel.kind({
     look = look,
 })
 
--- Vanilla's Make Pizza names Base.Cheese: Brined Cheese goes in it too (user, session 89), its cheese line widened
--- before the game builds the recipe's item filter (TP Core's Recipes). Returns the lines changed.
+-- Vanilla's Make Pizza names Base.Cheese: Brined Cheese goes in it too (user, session 89), and Hard Cheese
+-- (TraditionalPreservationDairyHardCheese), its cheese line widened once before the game builds the recipe's item
+-- filter (TP Core's Recipes). Returns the lines changed.
 M.PIZZA_RECIPE = "Base.MakePizza"
 function M.applyPizzaCheese()
-    return Recipes.addItems(M.PIZZA_RECIPE, { ["Base.Cheese"] = { M.BRINED_CHEESE } }, "TPD")
+    return Recipes.addItems(M.PIZZA_RECIPE, { ["Base.Cheese"] = { M.BRINED_CHEESE, "TraditionalPreservationDairy.HardCheese" } }, "TPD")
 end
 Events.OnInitWorld.Add(M.applyPizzaCheese)
 

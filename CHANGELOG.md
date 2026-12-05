@@ -1,5 +1,31 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.47
+- **The pressed hard cheese** (user, session 91; ROADMAP section 4, "Pressed hard cheese"; mock
+  `WIP/TPCore/art/cheese_press_mock.png`). README section 21.
+- **Cook the Curd** in the copper vat: once cut, the curd stoked to 37 C or warmer cooks, 30 minutes in all; past
+  45 C it is tough (+5 unhappiness on its pieces). The tank counts the minutes. Taken before it has cooked it is the
+  fresh cheese's curd, as before.
+- **Take the Curd** gives a cooked curd as **Cheese (Pressing)**, in two equal bundles (two cloths) past 4 kg; per
+  10 L 1.1 kg of cow's, 1.9 of sheep's, skim half (Teagasc, Guelph, Manchega figures).
+- **The Cheese Press** (Build menu, Furniture, Carpentry 1: 3 Planks, 4 Nails, 2 Stone Blocks, an empty Bucket): two
+  hoops, 12 hours by time; Put In, Take Done (an unsalted Green Cheese Wheel and the cloth back), Take All; its Info
+  window with the hoops as cells, a piece list and drag-in. Its whey (a litre per 10 L of milk, the curd's carried
+  whey; our estimate) runs off the spout into a 10 L bucket as it presses, mostly early (mock
+  `art/cheese_press_whey_mock.png`): Drain Whey, drag a container onto its tank; the Draining Board's pour into its
+  bucket is now a shared `M.wheyIntoBucket`. Tiles 206-215 (the tileset grows a row), build icon, station outline icon.
+- Unsalted curd keeps about 2 days at 20 C (Firm Curd's days) from the cloth on: one clock carried, in the press and
+  on the wheel.
+- **Salt the Wheel** (a use a kg) starts its ripening by place: rate 1 at 12 C, x2 a 10 C, stopped frozen; young
+  (Cheese Wheel) at 60 days at 12 C, mature at 180; 72 h above 25 C spoil it; a tenth of its weight lost, the food
+  kept. Uncut it keeps a year at 12 C, about 4 months at 20 C. A Green Cheese Wheel can't be cut.
+- **Cut a Piece / Cut All** (a sharp knife): **Hard Cheese**, 0.25 kg pieces (about 1,000 kcal from cow's milk,
+  930 sheep's), -10 unhappiness from a mature wheel; a part-cut wheel is a Cheese Wheel (Cut) and keeps as its
+  pieces, about 3 weeks at 20 C, 6 cold. Hard Cheese is used as vanilla's Cheese, and Make Pizza takes it (its cheese
+  line now widened once for Brined Cheese and Hard Cheese).
+- Console: `TPD.cook()`, `TPD.press()`, `TPD.presses()`, `TPD.wheel()`, gives `pressing`, `wheel`, `hardCheese`, and
+  `TPD.kit("hard")`. Test `tests/test_hard_cheese.lua`.
+
 ## 0.0.46
 - Vanilla's **Make Pizza** takes Brined Cheese as its cheese (user, session 89): the recipe's Base.Cheese line widened
   at load (TP Core's `Recipes.addItems`, as Fish & Meat's Potted Meat takes Dairy's Clarified Butter).

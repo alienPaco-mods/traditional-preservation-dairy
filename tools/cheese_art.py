@@ -1,7 +1,8 @@
 """The fresh cheese's art, for build_tileset.py: Fresh Cheese (Draining), the curd tied up in its cloth with whey
 darkening the cloth's foot and a drop falling, and Fresh Cheese, a soft white round with the cloth's weave pressed into
 its top (mock WIP/TPCore/art/fresh_cheese_mock.png, session 86); Ricotta, a grainy white heap (art/ricotta_mock.png, B);
-Firm Curd, a squared slab, and Brined Cheese, a round (art/brined_cheese_mock.png; the round, session 89).
+Firm Curd, a squared slab, and Brined Cheese, a round (art/brined_cheese_mock.png; the round, session 89); the pressed
+hard cheese's bundle, wheels and piece, and the Cheese Press (art/cheese_press_mock.png, session 91).
 
 Usage: imported by build_tileset.py.
 """
@@ -181,8 +182,79 @@ def brined_cheese_icon():
     return art
 
 
+# --- The pressed hard cheese (mock WIP/TPCore/art/cheese_press_mock.png, user's go session 91) ---------------------
+# Cheese (Pressing): the curd in its cloth, folds over the top, wet at the foot; the Green Cheese Wheel pale cream; the
+# Cheese Wheel a cellar rind with the cloth's print; the cut wheel a wedge gone, the paste showing; Hard Cheese a wedge.
+GREEN, GREEN_SIDE, GREEN_EDGE = (240, 232, 196), (214, 204, 164), (150, 140, 110)
+RIND, RIND_SIDE, RIND_DARK = (214, 170, 92), (184, 138, 70), (120, 86, 40)
+PASTE = (246, 222, 150)
+
+
+def _wheel(draw, top, side, edge, cut=False, height=9, rx=13, ry=6.5, cx=16, cy=13):
+    """A low drum seen from above at a slant; cut: a wedge gone from the front right, its faces the paste."""
+    def box(y0):
+        return [(cx - rx) * SS, (y0 - ry) * SS, (cx + rx) * SS, (y0 + ry) * SS]
+    draw.ellipse(box(cy + height), fill=edge + (255,))
+    draw.rectangle([(cx - rx) * SS, cy * SS, (cx + rx) * SS, (cy + height) * SS], fill=side + (255,))
+    draw.ellipse(box(cy + height - 0.6), fill=side + (255,))
+    draw.ellipse(box(cy), fill=top + (255,))
+    if not cut:
+        return
+    a0, a1 = math.radians(10), math.radians(70)
+    rim = [((cx + rx * math.cos(a)) * SS, (cy + ry * math.sin(a)) * SS) for a in [a0 + (a1 - a0) * t / 8 for t in range(9)]]
+    centre = (cx * SS, cy * SS)
+    bottom = [(x, y + height * SS) for x, y in rim][::-1]
+    draw.polygon(rim + bottom, fill=(0, 0, 0, 0))
+    draw.polygon([centre] + rim, fill=(0, 0, 0, 0))
+    for end, shade in ((rim[0], 1.0), (rim[-1], 0.88)):
+        draw.polygon([centre, end, (end[0], end[1] + height * SS), (centre[0], centre[1] + height * SS)],
+                     fill=pzart.tint(PASTE, shade))
+
+
+def _icon(paint, edge):
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    paint(ImageDraw.Draw(layer))
+    return outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), edge)
+
+
+def pressing_icon():
+    def paint(draw):
+        _wheel(draw, CLOTH, CLOTH_SHADE, CLOTH_EDGE)
+        for k in (-6, 0, 6):
+            draw.line(((16 + k) * SS, 8 * SS, (16 + k * 0.4) * SS, 13 * SS), fill=CLOTH_SHADE + (255,), width=SS)
+        draw.ellipse((8 * SS, 20 * SS, 24 * SS, 24 * SS), fill=WET + (200,))
+    return _icon(paint, CLOTH_EDGE)
+
+
+def green_wheel_icon():
+    return _icon(lambda draw: _wheel(draw, GREEN, GREEN_SIDE, GREEN_EDGE), GREEN_EDGE)
+
+
+def cheese_wheel_icon():
+    def paint(draw):
+        _wheel(draw, RIND, RIND_SIDE, RIND_DARK)
+        draw.ellipse((9 * SS, 9 * SS, 23 * SS, 17 * SS), outline=RIND_SIDE + (255,), width=SS)
+    return _icon(paint, RIND_DARK)
+
+
+def cut_wheel_icon():
+    return _icon(lambda draw: _wheel(draw, RIND, RIND_SIDE, RIND_DARK, cut=True), RIND_DARK)
+
+
+def hard_cheese_icon():
+    def paint(draw):
+        draw.polygon([(x * SS, y * SS) for x, y in ((6, 14), (24, 15), (24, 23), (6, 22))], fill=pzart.tint(PASTE, 0.88))
+        draw.polygon([(x * SS, y * SS) for x, y in ((24, 15), (26, 9), (26, 17), (24, 23))], fill=RIND_SIDE + (255,))
+        draw.polygon([(x * SS, y * SS) for x, y in ((6, 14), (26, 9), (24, 15))], fill=PASTE + (255,))
+        for hx, hy in ((11, 18), (17, 20), (14, 16.5)):
+            draw.ellipse(((hx - 0.8) * SS, (hy - 0.6) * SS, (hx + 0.8) * SS, (hy + 0.6) * SS), fill=(220, 190, 110, 255))
+    return _icon(paint, RIND_DARK)
+
+
 ICONS = {"FreshCheeseDraining": draining_icon, "FreshCheese": cheese_icon, "Ricotta": ricotta_icon,
-         "FirmCurd": firm_curd_icon, "BrinedCheese": brined_cheese_icon}
+         "FirmCurd": firm_curd_icon, "BrinedCheese": brined_cheese_icon, "CheesePressing": pressing_icon,
+         "GreenCheeseWheel": green_wheel_icon, "CheeseWheel": cheese_wheel_icon, "CheeseWheelCut": cut_wheel_icon,
+         "HardCheese": hard_cheese_icon}
 
 
 def icon(name):
@@ -443,3 +515,85 @@ def paint_barrel_cheese(face, brine):
     clipped.paste(layer, (0, 0), mask)
     tile = pzart.weather(pzart.shrink(clipped), random.Random(32 + face), barrel.OVERLAY_WEATHER)
     return tile.transpose(Image.FLIP_LEFT_RIGHT) if face else tile
+
+
+# --- The Cheese Press (mock WIP/TPCore/art/cheese_press_mock.png, user's go session 91; its bucket
+# art/cheese_press_whey_mock.png, go the same session) ---------------------------------------------------------------
+# A low bench of three planks on four legs with two wooden hoops on it, its whey running off a spout into the Draining
+# Board's bucket (paint_bucket, at BUCKET_X). The station's tile is the bench, the empty hoops and the bucket; one
+# overlay a count of wheels (0 to PRESS_MOST) puts the cloth, the follower board and a Stone Block on each full hoop,
+# and the stones not in use on the floor in front; the whey in the bucket is its own overlay.
+PRESS_MOST = 2
+PRESS_X0, PRESS_X1, PRESS_W, PRESS_Z = -0.46, 0.22, 0.2, 14
+HOOP_XS, HOOP_R, HOOP_H = (-0.31, 0.04), 0.13, 9
+PRESS_WOOD, PRESS_WOOD_DARK, PRESS_WOOD_EDGE = (176, 134, 88), (128, 94, 60), (84, 60, 38)
+HOOP, HOOP_INSIDE, HOOP_FLOOR = (150, 108, 66), (52, 38, 26), (70, 52, 34)
+STONE, STONE_SIDE, STONE_DARK = (168, 166, 158), (130, 128, 122), (100, 98, 94)
+PRESS_SPOUT_X = PRESS_X1 + 0.12
+
+
+def _poly(draw, points, colour):
+    draw.polygon(points, fill=tuple(colour[:3]) + (255,))
+
+
+def _box(draw, x0, x1, y0, y1, z0, z1, top, side, front, face):
+    _poly(draw, [_p(x0, y1, z0, face), _p(x1, y1, z0, face), _p(x1, y1, z1, face), _p(x0, y1, z1, face)], front)
+    _poly(draw, [_p(x1, y0, z0, face), _p(x1, y1, z0, face), _p(x1, y1, z1, face), _p(x1, y0, z1, face)], side)
+    _poly(draw, [_p(x0, y0, z1, face), _p(x1, y0, z1, face), _p(x1, y1, z1, face), _p(x0, y1, z1, face)], top)
+
+
+def _drum(draw, cx, r, z0, z1, top, side, face, steps=32):
+    ring = [(math.cos(2 * math.pi * i / steps), math.sin(2 * math.pi * i / steps)) for i in range(steps)]
+    low = [_p(cx + r * c, r * s, z0, face) for c, s in ring]
+    high = [_p(cx + r * c, r * s, z1, face) for c, s in ring]
+    for i in range(steps):
+        j = (i + 1) % steps
+        _poly(draw, [low[i], low[j], high[j], high[i]], side)
+    _poly(draw, high, top)
+
+
+def paint_press(face):
+    """The bench, its two empty hoops and the bucket under its spout: the station's tile."""
+    layer = pzart.new_layer(TILE_SS)
+    draw = ImageDraw.Draw(layer)
+    for x in (PRESS_X0 + 0.05, PRESS_X1 - 0.05):
+        for y in (-PRESS_W + 0.04, PRESS_W - 0.04):
+            draw.line([_p(x, y, 0, face), _p(x, y, PRESS_Z, face)], fill=PRESS_WOOD_EDGE + (255,), width=3 * TILE_SS)
+    _box(draw, PRESS_X0, PRESS_X1, -PRESS_W, PRESS_W, PRESS_Z - 3, PRESS_Z, PRESS_WOOD, PRESS_WOOD_DARK,
+         pzart.tint(PRESS_WOOD_DARK, 0.9), face)
+    for y in (-0.07, 0.07):
+        draw.line([_p(PRESS_X0, y, PRESS_Z, face), _p(PRESS_X1, y, PRESS_Z, face)], fill=PRESS_WOOD_EDGE + (255,), width=TILE_SS)
+    draw.line([_p(PRESS_X1 - 0.02, 0, PRESS_Z, face), _p(PRESS_SPOUT_X, 0, PRESS_Z - 1, face)],
+              fill=PRESS_WOOD_EDGE + (255,), width=2 * TILE_SS)
+    for hx in HOOP_XS:
+        _drum(draw, hx, HOOP_R, PRESS_Z, PRESS_Z + HOOP_H, HOOP_INSIDE, HOOP, face)
+        _drum(draw, hx, HOOP_R - 0.02, PRESS_Z + 1, PRESS_Z + 2, HOOP_FLOOR, pzart.tint(HOOP, 0.7), face)
+    tile = paint_bucket(face)
+    tile.alpha_composite(_done(layer, 61 + face))
+    return tile
+
+
+def paint_press_wheels(count, face):
+    """count wheels pressing (from the back hoop): cloth at the rim, the follower, a Stone Block; the stones not in
+    use on the floor in front of the bench."""
+    layer = pzart.new_layer(TILE_SS)
+    draw = ImageDraw.Draw(layer)
+    for hx in HOOP_XS[:count]:
+        z = PRESS_Z + HOOP_H
+        _drum(draw, hx, HOOP_R - 0.005, z, z + 1, CLOTH, CLOTH_SHADE, face)
+        _drum(draw, hx, HOOP_R - 0.02, z + 1, z + 3, PRESS_WOOD, PRESS_WOOD_DARK, face)
+        _box(draw, hx - 0.07, hx + 0.07, -0.06, 0.06, z + 3, z + 12, STONE, STONE_SIDE, STONE_DARK, face)
+    for k in range(PRESS_MOST - count):
+        sx, sy = -0.3 + k * 0.18, 0.34
+        _box(draw, sx - 0.06, sx + 0.06, sy - 0.06, sy + 0.06, 0, 9, STONE, STONE_SIDE, STONE_DARK, face)
+    return _done(layer, 71 + count * 2 + face, weather=False)
+
+
+def paint_press_whey(face):
+    """Whey in the press's bucket and a thread of it running off the spout."""
+    layer = pzart.new_layer(TILE_SS)
+    draw = ImageDraw.Draw(layer)
+    draw.polygon(_circle(BUCKET_R * 0.8, BUCKET_H - 2, face), fill=WHEY_SURFACE + (255,))
+    draw.line([_p(PRESS_SPOUT_X, 0, PRESS_Z - 1, face), _p(PRESS_SPOUT_X + 0.02, 0, BUCKET_H - 2, face)],
+              fill=WHEY_SURFACE + (255,), width=TILE_SS)
+    return _done(layer, 0, weather=False)

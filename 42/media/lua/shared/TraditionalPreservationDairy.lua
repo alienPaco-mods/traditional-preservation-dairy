@@ -222,9 +222,9 @@ end
 -- Only empty containers take milk or yogurt out, so nothing is ever topped up into a mixture (TP Core's).
 M.isEmptyContainer = Container.isEmptyVessel
 
--- Which station this is ("incubator", "crock", "pan", "churn" or "board": the Draining Board) and which way it faces, or nil for anything else.
+-- Which station this is ("incubator", "crock", "pan", "churn", "board": the Draining Board, or "press": the Cheese Press) and which way it faces, or nil for anything else.
 M.stationKind = Station.kinds(Tiles.PREFIX, M.FACE_COUNT, { incubator = M.INCUBATOR_SPRITE, crock = M.CROCK_SPRITE,
-    pan = M.SETTING_PAN_SPRITE, churn = M.CHURN_SPRITE, board = Tiles.BOARD })
+    pan = M.SETTING_PAN_SPRITE, churn = M.CHURN_SPRITE, board = Tiles.BOARD, press = Tiles.PRESS })
 
 function M.isIncubator(isoObject)
     return M.stationKind(isoObject) == "incubator"
@@ -957,3 +957,4 @@ require "TraditionalPreservationDairyCulture"
 require "TraditionalPreservationDairyRicotta"
 require "TraditionalPreservationDairyBoard"
 require "TraditionalPreservationDairyBrinedCheese"
+require "TraditionalPreservationDairyHardCheese"

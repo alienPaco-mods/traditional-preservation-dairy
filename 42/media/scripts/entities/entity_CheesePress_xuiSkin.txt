@@ -1,0 +1,12 @@
+module Base
+{
+    xuiSkin default
+    {
+        entity ES_CheesePress
+        {
+            LuaWindowClass = ISEntityWindow,
+            DisplayName = Cheese Press,
+            Icon = Item_CheesePress,
+        }
+    }
+}

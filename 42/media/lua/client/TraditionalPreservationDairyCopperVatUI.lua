@@ -36,6 +36,7 @@ local RICOTTA_ICON = "media/textures/Item_Ricotta.png"
 local VINEGAR_ICON = "Item_Vinegar"
 local CULTURE_ICON = "Item_Yoghurt"
 local FIRM_CURD_ICON = "media/textures/Item_FirmCurd.png"
+local PRESSING_ICON = "media/textures/Item_CheesePressing.png"
 local CURD_COLOUR = { 0.93, 0.9, 0.75 }
 local RICOTTA_COLOUR = { 0.98, 0.98, 0.95 }
 local DIM, NOTE_AMBER, NOTE_RED = { 0.47, 0.47, 0.47 }, InfoWindow.BAND_WAITING[1], { 0.86, 0.35, 0.27 }
@@ -291,6 +292,22 @@ local function rennetTank(fireView, tank)
             tank.state = getText(KEY .. "VatCurdSettled")
         end
         tank.under = say(KEY .. "VatCurdKg", string.format("%.1f", kg))
+        -- Cooking it for the press (TraditionalPreservationDairyHardCheese): the minutes at heat, then cooked; tough
+        -- once it has gone past TOUGH_C.
+        local cook = M.cookState(vat)
+        local hardKg = string.format("%.1f", vat[M.HARD_KG_KEY] or 0)
+        if cook == "Cooked" then
+            tank.state = say(KEY .. "VatCurdCooked", hardKg)
+        elseif cook == "Cooking" then
+            tank.state = say(KEY .. "VatCurdCooking", tostring(math.floor((vat[M.COOK_KEY] or 0) * 60)),
+                tostring(math.floor(M.COOK_HOURS * 60)))
+            tank.under = say(KEY .. "VatCookUnder", UI.degrees(M.TOUGH_C))
+        elseif M.curdState(vat, now()) == "Settled" then
+            tank.under = say(KEY .. "VatCookOrTake", tostring(M.COOK_C), UI.degrees(M.TOUGH_C))
+        end
+        if vat[M.TOUGH_KEY] then
+            tank.under, tank.stateColour = getText(KEY .. "VatCurdTough"), NOTE_RED
+        end
     elseif stage == "Set" then
         tank.state, tank.under = getText(KEY .. "VatCurdSet"), getText(KEY .. "VatCurdBreak")
     elseif stage == "Ruined" then
@@ -317,10 +334,10 @@ end
 
 -- Cutting and taking the curd
 
-local function onCurd(playerObj, fire, mode, cloth)
-    if cloth then ISInventoryPaneContextMenu.transferIfNeeded(playerObj, cloth) end
+local function onCurd(playerObj, fire, mode, cloths)
+    for _, cloth in ipairs(cloths or {}) do ISInventoryPaneContextMenu.transferIfNeeded(playerObj, cloth) end
     if not luautils.walkAdj(playerObj, fire:getSquare(), true) then return end
-    ISTimedActionQueue.add(TPVatCurd:new(playerObj, fire, mode, cloth))
+    ISTimedActionQueue.add(TPVatCurd:new(playerObj, fire, mode, cloths))
 end
 
 -- The action the curd is ready for: { mode, title, icon, enabled, tooltip, cloth }, or nil when there is no curd.
@@ -337,9 +354,23 @@ local function curdAction(playerObj, vat)
             action.enabled, action.tooltip = false, say(KEY .. "VatCurdSettling", minutesText(M.settleHoursLeft(vat, now())))
             return action
         end
-        action.cloth = M.curdCloth(playerObj:getInventory())
-        action.enabled = action.cloth ~= nil
-        action.tooltip = action.cloth and say(KEY .. "VatTakeHelp", UI.itemName(action.cloth), string.format("%.1f", vat[M.CURD_KG_KEY]))
+        local cloths, need = M.curdClothsFor(vat, playerObj:getInventory())
+        action.cloth = cloths
+        action.enabled = #cloths >= need
+        if M.curdCooked(vat) then
+            -- Cooked: Cheese (Pressing) for the press, in two cloths past SPLIT_KG.
+            local kg = vat[M.HARD_KG_KEY] or 0
+            action.icon = PRESSING_ICON
+            if not action.enabled then
+                action.tooltip = need > 1 and say(KEY .. "VatTakeTwoCloths", string.format("%.1f", kg)) or getText(KEY .. "VatTakeNoCloth")
+            elseif need > 1 then
+                action.tooltip = say(KEY .. "VatTakePressTwo", string.format("%.1f", kg / 2))
+            else
+                action.tooltip = say(KEY .. "VatTakePress", UI.itemName(cloths[1]), string.format("%.1f", kg))
+            end
+            return action
+        end
+        action.tooltip = action.enabled and say(KEY .. "VatTakeHelp", UI.itemName(cloths[1]), string.format("%.1f", vat[M.CURD_KG_KEY]))
             or getText(KEY .. "VatTakeNoCloth")
         return action
     end

@@ -85,5 +85,15 @@
   "ContextMenu_TraditionalPreservationDairy_BarrelPackCurd": "Pack Firm Curd",
   "ContextMenu_TraditionalPreservationDairy_BarrelSeal": "Salt the Curd (%1 salt)",
   "ContextMenu_TraditionalPreservationDairy_BarrelUnpack": "Unpack the Barrel",
-  "ContextMenu_TraditionalPreservationDairy_BarrelLiftLid": "Lift the Lid"
+  "ContextMenu_TraditionalPreservationDairy_BarrelLiftLid": "Lift the Lid",
+  "ContextMenu_TraditionalPreservationDairy_CutAll": "Cut All (%1 pieces)",
+  "ContextMenu_TraditionalPreservationDairy_CutPiece": "Cut a Piece",
+  "ContextMenu_TraditionalPreservationDairy_PressBundle": "%1 %2 kg, %3",
+  "ContextMenu_TraditionalPreservationDairy_PressInfo": "Cheese Press Info",
+  "ContextMenu_TraditionalPreservationDairy_PressPutIn": "Put In",
+  "ContextMenu_TraditionalPreservationDairy_PressTakeAll": "Take All (%1)",
+  "ContextMenu_TraditionalPreservationDairy_PressTakeDone": "Take Done (%1)",
+  "ContextMenu_TraditionalPreservationDairy_PressTakeOut": "Take Out",
+  "ContextMenu_TraditionalPreservationDairy_PressTakeWheel": "Take the Wheel",
+  "ContextMenu_TraditionalPreservationDairy_SaltWheel": "Salt the Wheel (%1 salt)"
 }

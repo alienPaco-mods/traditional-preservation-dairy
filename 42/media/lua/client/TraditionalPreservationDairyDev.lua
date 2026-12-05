@@ -23,7 +23,7 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full), whey (a bucket of 5 L; option \"souring\" or \"soured\", none is sweet), firmCurd, brinedCheese (option \"salty\"). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full), whey (a bucket of 5 L; option \"souring\" or \"soured\", none is sweet), firmCurd, brinedCheese (option \"salty\"), pressing (a Cheese (Pressing) of 2.2 kg; option \"tough\" or \"pressed\"), wheel (option \"unsalted\", \"green\", \"young\", \"mature\", \"tough\" or \"cut\"), hardCheese (option \"mature\"). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
@@ -42,6 +42,10 @@ function TPD.help()
     say("TPD.firm()           every Fresh Cheese (Draining) you carry or on a loaded Draining Board has firmed now: Unwrap gives Firm Curd")
     say("TPD.barrel()         the nearest Brine Barrel of cheese: stage, pieces, the brine's litres and strength, place, progress, hours too warm")
     say("TPD.ripen(days)      its ripening moves on days at full speed (none: straight to ready); Lift the Lid, then take the cheese out")
+    say("TPD.cook(option)     the vat's cut curd has cooked now (option \"tough\": it went past 45 C too): Take the Curd gives Cheese (Pressing)")
+    say("TPD.press(hours)     every Cheese (Pressing) carried or in a loaded Cheese Press is pressed hours more (default: through, 12 h)")
+    say("TPD.presses()        every loaded Cheese Press: its wheels, hours pressed, the unsalted days they have kept")
+    say("TPD.wheel(days)      the salted Cheese Wheels you carry ripen days more at 12 C (default: to young, 60); TPD.wheel(0) only lists them")
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
     say("TPD.ages()           every container of milk, kefir or whey you carry: fluid, stage, age, hours to the next stage, place")
@@ -208,7 +212,7 @@ for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.
 end
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1), whey (option \"sweet\", \"souring\" or \"soured\"), firmCurd, brinedCheese (option \"salty\")") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1), whey (option \"sweet\", \"souring\" or \"soured\"), firmCurd, brinedCheese (option \"salty\"), pressing (option \"tough\" or \"pressed\"), wheel (option \"unsalted\", \"green\", \"young\", \"mature\", \"tough\" or \"cut\"), hardCheese (option \"mature\")") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
@@ -224,6 +228,39 @@ end
 GIVES.brinedCheese = function(inventory, salty)
     inventory:AddItem(M.brinedCheeseOf({ piece = { food = FIRM_FOOD, weight = M.PIECE_KG * M.BRINED_WEIGHT }, ageShare = 0,
         salty = salty == "salty" }))
+end
+
+-- The pressed hard cheese (TraditionalPreservationDairyHardCheese): 20 L of cow's milk's curd, 2.2 kg pressed.
+local function hardRecord(tough)
+    local kg, food = M.hardCurdOf({ ml = 20000, fluid = "CowMilk" })
+    return { kg = kg, food = food, milk = "Cow", tough = tough == true, cloth = "Base.CheeseCloth", pressed = 0 }
+end
+-- A Cheese (Pressing): option "tough", or "pressed" (its 12 hours done: put it in and Take Done).
+GIVES.pressing = function(inventory, option)
+    local record = hardRecord(option == "tough")
+    if option == "pressed" then record.pressed = M.PRESS_HOURS end
+    M.pressingOf(record, inventory)
+end
+-- A wheel at stage option: "unsalted" (none), "green" (salted today), "young" (60 days at 12 C), "mature" (180), "tough"
+-- (young and tough), or "cut" (a young wheel with a piece cut off).
+GIVES.wheel = function(inventory, stage)
+    local now = getGameTime():getWorldAgeHours()
+    local item = M.wheelOf(hardRecord(stage == "tough"), inventory, now)
+    if not stage or stage == "unsalted" then return item end
+    M.saltWheel(item, now)
+    local wheel = item:getModData()[M.WHEEL_KEY]
+    wheel.ripen.age = (stage == "mature" and M.MATURE_HOURS) or (stage == "green" and 0) or M.YOUNG_HOURS
+    M.keepWheel(item, now)
+    if stage == "cut" then M.cutWheel(item, inventory, false, now) end
+    return item
+end
+-- A Hard Cheese piece cut from a young wheel (option "mature": from a mature one); the rest of the wheel goes.
+GIVES.hardCheese = function(inventory, option)
+    local item = GIVES.wheel(inventory, option == "mature" and "mature" or "young")
+    M.cutWheel(item, inventory, false, getGameTime():getWorldAgeHours())
+    local items = inventory:getItems()
+    local rest = items:get(items:size() - 1)
+    if rest:getFullType() == M.CHEESE_WHEEL_CUT then inventory:DoRemoveItem(rest) end
 end
 
 -- One kit per kind of test, so each new dairy (kefir, emmental-style, brined cheese) adds an entry here.
@@ -402,6 +439,32 @@ local KITS = {
             end
             GIVES.brinedCheese(inventory)
             GIVES.brinedCheese(inventory, "salty")
+        end,
+    },
+    hard = {
+        about = "the pressed hard cheese, end to end: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 4 buckets of 10 L of cow's milk (raw; 40 L makes 4.4 kg of curd, two hoops), a jar of 100 ml of liquid rennet, a Kitchen Knife, 2 Cheesecloths and 3 Salt; what builds a Cheese Press (3 Planks, 4 Nails, 2 Stone Blocks, an empty Bucket, a Hammer and a Saw; Build menu, Furniture, Carpentry 1), an empty Jar to drain its whey into; and to try each step alone: a Cheese (Pressing), one tough, one already pressed, wheels unsalted, green, young, mature and cut, and 2 Hard Cheese (one mature). Set it, Cut the Curd, stoke to 37-45 C for 30 min (or TPD.cook()), bank it, Take the Curd, Put In the press, TPD.press(), Take Done, Salt the Wheel, TPD.wheel(60), Cut a Piece",
+        give = function(inventory)
+            inventory:AddItem(CopperVat.ITEM)
+            for _ = 1, 4 do
+                local bucket = inventory:AddItem("Base.Bucket"):getFluidContainer()
+                bucket:Empty()
+                bucket:addFluid("CowMilk", 10)
+            end
+            GIVES.liquidRennet(inventory)
+            for _, tool in ipairs({ "Base.KitchenKnife", "Base.CheeseCloth", "Base.CheeseCloth", "Base.Salt", "Base.Salt",
+                    "Base.Salt", "Base.Plank", "Base.Plank", "Base.Plank", "Base.StoneBlock", "Base.StoneBlock",
+                    "Base.Hammer", "Base.Saw" }) do
+                inventory:AddItem(tool)
+            end
+            for _ = 1, 4 do inventory:AddItem("Base.Nails") end
+            inventory:AddItem("Base.Bucket"):getFluidContainer():Empty()
+            inventory:AddItem("Base.EmptyJar"):getFluidContainer():Empty()
+            GIVES.pressing(inventory)
+            GIVES.pressing(inventory, "tough")
+            GIVES.pressing(inventory, "pressed")
+            for _, stage in ipairs({ "unsalted", "green", "young", "mature", "cut" }) do GIVES.wheel(inventory, stage) end
+            GIVES.hardCheese(inventory)
+            GIVES.hardCheese(inventory, "mature")
         end,
     },
     whey = {
@@ -656,6 +719,69 @@ function TPD.boards()
             say(string.format("  %.2f kg, %.0f min to drain, %.0f of %.0f ml dripped", record.kg, M.drainHoursLeft(record, at) * 60,
                 M.drippedMl(record, at), record.dripMl or 0))
         end
+    end
+end
+
+-- The vat's cut curd has cooked now (option "tough": gone past 45 C too): Take the Curd gives Cheese (Pressing).
+function TPD.cook(tough)
+    local fire = nearestVat()
+    if not fire then return end
+    local vat = CopperVat.of(fire)
+    if (vat[M.CURD_KG_KEY] or 0) <= 0 then return say("No cut curd in the vat: Cut the Curd first") end
+    vat[M.COOK_KEY] = M.COOK_HOURS
+    if tough == "tough" then vat[M.TOUGH_KEY] = true end
+    Fire.World.refresh(fire)
+    say(string.format("The curd has cooked: %.1f kg pressed, %d bundle(s)%s.", vat[M.HARD_KG_KEY] or 0,
+        M.bundlesFor(vat[M.HARD_KG_KEY] or 0), vat[M.TOUGH_KEY] and ", tough" or ""))
+end
+
+-- Every Cheese (Pressing) carried or in a loaded press is pressed hours more (none: done).
+function TPD.press(hours)
+    local count = 0
+    local function press(record)
+        record.pressed = math.min((record.pressed or 0) + (hours or M.PRESS_HOURS), M.PRESS_HOURS)
+        count = count + 1
+    end
+    local carried = getPlayer():getInventory():getAllEvalRecurse(M.isPressing)
+    for i = 0, carried:size() - 1 do press(carried:get(i):getModData()[M.PRESSING_KEY]) end
+    for _, station in ipairs(TraditionalPreservationDairyWorld.stations("press")) do
+        for _, record in ipairs(M.pressOf(station).wheels) do press(record) end
+        TraditionalPreservationDairyWorld.refresh(station)
+    end
+    say(string.format("%d bundle(s) pressed %s.", count, hours and string.format("%g h more", hours) or "through"))
+end
+
+-- Every loaded Cheese Press: its wheels, hours pressed, the unsalted days kept.
+function TPD.presses()
+    local stations = TraditionalPreservationDairyWorld.stations("press")
+    if #stations == 0 then return say("No Cheese Press loaded and tracked. Right-click one to start tracking it.") end
+    local at = getGameTime():getWorldAgeHours()
+    for _, station in ipairs(stations) do
+        TraditionalPreservationDairyWorld.refresh(station)
+        local press = M.pressOf(station)
+        say(string.format("%d,%d,%d: %d of %d hoops", station:getX(), station:getY(), station:getZ(), #press.wheels, M.PRESS_MOST))
+        for _, record in ipairs(press.wheels) do
+            say(string.format("  %.2f kg %s%s, %.1f of %d h pressed, %.1f unsalted days kept of %d", record.kg, record.milk or "?",
+                record.tough and " (tough)" or "", M.pressedHours(record, at), M.PRESS_HOURS, M.unsaltedDays(record), M.UNSALTED_DAYS[2]))
+        end
+    end
+end
+
+-- The salted wheels you carry ripen days more at 12 C (none: to young); each one's line.
+function TPD.wheel(days)
+    local wheels = getPlayer():getInventory():getAllEvalRecurse(M.isWheel)
+    if wheels:size() == 0 then return say("No Cheese Wheel carried.") end
+    for i = 0, wheels:size() - 1 do
+        local item = wheels:get(i)
+        local wheel = M.keepWheel(item)
+        if wheel.salted and days ~= 0 then
+            wheel.ripen.age = days and wheel.ripen.age + days * 24 or math.max(wheel.ripen.age, M.YOUNG_HOURS)
+            M.keepWheel(item)
+        end
+        say(string.format("%s %.2f kg %s: %s, ripened %.0f of %d days at 12 C (mature at %d), %.0f h above %d C, age %.1f of %g days%s",
+            item:getName(), M.wheelKg(wheel), wheel.milk or "?", wheel.salted and "salted" or "unsalted",
+            wheel.ripen and wheel.ripen.age / 24 or 0, M.YOUNG_HOURS / 24, M.MATURE_HOURS / 24, wheel.hot and wheel.hot.age or 0,
+            M.WHEEL_HOT_C, item:getAge(), item:getOffAgeMax(), wheel.tough and ", tough" or ""))
     end
 end
 

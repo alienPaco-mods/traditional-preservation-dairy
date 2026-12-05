@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.46)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.47)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -6,7 +6,7 @@ Set your own yogurt the old way: milk brought to the steam in a Stone Hearth's c
 
 Milk goes off now, by the temperature of where it is kept: fresh milk sours, then rots. Soured milk still bakes cakes, muffins and cereal. Milk held at the steam is Scalded, which doesn't sour, and any pot, jar or bucket can be wrapped in cloth to carry its milk warm.
 
-The first cheese is a fresh rennet cheese: calf or lamb rennet sets warm milk in a copper vat on the Stone Hearth, the curd is cut, drained in a cloth and unwrapped into Fresh Cheese, and the whey is kept.
+The first cheese is a fresh rennet cheese: calf or lamb rennet sets warm milk in a copper vat on the Stone Hearth, the curd is cut, drained in a cloth and unwrapped into Fresh Cheese, and the whey is kept. The same curd makes ricotta's whey, a brined white cheese, and, cooked in the vat and pressed, a hard cheese wheel that ripens for months and is cut into pieces.
 
 Butter comes from cream, as on a farm: raw milk left still for a day sets its cream, which is skimmed off and churned. The skim milk and buttermilk left over drink, bake and set into yogurt and kefir.
 
@@ -66,6 +66,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 | **Copper Vat**, fitted on the Stone Hearth | Forge Copper Vat at a forge, then Fit Copper Vat on the Stone Hearth's menu | Blacksmith 4 | 2 Copper Sheets, 4 quarter bars for its legs (Iron Bar, Steel Bar or Steel Rod, any mix), 3 Charcoal; to fit, nothing else |
 | **Draining Board** | Build menu, Farming | Carpentry 1 | 1 Plank, 1 Long Stick, 1 empty Bucket, a hammer and a saw (kept) |
 | **Brine Barrel** (TP Core), for the brined cheese | Build menu, Furniture | Carpentry 3 | 6 Planks, 10 Nails, 4 Twine, a hammer and a saw (kept) |
+| **Cheese Press**, for the hard cheese | Build menu, Furniture | Carpentry 1 | 3 Planks, 4 Nails, 2 Stone Blocks (its weights), a hammer and a saw (kept) |
 | **Setting Pan** | Placed as furniture (vanilla's Place) on a floor, counter or table | none | thrown on the wheel (Pottery 2, 4 Clay, a little water) and fired in a kiln: the fired pan is the station |
 
 The **Lidded Clay Pot** is thrown on the pottery wheel (Pottery 2, 6 Clay, a little water) and fired in a kiln. Wrapped in a Sheet and tied with Twine (crafting menu, Cooking) it becomes a **Wrapped Clay Pot**, which carries 5 L of hot milk and loses only about 15 C an hour. Unwrap it when empty to get the pot, sheet and twine back.
@@ -454,6 +455,38 @@ Modelled on the white brined cheeses: Greek feta, Bulgarian sirene, Romanian tel
 10. **Brine (Cheese)** stays once the last piece is out: it ages on its own (mouldy in about 3 weeks at 20 C, as kraut brine), drains into containers, or takes fresh Brined Cheese back under it (0.25 L a piece), each piece keeping on from its own age.
 
 The barrel's record (`tpBrineBarrel`, Core's) holds the curd as `curds` while packing, then `pieces` (food, weight, days kept), `band` (Weak, Right or Strong), `ripen` (hours at 12 C), `hotHours`, and `spoiledBy`. Processes `cheeseRipen`, `cheeseHot`, `cheeseKeep`, `cheeseBrine` on this mod's ledger; tiles 202-205 (the curd at the rim, then under its brine, S and E). Modules `TraditionalPreservationDairyBrinedCheese.lua` and `client/TraditionalPreservationDairyBarrelUI.lua` (its words and window pieces).
+
+### 21. The pressed hard cheese
+
+A pressed, ripened wheel, cut into pieces: a farmhouse hard cheese of the Cheddar and tomme kind (user, session 91). The vat sets the milk as for the fresh cheese (sections 14 and 15); what makes it hard is cooking the cut curd, the press and months of ripening.
+
+1. **Cook the Curd.** Once the curd is cut, stoke the fire: from **37 C** the curd cooks (the scald, which firms it and drives out whey), **30 minutes in all**, counted while the vat is 37 C or warmer. Bank the fire to hold it: banked embers bring the vat back toward 35 C. A curd that goes past **45 C** while it is in the vat is **tough** (cooked too hot, a skin forms that holds the moisture in): it still presses and ripens, but each of its pieces is +5 unhappiness. The tank says *Cooking the curd: 18 / 30 min*, then *Cooked curd, 2.2 kg: press it*; before that, *fresh, or cook it: 37-45 C*. No new button: a curd taken before it has cooked is the fresh cheese's, as always.
+2. **Take the Curd** ladles the cooked curd into a carried cloth as **Cheese (Pressing)**. Past **4 kg** of pressed curd it fills **two equal bundles** and needs two cloths (a hoop holds 6 kg at most: 60 L of sheep's milk is 2 x 5.7 kg). Per 10 L of milk:
+
+| Milk | Pressed | Ripe | Food (all kept) |
+|---|---|---|---|
+| Cow's (or animal milk) | 1.1 kg | 1.0 kg | about 1,000 kcal a piece |
+| Sheep's | 1.9 kg | 1.7 kg | about 930 kcal a piece |
+| Skim, either | half | half | the fresh skim cheese's food |
+
+Sources: Teagasc's farmhouse figures (about 0.11 kg a litre), Guelph's Cheddar (10 kg per 100 kg of milk), Manchega sheep's milk (about 20%). The food is the milk's less what its whey carries off.
+
+3. **The Cheese Press** (Build menu, Furniture, Carpentry 1: 3 Planks, 4 Nails, 2 Stone Blocks, an empty Bucket, hammer and saw kept): a low bench with two wooden hoops and a bucket under its spout. **Put In** a Cheese (Pressing) from its right-click or drag it onto the hoops in Cheese Press Info: a follower board and a Stone Block go on it, and it presses **12 hours**, by time alone. **Take Done** gives each pressed one as an unsalted **Green Cheese Wheel** and its cloth back (dirty where the game has one); **Take All** gives the bundles back as they are, and one put back presses on. The piece list's rows have their tooltip on hover and Take Out and Take the Wheel on a right click. **Its whey**: the curd carries the whey it took out of the vat, a litre per 10 L of milk (the Draining Board's figure, our estimate: no measured press figure was found), and gives it up as it presses, most in the first hours (1 - (1 - t)^2 of it by the share of its 12 hours), off the spout into the **10 L bucket** as Whey (Fresh), ageing there as the board's (past full it runs to the floor). The bucket takes only that whey; **Drain Whey** (menu and window) or an empty container dragged onto its tank fills from it, as do vanilla's fluid rows. A bundle carried weighs its whey too; it drips only in the press. A press with wheels in it or whey in its bucket can't be picked up.
+4. **Unsalted curd keeps only about 2 days at 20 C** (Firm Curd's days), from the moment it goes into its cloth: one clock, carried, in the press and on the wheel, until it is salted.
+5. **Salt the Wheel** (its right-click): a use of salt a kg, from anything in reach. Its ripening starts.
+6. **Ripening**, by the place it is kept, on the wheel item itself (no station): rate 1 at 12 C (the optimum of the Cheddar study), doubling every 10 C (x0.57 at 4 C, x1.74 at 20 C), stopped frozen. Past 18 C cheese ripens with off-flavours, so warm is faster but not better. **72 hours above 25 C spoil it**, as the brined cheese.
+
+| Kept at | Young (a Cheese Wheel) | Mature |
+|---|---|---|
+| 4 C | about 105 days | about 315 days |
+| 12 C | 60 days | 180 days |
+| 20 C | about 35 days | about 105 days |
+
+It reads **Green Cheese Wheel** until young, then **Cheese Wheel**, losing a tenth of its weight on the way (the food stays). A Green Cheese Wheel **can't be cut**.
+7. **Keeping**: salted and uncut, about **a year at 12 C**, about 4 months at 20 C. **Cut a Piece** or **Cut All** (right-click, a sharp knife) gives **Hard Cheese** pieces of 0.25 kg, the last at its share; a wheel cut part-way becomes a **Cheese Wheel (Cut)**, which keeps as its pieces: **about 3 weeks at 20 C, 6 or so cold** (32 / 45 days are a 15 C cellar's). Pieces from a **mature** wheel are -10 unhappiness; a tough curd's +5.
+8. **Hard Cheese** is used as vanilla's Cheese is (its EvolvedRecipe line, a fishing lure), and **Make Pizza** takes it.
+
+The vat's keys: `tpdCook` (hours cooked), `tpdTough`, `tpdHardKg`, `tpdHardFood`, `tpdHardMilk`. A bundle's record `tpdPressing` (kg, food per kg, milk, tough, cloth, hours pressed, its `unsalted` clock); the press's `tpdPress` in its movableData; a wheel's `tpdWheel` (its `unsalted`, `ripen`, `hot` and `keep` clocks on the `TraditionalPreservationDairyHardCheese` ledger); a piece's `tpdHard` and its keeper clock `tpdHardKeep`. A bundle's `dripMl` and `collected` (the board's whey keys). Tiles 206-215 (the press with its bucket, its stones by the count of wheels, then the whey in its bucket; S and E). Modules `TraditionalPreservationDairyHardCheese.lua` and `client/TraditionalPreservationDairyPressUI.lua`.
 
 ## Sandbox options
 

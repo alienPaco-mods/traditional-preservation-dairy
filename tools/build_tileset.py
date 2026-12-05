@@ -36,7 +36,7 @@ from pzart import tint as shade  # noqa: E402
 MOD = "TraditionalPreservationDairy"
 NAME = "traditionalpreservationdairy"
 TILESET = NAME + "_01"
-COLUMNS, ROWS = 8, 26   # 8 a row: more rows keep every tile's number
+COLUMNS, ROWS = 8, 27   # 8 a row: more rows keep every tile's number
 PAGE_SIZE = 1024
 SS = 4  # supersampling
 FOOT_X, FOOT_Y = pzart.FOOT
@@ -76,6 +76,11 @@ BOARD_WHEY = BOARD_BUNDLES + cheese_art.BUNDLES * len(FACES)
 # S and E each, layered over Core's barrel.
 BARREL_CHEESE = BOARD_WHEY + len(FACES)
 BARREL_CHEESE_BRINE = BARREL_CHEESE + len(FACES)
+# The Cheese Press (tools/cheese_art.py): the bench with its empty hoops, then one overlay a count of wheels pressing
+# (0 to cheese_art.PRESS_MOST: the stones on the floor or on the hoops), then the whey in its bucket; S and E each.
+PRESS = BARREL_CHEESE_BRINE + len(FACES)
+PRESS_WHEELS = PRESS + len(FACES)
+PRESS_WHEY = PRESS_WHEELS + (cheese_art.PRESS_MOST + 1) * len(FACES)
 
 
 def stomach_spot(animal, look, slot, face):
@@ -183,7 +188,8 @@ ITEM_ICONS = ["YoghurtPotUnfired", "YoghurtPot", "JarOfYoghurt", "ActiveYoghurtS
 
 TILE_PROPS = {}
 for base, group, custom in ((INCUBATOR, "Yoghurt", "Incubator"), (CROCK, "Starter Culture", "Crock"),
-                            (SETTING_PAN, "Setting", "Pan"), (CHURN, "Butter", "Churn"), (BOARD, "Draining", "Board")):
+                            (SETTING_PAN, "Setting", "Pan"), (CHURN, "Butter", "Churn"), (BOARD, "Draining", "Board"),
+                            (PRESS, "Cheese", "Press")):
     for offset, facing in enumerate(FACES):
         # The engine only links the facings of tiles with a GroupName, and that link lets a moved station rotate.
         # Not solidtrans: the pot and the crock are small enough to walk past, and a solidtrans tile fades when the
@@ -214,6 +220,9 @@ for offset, facing in enumerate(FACES):
     TILE_PROPS[TUB_STOMACH + offset] = [("Facing", facing)]
     TILE_PROPS[BARREL_CHEESE + offset] = [("Facing", facing)]
     TILE_PROPS[BARREL_CHEESE_BRINE + offset] = [("Facing", facing)]
+    for count in range(cheese_art.PRESS_MOST + 1):
+        TILE_PROPS[PRESS_WHEELS + count * len(FACES) + offset] = [("Facing", facing)]
+    TILE_PROPS[PRESS_WHEY + offset] = [("Facing", facing)]
 
 # --- Drawing ----------------------------------------------------------------------------------------------------
 
@@ -1014,13 +1023,15 @@ def write_geometry(path):
     """tileGeometry.txt for the stations and every overlay: the game reads it from common/media only."""
     shapes = {INCUBATOR: geometry_boxes(POT), CROCK: geometry_boxes(CROCK_BODY), SETTING_PAN: geometry_boxes(PAN),
               CHURN: geometry_boxes([(0, CHURN_BASE_RX), (CHURN_H, CHURN_RIM_RX)]),
-              BOARD: geometry_boxes([(0, 26), (cheese_art.BOARD_Z0 + 4, 26)])}
+              BOARD: geometry_boxes([(0, 26), (cheese_art.BOARD_Z0 + 4, 26)]),
+              PRESS: geometry_boxes([(0, 26), (cheese_art.PRESS_Z + cheese_art.HOOP_H + 12, 26)])}
     owners = {**{index: INCUBATOR for index in OVERLAYS["incubator"].values()},
               **{index: CROCK for index in OVERLAYS["crock"].values()},
               **{index: SETTING_PAN for index in OVERLAYS["pan"].values()},
               **{index: CHURN for index in OVERLAYS["churn"].values()},
               **{BOARD_BUNDLES + i * len(FACES): BOARD for i in range(cheese_art.BUNDLES)}, BOARD_WHEY: BOARD,
-              INCUBATOR: INCUBATOR, CROCK: CROCK, SETTING_PAN: SETTING_PAN, CHURN: CHURN, BOARD: BOARD}
+              **{PRESS_WHEELS + i * len(FACES): PRESS for i in range(cheese_art.PRESS_MOST + 1)}, PRESS_WHEY: PRESS,
+              INCUBATOR: INCUBATOR, CROCK: CROCK, SETTING_PAN: SETTING_PAN, CHURN: CHURN, BOARD: BOARD, PRESS: PRESS}
     lines = ["tileGeometry", "{", "    VERSION = 2,", "", "    tileset", "    {", f"        name = {TILESET},", ""]
     for first in sorted(owners):
         for index in range(first, first + len(FACES)):
@@ -1077,7 +1088,7 @@ def lua_tiles():
         "PREFIX": prefix,
         "SHEETS": [{"prefix": prefix, "tiles": COLUMNS * ROWS}],
         "FACE_COUNT": len(FACES),
-        "STATIONS": [prefix + str(base + offset) for base in (INCUBATOR, CROCK, SETTING_PAN, CHURN, BOARD) for offset in range(len(FACES))],
+        "STATIONS": [prefix + str(base + offset) for base in (INCUBATOR, CROCK, SETTING_PAN, CHURN, BOARD, PRESS) for offset in range(len(FACES))],
         "INCUBATOR": INCUBATOR,
         "CROCK": CROCK,
         "SETTING_PAN": SETTING_PAN,
@@ -1099,6 +1110,10 @@ def lua_tiles():
         "BOARD_MOST": cheese_art.BUNDLES,
         "BARREL_CHEESE": BARREL_CHEESE,
         "BARREL_CHEESE_BRINE": BARREL_CHEESE_BRINE,
+        "PRESS": PRESS,
+        "PRESS_WHEELS": PRESS_WHEELS,
+        "PRESS_MOST": cheese_art.PRESS_MOST,
+        "PRESS_WHEY": PRESS_WHEY,
     }
 
 
@@ -1154,6 +1169,10 @@ def main():
         tiles[BOARD_WHEY + face] = cheese_art.paint_whey(face)
         tiles[BARREL_CHEESE + face] = cheese_art.paint_barrel_cheese(face, False)
         tiles[BARREL_CHEESE_BRINE + face] = cheese_art.paint_barrel_cheese(face, True)
+        tiles[PRESS + face] = cheese_art.paint_press(face)
+        for count in range(cheese_art.PRESS_MOST + 1):
+            tiles[PRESS_WHEELS + count * len(FACES) + face] = cheese_art.paint_press_wheels(count, face)
+        tiles[PRESS_WHEY + face] = cheese_art.paint_press_whey(face)
     assert max(tiles) < COLUMNS * ROWS, "the tileset is full"
     pzart.write_pack(media / "texturepacks" / f"{NAME}.pack", tiles, NAME, TILESET, PAGE_SIZE)
     pzart.write_tiles(media / f"{NAME}.tiles", [(TILESET, COLUMNS, ROWS)], TILE_PROPS)
@@ -1169,6 +1188,9 @@ def main():
     pzart.write_build_icon(tiles[SETTING_PAN], media / "textures" / "Item_SettingPanStation.png")
     pzart.write_build_icon(tiles[CHURN], media / "textures" / "Item_Churn.png")
     pzart.write_build_icon(tiles[BOARD], media / "textures" / "Item_DrainingBoard.png")
+    press = tiles[PRESS].copy()
+    press.alpha_composite(tiles[PRESS_WHEELS])
+    pzart.write_build_icon(press, media / "textures" / "Item_CheesePress.png")
     # The copper vat: the item, its menu rows and Fit / Remove (empty, holding), and the Stone Hearth (Copper Vat) out,
     # lit and banked (its Info, Bank, Stoke).
     vat_art.paint_icon(False).save(media / "textures" / "Item_TPCopperVat.png")

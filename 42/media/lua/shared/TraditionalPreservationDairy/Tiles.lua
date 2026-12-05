@@ -5,11 +5,11 @@ return {
     SHEETS = {
         {
             prefix = "traditionalpreservationdairy_01_",
-            tiles = 208,
+            tiles = 216,
         },
     },
     FACE_COUNT = 2,
-    STATIONS = { "traditionalpreservationdairy_01_0", "traditionalpreservationdairy_01_1", "traditionalpreservationdairy_01_2", "traditionalpreservationdairy_01_3", "traditionalpreservationdairy_01_34", "traditionalpreservationdairy_01_35", "traditionalpreservationdairy_01_40", "traditionalpreservationdairy_01_41", "traditionalpreservationdairy_01_190", "traditionalpreservationdairy_01_191" },
+    STATIONS = { "traditionalpreservationdairy_01_0", "traditionalpreservationdairy_01_1", "traditionalpreservationdairy_01_2", "traditionalpreservationdairy_01_3", "traditionalpreservationdairy_01_34", "traditionalpreservationdairy_01_35", "traditionalpreservationdairy_01_40", "traditionalpreservationdairy_01_41", "traditionalpreservationdairy_01_190", "traditionalpreservationdairy_01_191", "traditionalpreservationdairy_01_206", "traditionalpreservationdairy_01_207" },
     INCUBATOR = 0,
     CROCK = 2,
     SETTING_PAN = 34,
@@ -63,4 +63,8 @@ return {
     BOARD_MOST = 4,
     BARREL_CHEESE = 202,
     BARREL_CHEESE_BRINE = 204,
+    PRESS = 206,
+    PRESS_WHEELS = 208,
+    PRESS_MOST = 2,
+    PRESS_WHEY = 214,
 }
