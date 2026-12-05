@@ -206,6 +206,11 @@ local function fakeItem(fullType, container)
     function made:setActualWeight(w) self.weight = w end
     function made:setCustomWeight() end
     function made:setAge(days) self.age = days end
+    function made:getOutermostContainer() return nil end
+    function made:getName() return self.name or fullType end
+    function made:setName(name) self.name = name end
+    function made:setCustomName() end
+    function made:getWorldItem() return nil end
     for _, key in ipairs({ "HungChange", "BaseHunger", "Calories", "Carbohydrates", "Lipids", "Proteins" }) do
         made["set" .. key] = function(_, v) food[key] = v end
     end
@@ -234,5 +239,27 @@ local last = inventory.items[5]
 check("a whole piece: 750 kcal, -0.2 hunger, aged from the cut (6.3 h)", near(inventory.items[1].food.Calories, 750)
     and near(inventory.items[1].food.HungChange, -0.2) and near(inventory.items[1].age, 6.3 / 24))
 check("the last: four fifths, weighed so", near(last.food.Calories, 600) and near(last.weight, 0.2))
+
+-- The firm curd (session 89): left on, the bundle sours and firms; 20 h cultured, 30 raw, at 20 C
+check("firming: 20 h cultured, 30 raw, 25 at half a dose", M.firmHoursOf({ culture = 1 }) == 20
+    and M.firmHoursOf({}) == 30 and M.firmHoursOf({ culture = 0.5 }) == 25)
+check("ricotta doesn't firm", not M.firms({ kind = "ricotta" }) and M.firms({}) and M.firms({ kind = "cheese" }))
+local firmRecord = { kg = 1.2, food = M.CHEESE_FOOD.whole, start = 0, dripMl = 1000, collected = 0, culture = 1,
+    firmAge = { age = 10 } }
+check("half firm: half the firming's 0.2 kg of whey out", near(M.firmShare(firmRecord), 0.5) and near(M.curdKgOf(firmRecord), 1.1)
+    and near(M.firmWheyMl(firmRecord), 100))
+check("its whey drips on: the carried litre and the firming's", near(M.drippedMl(firmRecord, 6), 1100))
+firmRecord.firmAge.age = 25
+check("firm: 1.0 kg of curd left, firm", M.isFirm(firmRecord) and near(M.curdKgOf(firmRecord), 1.0))
+local firmBundle = inventory:AddItem(M.DRAINING_CHEESE)
+firmBundle:getModData()[M.DRAIN_KEY] = firmRecord
+local before = #inventory.items
+M.updateFirm = function() end
+M.nameBundle(firmBundle, firmRecord)
+check("a firm bundle reads Firm Curd (Draining)", firmBundle:getName() == getText("IGUI_TraditionalPreservationDairy_FirmCurdDraining"))
+check("unwrapped firm: 4 Firm Curd pieces", M.unwrapCheese(firmBundle, inventory, 30) == 4)
+local firm = 0
+for _, it in ipairs(inventory.items) do if it.fullType == M.FIRM_CURD then firm = firm + 1 end end
+check("Firm Curd, all the fresh curd's food: 900 kcal a piece", firm == 4 and near(inventory.items[before].food.Calories, 900))
 
 H.done()

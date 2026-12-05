@@ -497,6 +497,58 @@ module TraditionalPreservationDairy
         Tooltip = Tooltip_TraditionalPreservationDairy_FreshCheese,
     }
 
+    /* Firm Curd (session 89): a fresh cheese bundle left draining until its curd has soured and firmed (about 20 h
+       cultured, 30 without, at 20 C) unwraps into these, for TP Core's Brine Barrel. Unsalted, it keeps only a couple
+       of days: by place as the fresh cheese, these days a 15 C cellar's (about 2 at 20 C). Weight and food set in Lua
+       (the curd's weight, all the fresh curd's food). */
+    item FirmCurd
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.25,
+        Icon = FirmCurd,
+        EvolvedRecipe = Soup:10;Stew:10;Sandwich:5;Burger:5;Salad:5;Pasta:10;Taco:5;Burrito:5;Bread:5;Toast:5;Omelette:5,
+        FoodType = Cheese,
+        DaysFresh = 3,
+        DaysTotallyRotten = 5,
+        HungerChange = -20.0,
+        Calories = 900.0,
+        Carbohydrates = 9.0,
+        Lipids = 72.0,
+        Proteins = 54.0,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tags = base:cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_FirmCurd,
+    }
+
+    /* Brined Cheese (session 89): Firm Curd ripened two months under brine in TP Core's Brine Barrel, taken out a piece
+       at a time, 10% lighter than the curd with all its food (weight and food set in Lua). Out of the brine it keeps
+       by place (TraditionalPreservationDairyBrinedCheese, BRINED_KEEPER): these days a 15 C cellar's, about 2 weeks
+       at 20 C, 5 in the cold. Hard and over-salty from a too-strong brine (unhappiness set in Lua). Used as vanilla's
+       Cheese is (its EvolvedRecipe line, a fishing lure): a piece goes into four sandwiches, a portion each. */
+    item BrinedCheese
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.225,
+        Icon = BrinedCheese,
+        EvolvedRecipe = Pizza:15;Soup:10;Stew:10;Sandwich:5;Burger:5;Hotdog:5;Salad:5;Pasta:10;Taco:5;Burrito:5;Bread:5;Toast:5;Omelette:5;AddBaitToChum:10,
+        FoodType = Cheese,
+        FishingLure = true,
+        DaysFresh = 21,
+        DaysTotallyRotten = 30,
+        HungerChange = -20.0,
+        Calories = 900.0,
+        Carbohydrates = 9.0,
+        Lipids = 72.0,
+        Proteins = 54.0,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tags = base:cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_BrinedCheese,
+    }
+
     /* Ricotta (session 88): Skim the Ricotta ladles all the vat's risen ricotta into a cloth: this bundle, the fresh
        cheese's look, weighed in Lua as its ricotta and cloth, drains 8 hours, then Unwrap the Ricotta gives the
        pieces. Not food while it drains. */

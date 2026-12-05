@@ -1094,6 +1094,47 @@ module Base
         }
     }
 
+    /* The brined cheese's brine (session 89): poured into TP Core's Brine Barrel as Brine and water, left once the last
+       piece is out, cloudy with the cheese's whey. Salty to drink. On TP Core's FluidAgeing it goes mouldy in about 3
+       weeks at 20 C (RottenCheeseBrine), as kraut brine. Values are a litre's. */
+    fluid CheeseBrine
+    {
+        ColorReference = Beige,
+        DisplayName = Fluid_Name_CheeseBrine,
+        Categories
+        {
+            Beverage,
+        }
+        Properties
+        {
+            ThirstChange = 10.0,
+            UnhappyChange = 10.0,
+            Calories = 30.0,
+            Carbohydrates = 4.0,
+            Proteins = 2.0,
+        }
+    }
+
+    fluid RottenCheeseBrine
+    {
+        ColorReference = DarkOliveGreen,
+        DisplayName = Fluid_Name_RottenCheeseBrine,
+        Categories
+        {
+            Hazardous,
+        }
+        Properties
+        {
+            UnhappyChange = 40.0,
+        }
+        Poison
+        {
+            maxEffect = Mild,
+            minAmount = 0.1,
+            diluteRatio = 0.2,
+        }
+    }
+
     /* What ricotta leaves in the vat (scotta, ricotta's whey): the milk sugar, little protein, the acid. Pig feed later.
        It does not age. Never rename it once the mod is out: saves hold the name. */
     fluid Scotta

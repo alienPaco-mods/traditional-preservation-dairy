@@ -12,7 +12,13 @@
 -- curd under Sweet Whey (CURD_YIELD per 10 L by milk, skim about half), which settles SETTLE_HOURS; Take the Curd
 -- ladles all of it into a carried cloth as Fresh Cheese (Draining), which drains DRAIN_HOURS; Unwrap the Cheese gives
 -- Fresh Cheese pieces of PIECE_KG (the last at its share) and the cloth back, dirty where the game has a dirty one.
--- The curd is locked in the vat until it is taken. Required by TraditionalPreservationDairy.lua, whose M it adds to.
+-- The curd is locked in the vat until it is taken.
+-- The brined cheese's firm curd (user, session 89, mock art/brined_cheese_mock.png): a fresh cheese bundle left on
+-- past its draining goes on souring and losing whey (feta's curd drains about 20 h, to pH 4.6-4.7, slower in winter):
+-- FIRM_HOURS at 20 C, sooner with a culture in the milk (TraditionalPreservationDairyCulture), by the place's warmth on
+-- milk's souring curve. Once firm, Unwrap gives Firm Curd, FIRM_SHARE of the curd's weight with all its food, for TP
+-- Core's Brine Barrel; unwrapped before, the cheese is Fresh Cheese at the weight it has come down to.
+-- Required by TraditionalPreservationDairy.lua, whose M it adds to.
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Weather = require "TraditionalPreservationCore/Weather"
@@ -59,6 +65,12 @@ M.PIECE_KG = 0.25
 M.PIECE_HUNGER = -0.2          -- a piece's hunger as the engine keeps it (the script's -20)
 M.CUT_TAG = "SHARP_KNIFE"
 M.FRESH_CHEESE = "TraditionalPreservationDairy.FreshCheese"
+M.FIRM_CURD = "TraditionalPreservationDairy.FirmCurd"
+-- Hours at 20 C to firm, from the curd going into its cloth: cultured 20 (feta's curd drained 20 h), the raw milk's
+-- own bacteria alone 30 (our estimate); a part dose between. FIRM_SHARE of the curd is left once firm: about 1.0 kg
+-- per 10 L of cow's milk against the fresh cheese's 1.2 (our estimate; user, session 89).
+M.FIRM_HOURS = { cultured = 20, raw = 30 }
+M.FIRM_SHARE = 5 / 6
 M.DRAINING_CHEESE = "TraditionalPreservationDairy.FreshCheeseDraining"
 M.RICOTTA = "TraditionalPreservationDairy.Ricotta"
 M.DRAINING_RICOTTA = "TraditionalPreservationDairy.RicottaDraining"
@@ -78,6 +90,7 @@ M.CUT_KEY = "tpdCutAt"
 M.CURD_KG_KEY = "tpdCurdKg"
 M.CURD_FOOD_KEY = "tpdCurdFood"
 M.CURD_DRIP_KEY = "tpdCurdDrip"
+M.CURD_CULTURE_KEY = "tpdCurdCulture"
 M.DRAIN_KEY = "tpdDrain"
 -- The longest step the set is reckoned in while the vat warms or cools: the heat is read at each step's middle.
 M.SET_STEP_HOURS = 0.1
@@ -173,6 +186,7 @@ function M.reconcileRennet(vat)
         clearRennet(vat)
         vat[M.CURD_KEY], vat[M.RUINED_KEY] = nil, nil
         vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
+        vat[M.CURD_CULTURE_KEY] = nil
         return
     end
     if vat[M.CURD_KG_KEY] then return end
@@ -208,9 +222,11 @@ end
 function M.advanceVat(vat, now, roomC, fire, kettle)
     M.reconcileRennet(vat)
     M.reconcileRicotta(vat)
+    M.reconcileCulture(vat)
     local from = vat.lastHour or now
     if (vat[M.RENNET_KEY] or 0) <= 0 or now <= from or (vat.ml or 0) <= 0 then
         CauldronFluid.advance(vat, now, roomC, fire, kettle)
+        M.reconcileCulture(vat)
         M.formRicotta(vat, now, kettle)
         return
     end
@@ -222,6 +238,7 @@ function M.advanceVat(vat, now, roomC, fire, kettle)
         local afterC = vat.tempC or beforeC
         M.stepSet(vat, span, (beforeC + afterC) / 2, math.max(beforeC, afterC))
     end
+    M.reconcileCulture(vat)
 end
 
 -- Milk a kettle may give the pot, the kefir pot or the crock: not a set curd.
@@ -259,12 +276,14 @@ end
 function M.cutCurd(vat, now, kettle)
     if not M.curdSet(vat) then return 0, "NotSet" end
     local kg, wheyMl, food, dripMl = M.curdOf(vat)
-    local tempC = vat.tempC
+    local tempC, culture = vat.tempC, M.cultureDose(vat)
     CauldronFluid.take(vat)
     vat[M.CURD_KEY] = nil
     vat[FluidAgeing.KEY] = nil
     CauldronFluid.pourInto(vat, M.SWEET_WHEY, math.floor(wheyMl + 0.5), tempC, now, kettle)
     vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = kg, food, now, dripMl
+    vat[M.CURD_CULTURE_KEY] = culture > 0 and culture or nil
+    M.reconcileCulture(vat)
     return kg
 end
 
@@ -284,8 +303,10 @@ end
 function M.takeCurd(vat, now)
     local state = M.curdState(vat, now)
     if state ~= "Settled" then return nil, state and "Settling" or "NoCurd" end
-    local curd = { kg = vat[M.CURD_KG_KEY], food = vat[M.CURD_FOOD_KEY], cutAt = vat[M.CUT_KEY], dripMl = vat[M.CURD_DRIP_KEY] or 0 }
+    local curd = { kg = vat[M.CURD_KG_KEY], food = vat[M.CURD_FOOD_KEY], cutAt = vat[M.CUT_KEY], dripMl = vat[M.CURD_DRIP_KEY] or 0,
+        culture = vat[M.CURD_CULTURE_KEY] }
     vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
+    vat[M.CURD_CULTURE_KEY] = nil
     return curd
 end
 
@@ -303,22 +324,111 @@ end
 
 function M.drainRecord(curd, cloth, now)
     return { kg = curd.kg, food = curd.food, cutAt = curd.cutAt, start = now, cloth = cloth, dripMl = curd.dripMl or 0,
-        collected = 0, kind = curd.kind }
+        collected = 0, kind = curd.kind, culture = curd.culture }
 end
 
 function M.drainHoursOf(record)
     return M.cheeseKind(record).drainHours
 end
 
--- The ml of whey a draining cheese has dripped by now: front-loaded, 1 - (1 - t)^2 of it over its drain hours.
+-- The ml of whey a draining cheese has dripped by now: front-loaded, 1 - (1 - t)^2 of it over its drain hours; and as
+-- it firms, the whey the curd gives up (M.firmWheyMl).
 function M.drippedMl(record, now)
     local t = math.min(math.max((now - record.start) / M.drainHoursOf(record), 0), 1)
-    return (record.dripMl or 0) * (1 - (1 - t) ^ 2)
+    return (record.dripMl or 0) * (1 - (1 - t) ^ 2) + M.firmWheyMl(record)
 end
 
--- Whey still in the cheese, ml.
+-- Whey still in the cheese, ml (what it carried out of the vat; the firming's comes out of the curd's own weight).
 function M.wheyLeftMl(record, now)
-    return math.max((record.dripMl or 0) - M.drippedMl(record, now), 0)
+    local t = math.min(math.max((now - record.start) / M.drainHoursOf(record), 0), 1)
+    return (record.dripMl or 0) * (1 - t) ^ 2
+end
+
+-- Firming
+
+-- True for a draining record that firms: the fresh cheese's (ricotta doesn't).
+function M.firms(record)
+    return record ~= nil and (record.kind == nil or record.kind == "cheese")
+end
+
+-- Hours at 20 C the record's curd takes to firm, by its culture.
+function M.firmHoursOf(record)
+    local culture = math.min(record.culture or 0, 1)
+    return M.FIRM_HOURS.raw + (M.FIRM_HOURS.cultured - M.FIRM_HOURS.raw) * culture
+end
+
+-- How far it has firmed, 0 to 1 (as of its last look).
+function M.firmShare(record)
+    if not M.firms(record) or not record.firmAge then return 0 end
+    return math.min(record.firmAge.age / M.firmHoursOf(record), 1)
+end
+
+function M.isFirm(record)
+    return M.firmShare(record) >= 1 - 1e-6
+end
+
+-- The whey the firming has driven out of the curd, ml.
+function M.firmWheyMl(record)
+    local share = M.firmShare(record)
+    if share <= 0 then return 0 end
+    return record.kg * (1 - M.FIRM_SHARE) * share * 1000
+end
+
+-- The curd's kg now: what went in, less the whey the firming drove out.
+function M.curdKgOf(record)
+    return record.kg - M.firmWheyMl(record) / 1000
+end
+
+-- Brings a draining record's firming up to now at place (FluidAgeing's place names, a fire's too), counting from now
+-- on its first look (TP Core's ledger: milk's souring curve on the cheese keeper's ledger, M.CURD_SOURING). By a fire
+-- (fire and holder, as FluidAgeing.placeOfItem gives them, or a board's) the time counts at its heat while its fuel
+-- lasts, as the whey does.
+function M.updateFirm(record, now, place, fire, holder)
+    if not M.firms(record) then return end
+    local ledger = M.CHEESE_KEEPER.ledger()
+    place = place or (record.firmAge and record.firmAge.place) or Weather.DEFAULT_PLACE
+    if not record.firmAge then
+        record.firmAge = FluidAgeing.newFluidAge(M.CURD_SOURING, ledger, now, place)
+    else
+        FluidAgeing.advance(record.firmAge, M.CURD_SOURING, ledger, now, place)
+    end
+    if holder then FluidAgeing.noteFire(record.firmAge, fire, holder, now) end
+end
+
+-- A carried bundle's record brought up to now where the bundle is, and its name by it: Firm Curd (Draining) once firm.
+function M.lookBundle(item, now)
+    local record = item:getModData()[M.DRAIN_KEY]
+    if record then
+        M.updateFirm(record, now, FluidAgeing.placeOfItem(item))
+        M.nameBundle(item, record)
+    end
+    return record
+end
+
+-- A fresh cheese bundle firm by now reads Firm Curd (Draining); its script name otherwise.
+function M.nameBundle(item, record)
+    if not M.isFirm(record) then return end
+    local name = getText("IGUI_TraditionalPreservationDairy_FirmCurdDraining")
+    if item:getName() ~= name then
+        item:setName(name)
+        item:setCustomName(true)
+    end
+end
+
+-- Hours until firm at place's warmth now (nil when it never firms there: frozen; 0 once firm).
+function M.firmHoursLeft(record, place)
+    local left = (1 - M.firmShare(record)) * M.firmHoursOf(record)
+    if left <= 1e-6 then return 0 end
+    local rate
+    if place == FluidAgeing.FREEZER then
+        rate = 0
+    elseif place == FluidAgeing.FRIDGE then
+        rate = M.milkRate(FluidAgeing.FRIDGE_C)
+    else
+        rate = M.milkRate(Weather.placeTemperature(M.CHEESE_KEEPER.ledger(), place or Weather.DEFAULT_PLACE))
+    end
+    if rate <= 0 then return nil end
+    return left / rate
 end
 
 -- What has dripped since the record last gave its whey (collected), noted as given: the ml for a pail, or lost.
@@ -395,12 +505,17 @@ end
 -- counts 1.5 a day (about 4 days fresh), 5 C about 0.9 (about 7: FAO and NMSU give 2-4 days warm, 5-7 cold), frozen
 -- nothing.
 M.CHEESE_AGE_CURVE = { { -2, 0 }, { 4, 0.85 }, { 15, 1.2 }, { 20, 1.5 }, { 25, 2 } }
--- Ricotta a little less: 5 / 7 is about 3.3 days at 20 C and 5.7 at 5 C (agreed session 88: 3 and 6).
-M.CHEESE_DAYS = { [M.FRESH_CHEESE] = { 6, 9 }, [M.RICOTTA] = { 5, 7 } }
+-- Ricotta a little less: 5 / 7 is about 3.3 days at 20 C and 5.7 at 5 C (agreed session 88: 3 and 6). Firm Curd,
+-- unsalted, is for the barrel: 3 / 5 is 2 days at 20 C (our estimate; user, session 89).
+M.CHEESE_DAYS = { [M.FRESH_CHEESE] = { 6, 9 }, [M.RICOTTA] = { 5, 7 }, [M.FIRM_CURD] = { 3, 5 } }
 M.CHEESE_KEEPER = PlaceKeeping.new({
     process = "freshCheese", curve = M.CHEESE_AGE_CURVE, ledgerKey = "TraditionalPreservationDairyCheese",
     modDataKey = "tpdCheeseKeep", days = M.CHEESE_DAYS,
 })
+-- The curd's souring as it firms: milk's curve, on the same ledger; a process's own clock, not the Food Spoilage
+-- setting's.
+M.CURD_SOURING = M.CHEESE_KEEPER.addAgeing("curdSouring", M.MILK_CURVE)
+M.CURD_SOURING.speed = nil
 
 -- The engine: the curd into a cloth, and the cheese out of it
 
@@ -416,7 +531,7 @@ end
 -- Weighs a draining cheese as its curd, the whey still in it and its cloth.
 function M.weighDraining(item, record, now)
     local cloth = ScriptManager.instance:getItem(record.cloth)
-    item:setActualWeight(record.kg + M.wheyLeftMl(record, now or record.start) / 1000 + (cloth and cloth:getActualWeight() or 0))
+    item:setActualWeight(M.curdKgOf(record) + M.wheyLeftMl(record, now or record.start) / 1000 + (cloth and cloth:getActualWeight() or 0))
     item:setCustomWeight(true)
 end
 
@@ -428,7 +543,9 @@ function M.curdIntoCloth(vat, cloth, inventory, now)
     local record = M.drainRecord(curd, cloth:getFullType(), now)
     local container = cloth:getContainer()
     if container then container:DoRemoveItem(cloth) end
-    return M.bundleOf(record, inventory, now)
+    local bundle = M.bundleOf(record, inventory, now)
+    M.lookBundle(bundle, now)
+    return bundle
 end
 
 -- A draining bundle of the record's kind into the inventory, weighed. Returns it.
@@ -436,6 +553,7 @@ function M.bundleOf(record, inventory, now)
     local bundle = inventory:AddItem(M.cheeseKind(record).bundle)
     bundle:getModData()[M.DRAIN_KEY] = record
     M.weighDraining(bundle, record, now)
+    M.nameBundle(bundle, record)
     return bundle
 end
 
@@ -449,15 +567,20 @@ end
 
 -- Unwraps a drained cheese or ricotta: its pieces (aged from the cut, a day a day) and the cloth back, dirty where the game has
 -- a dirty one. Returns the pieces made.
+-- A fresh cheese bundle gives Firm Curd once firm, else Fresh Cheese; either at the curd's weight now with all its food.
 function M.unwrapCheese(item, inventory, now)
     if M.unwrapRefusal(item, now) then return 0 end
-    local record = item:getModData()[M.DRAIN_KEY]
+    local record = M.lookBundle(item, now)
     local kind = M.cheeseKind(record)
-    local portion = M.pieceFood(record.food, kind.pieceHunger)
+    local kg = M.curdKgOf(record)
+    local food = {}
+    for key, value in pairs(record.food) do food[key] = value * record.kg / kg end
+    local portion = M.pieceFood(food, kind.pieceHunger)
+    local pieceType = M.isFirm(record) and M.FIRM_CURD or kind.piece
     local days = math.max(now - (record.cutAt or record.start), 0) / 24
-    local shares = M.pieceShares(record.kg)
+    local shares = M.pieceShares(kg)
     for _, share in ipairs(shares) do
-        local piece = inventory:AddItem(kind.piece)
+        local piece = inventory:AddItem(pieceType)
         Portions.set(piece, portion, share, share)
         piece:setAge(days)
         if share < 1 then

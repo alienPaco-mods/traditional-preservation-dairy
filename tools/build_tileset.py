@@ -72,6 +72,10 @@ FRAME_SPOTS = len(stomach_art.rack.SLOTS)
 BOARD = STOMACH_SPOTS + 2 * stomach_art.LOOKS * FRAME_SPOTS * len(FACES)
 BOARD_BUNDLES = BOARD + len(FACES)
 BOARD_WHEY = BOARD_BUNDLES + cheese_art.BUNDLES * len(FACES)
+# The brined cheese in TP Core's Brine Barrel (tools/cheese_art.py): the curd packed at the rim, then under its brine;
+# S and E each, layered over Core's barrel.
+BARREL_CHEESE = BOARD_WHEY + len(FACES)
+BARREL_CHEESE_BRINE = BARREL_CHEESE + len(FACES)
 
 
 def stomach_spot(animal, look, slot, face):
@@ -208,6 +212,8 @@ for base in VAT_LOOKS.values():
                                             ("solidtrans", "")])
 for offset, facing in enumerate(FACES):
     TILE_PROPS[TUB_STOMACH + offset] = [("Facing", facing)]
+    TILE_PROPS[BARREL_CHEESE + offset] = [("Facing", facing)]
+    TILE_PROPS[BARREL_CHEESE_BRINE + offset] = [("Facing", facing)]
 
 # --- Drawing ----------------------------------------------------------------------------------------------------
 
@@ -1091,6 +1097,8 @@ def lua_tiles():
         "BOARD_BUNDLES": BOARD_BUNDLES,
         "BOARD_WHEY": BOARD_WHEY,
         "BOARD_MOST": cheese_art.BUNDLES,
+        "BARREL_CHEESE": BARREL_CHEESE,
+        "BARREL_CHEESE_BRINE": BARREL_CHEESE_BRINE,
     }
 
 
@@ -1144,6 +1152,8 @@ def main():
         for count in range(1, cheese_art.BUNDLES + 1):
             tiles[BOARD_BUNDLES + (count - 1) * len(FACES) + face] = cheese_art.paint_bundles(count, face)
         tiles[BOARD_WHEY + face] = cheese_art.paint_whey(face)
+        tiles[BARREL_CHEESE + face] = cheese_art.paint_barrel_cheese(face, False)
+        tiles[BARREL_CHEESE_BRINE + face] = cheese_art.paint_barrel_cheese(face, True)
     assert max(tiles) < COLUMNS * ROWS, "the tileset is full"
     pzart.write_pack(media / "texturepacks" / f"{NAME}.pack", tiles, NAME, TILESET, PAGE_SIZE)
     pzart.write_tiles(media / f"{NAME}.tiles", [(TILESET, COLUMNS, ROWS)], TILE_PROPS)

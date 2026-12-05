@@ -23,7 +23,7 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full), whey (a bucket of 5 L; option \"souring\" or \"soured\", none is sweet). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full), whey (a bucket of 5 L; option \"souring\" or \"soured\", none is sweet), firmCurd, brinedCheese (option \"salty\"). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
@@ -39,6 +39,9 @@ function TPD.help()
     say("TPD.ricotta()        the vat's whey (curd taken) heats to 92 C now: its ricotta forms and has risen, ready to skim")
     say("TPD.drain()          every Fresh Cheese (Draining) and Ricotta (Draining) you carry or on a loaded Draining Board has drained now (a board's whey runs into its bucket)")
     say("TPD.boards()         every loaded Draining Board: its bundles, how long each has to drain, the whey in its bucket")
+    say("TPD.firm()           every Fresh Cheese (Draining) you carry or on a loaded Draining Board has firmed now: Unwrap gives Firm Curd")
+    say("TPD.barrel()         the nearest Brine Barrel of cheese: stage, pieces, the brine's litres and strength, place, progress, hours too warm")
+    say("TPD.ripen(days)      its ripening moves on days at full speed (none: straight to ready); Lift the Lid, then take the cheese out")
     say("TPD.fitVat()         fit the Copper Vat on the nearest Stone Hearth now, no items (TPD.fitVat(false) takes off what is fitted, nothing back)")
     say("TPD.crocks()         every loaded crock: stage, progress, place")
     say("TPD.ages()           every container of milk, kefir or whey you carry: fluid, stage, age, hours to the next stage, place")
@@ -205,10 +208,22 @@ for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.
 end
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1), whey (option \"sweet\", \"souring\" or \"soured\")") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1), whey (option \"sweet\", \"souring\" or \"soured\"), firmCurd, brinedCheese (option \"salty\")") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
+end
+
+-- Firm Curd and Brined Cheese as they come out of the cloth and the barrel: cow's whole-milk pieces.
+local FIRM_FOOD = { hunger = M.PIECE_HUNGER, calories = 900, carbs = 9, proteins = 54, lipids = 72 }
+GIVES.firmCurd = function(inventory)
+    local Portions = require "TraditionalPreservationCore/Portions"
+    local piece = inventory:AddItem(M.FIRM_CURD)
+    Portions.set(piece, { hunger = M.PIECE_HUNGER, calories = 900, carbohydrates = 9, lipids = 72, proteins = 54 }, 1, 1)
+end
+GIVES.brinedCheese = function(inventory, salty)
+    inventory:AddItem(M.brinedCheeseOf({ piece = { food = FIRM_FOOD, weight = M.PIECE_KG * M.BRINED_WEIGHT }, ageShare = 0,
+        salty = salty == "salty" }))
 end
 
 -- One kit per kind of test, so each new dairy (kefir, emmental-style, brined cheese) adds an entry here.
@@ -363,6 +378,32 @@ local KITS = {
             inventory:AddItem("Base.CheeseCloth")
         end,
     },
+    brined = {
+        about = "the brined cheese, end to end: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), a bucket of 10 L of cow's milk (raw), a Yogurt and a jar of 0.5 L of Whey (Souring) to culture it, a jar of 100 ml of liquid rennet, a Kitchen Knife and a Cheesecloth (bundle left draining about a day: Firm Curd; TPD.firm() for now); and for the barrel (a Brine Barrel: TP Core, Build menu, Woodwork 3, or TPC.kit(\"barrel\")): 8 Firm Curd, a bucket of 7 L of clean water and 3 L of Brine (right: 3 in 10), a jar of 1 L of water (too weak on its own), a jar of 0.6 L of Brine (too strong on its own), a Salt, a Ripped Sheet and a Plank; Salt and Seal, then TPD.ripen() to finish it; and 2 Brined Cheese (one salty) to put back",
+        give = function(inventory)
+            inventory:AddItem(CopperVat.ITEM)
+            local bucket = inventory:AddItem("Base.Bucket"):getFluidContainer()
+            bucket:Empty()
+            bucket:addFluid("CowMilk", 10)
+            inventory:AddItem(M.YOGHURT)
+            local jar = inventory:AddItem("Base.EmptyJar"):getFluidContainer()
+            jar:Empty()
+            jar:addFluid(M.SOURING_WHEY, 0.5)
+            GIVES.liquidRennet(inventory)
+            for _, tool in ipairs({ "Base.KitchenKnife", "Base.CheeseCloth", "Base.Salt", "Base.RippedSheets", "Base.Plank" }) do
+                inventory:AddItem(tool)
+            end
+            for _ = 1, 8 do GIVES.firmCurd(inventory) end
+            for _, fill in ipairs({ { 7, 3, "Base.Bucket" }, { 1, 0, "Base.EmptyJar" }, { 0, 0.6, "Base.EmptyJar" } }) do
+                local container = inventory:AddItem(fill[3]):getFluidContainer()
+                container:Empty()
+                if fill[1] > 0 then container:addFluid("Water", fill[1]) end
+                if fill[2] > 0 then container:addFluid("Brine", fill[2]) end
+            end
+            GIVES.brinedCheese(inventory)
+            GIVES.brinedCheese(inventory, "salty")
+        end,
+    },
     whey = {
         about = "whey souring: three buckets of 5 L of whey, Whey (Fresh), Whey (Souring) and Soured Whey, and an empty Jar to pour sweet whey onto souring (it sours with it)",
         give = function(inventory)
@@ -502,6 +543,79 @@ function TPD.settle()
     vat[M.CUT_KEY] = getGameTime():getWorldAgeHours() - M.SETTLE_HOURS
     Fire.World.refresh(fire)
     say(string.format("The curd (%.1f kg) has settled.", vat[M.CURD_KG_KEY]))
+end
+
+-- Every Fresh Cheese (Draining) carried or on a loaded Draining Board has firmed now (drained too): Unwrap gives Firm
+-- Curd.
+function TPD.firm()
+    local at = getGameTime():getWorldAgeHours()
+    local count = 0
+    local function firm(record)
+        if not M.firms(record) then return end
+        record.start = math.min(record.start, at - M.drainHoursOf(record))
+        M.updateFirm(record, at)
+        record.firmAge.age = M.firmHoursOf(record)
+        count = count + 1
+    end
+    local items = getPlayer():getInventory():getAllTypeRecurse(M.DRAINING_CHEESE)
+    for index = 0, items:size() - 1 do
+        local record = items:get(index):getModData()[M.DRAIN_KEY]
+        if record then firm(record) end
+    end
+    for _, station in ipairs(TraditionalPreservationDairyWorld.stations("board")) do
+        for _, record in ipairs(M.boardOf(station).bundles) do firm(record) end
+        TraditionalPreservationDairyWorld.refresh(station)
+    end
+    say(string.format("%d draining cheese(s) firmed: Unwrap gives Firm Curd.", count))
+end
+
+-- The nearest loaded Brine Barrel holding the cheese (TP Core's), or nil.
+local function nearestCheeseBarrel()
+    local World = TraditionalPreservationCoreBrineBarrel
+    if not World then return nil end
+    local BrineBarrel = require "TraditionalPreservationCore/BrineBarrel"
+    local player, best, bestDistance = getPlayer(), nil, math.huge
+    for _, station in ipairs(World.barrels()) do
+        if BrineBarrel.batchKind(BrineBarrel.of(station)) == M.CHEESE_KIND then
+            local square = station:getSquare()
+            local distance = IsoUtils.DistanceTo(player:getX(), player:getY(), square:getX(), square:getY())
+            if distance < bestDistance then best, bestDistance = station, distance end
+        end
+    end
+    return best
+end
+
+function TPD.barrel()
+    local station = nearestCheeseBarrel()
+    if not station then return say("No Brine Barrel of cheese loaded.") end
+    local BrineBarrel = require "TraditionalPreservationCore/BrineBarrel"
+    local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
+    local status = M.cheeseStatus(barrel, nil, barrel.place)
+    say(string.format("%s: %d pieces, brine %.1f L at %.1f in 10 (%s)", status.stage, barrel.pieces and M.cheeseLeft(barrel) or M.cheesePieces(barrel),
+        BrineBarrel.brineOf(barrel), BrineBarrel.strength(barrel), barrel.band or M.brineBand(BrineBarrel.strength(barrel))))
+    say(string.format("%s at %.1f C, progress %.0f%%, rate %.2f, %s", tostring(status.place), status.temperature, (status.progress or 0) * 100,
+        status.rate or 0, status.hoursLeft and string.format("%.0f h to go", status.hoursLeft)
+        or status.daysLeft and string.format("keeps %.0f more days", status.daysLeft) or ""))
+    if status.hotHours then say(string.format("%.0f h above %d C (spoiled at %d)", status.hotHours, M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS)) end
+end
+
+-- The nearest cheese barrel's ripening moves on days at full speed (none: straight to ready).
+function TPD.ripen(days)
+    local station = nearestCheeseBarrel()
+    if not station then return say("No Brine Barrel of cheese loaded.") end
+    local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
+    if barrel.stage == "Fermenting" then
+        barrel.ripen = days and math.min(barrel.ripen + days * 24, M.CHEESE_RIPEN_HOURS) or M.CHEESE_RIPEN_HOURS
+    elseif M.cheeseRipening(barrel) > 0 then
+        -- Each ripening piece; ripe ones turn over at the next look.
+        for _, piece in ipairs(barrel.pieces) do
+            if piece.ripen then piece.ripen = days and math.min(piece.ripen + days * 24, M.CHEESE_RIPEN_HOURS) or M.CHEESE_RIPEN_HOURS end
+        end
+    else
+        return say("Nothing ripening: " .. tostring(barrel.stage))
+    end
+    TraditionalPreservationCoreBrineBarrel.refresh(station)
+    TPD.barrel()
 end
 
 function TPD.drain()

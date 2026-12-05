@@ -69,14 +69,21 @@
   "ContextMenu_TraditionalPreservationDairy_UnwrapCheese": "Unwrap the Cheese",
   "ContextMenu_TraditionalPreservationDairy_BoardBundle": "%1 (%2 kg)",
   "ContextMenu_TraditionalPreservationDairy_BoardPutOn": "Put On the Board",
+  "ContextMenu_TraditionalPreservationDairy_BoardTakeOff": "Take Off",
   "ContextMenu_TraditionalPreservationDairy_BoardDrainWhey": "Drain Whey",
   "ContextMenu_TraditionalPreservationDairy_BoardInfo": "Draining Board Info",
   "ContextMenu_TraditionalPreservationDairy_BoardUnwrapDone": "Unwrap Done (%1)",
   "ContextMenu_TraditionalPreservationDairy_BoardTakeAll": "Take All (%1)",
   "ContextMenu_TraditionalPreservationDairy_AddAcid": "Add Acid",
+  "ContextMenu_TraditionalPreservationDairy_AddCulture": "Add Culture",
+  "ContextMenu_TraditionalPreservationDairy_CultureFrom": "%1 (%2 L)",
   "ContextMenu_TraditionalPreservationDairy_AcidVinegar": "Vinegar, uses: %1",
   "ContextMenu_TraditionalPreservationDairy_AcidVinegarBare": "Vinegar",
   "ContextMenu_TraditionalPreservationDairy_AcidSoured": "%1 (%2 L of Soured Whey)",
   "ContextMenu_TraditionalPreservationDairy_SkimRicotta": "Skim the Ricotta",
-  "ContextMenu_TraditionalPreservationDairy_UnwrapRicotta": "Unwrap the Ricotta"
+  "ContextMenu_TraditionalPreservationDairy_UnwrapRicotta": "Unwrap the Ricotta",
+  "ContextMenu_TraditionalPreservationDairy_BarrelPackCurd": "Pack Firm Curd",
+  "ContextMenu_TraditionalPreservationDairy_BarrelSeal": "Salt the Curd (%1 salt)",
+  "ContextMenu_TraditionalPreservationDairy_BarrelUnpack": "Unpack the Barrel",
+  "ContextMenu_TraditionalPreservationDairy_BarrelLiftLid": "Lift the Lid"
 }

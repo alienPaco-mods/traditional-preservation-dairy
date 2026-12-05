@@ -129,6 +129,7 @@ CauldronFluid.blend("SourCowMilk", "SourSheepMilk", "SourAnimalMilk", "SourSkimC
 -- 50 C the heat starts to kill them.
 local MILK_CURVE = { { 0, 0 }, { 2, 0.12 }, { 4, 0.19 }, { 10, 0.33 }, { 15, 0.5 }, { 20, 1 }, { 25, 1.25 }, { 30, 1.5 },
     { 37, 1.8 }, { 45, 1.2 }, { 55, 0 } }
+M.MILK_CURVE = MILK_CURVE
 
 -- Yield
 -- A jar takes yogurt to its vanilla capacity and is eaten from in portions of a cup, 250 ml.
@@ -320,7 +321,12 @@ local PROCESSES = { [CROCK_PROCESS] = function(celsius) return M.cultureRate(cel
     rennetSteep = function(celsius) return M.steepRate(celsius) end,
     rennet = function(celsius) return M.rennetRate(celsius) end,
     -- Whey souring (TraditionalPreservationDairyWhey).
-    whey = function(celsius) return M.wheyRate(celsius) end }
+    whey = function(celsius) return M.wheyRate(celsius) end,
+    -- The brined cheese in TP Core's Brine Barrel, and its brine left alone (TraditionalPreservationDairyBrinedCheese).
+    cheeseRipen = function(celsius) return M.cheeseRipenRate(celsius) end,
+    cheeseHot = function(celsius) return M.cheeseHotRate(celsius) end,
+    cheeseKeep = function(celsius) return M.cheeseKeepRate(celsius) end,
+    cheeseBrine = function(celsius) return M.cheeseBrineRate(celsius) end }
 
 function M.newLedger(now)
     return Weather.newLedger(now, PROCESSES)
@@ -947,5 +953,7 @@ require "TraditionalPreservationDairyStomachDrying"
 require "TraditionalPreservationDairyRennet"
 require "TraditionalPreservationDairyCurd"
 require "TraditionalPreservationDairyWhey"
+require "TraditionalPreservationDairyCulture"
 require "TraditionalPreservationDairyRicotta"
 require "TraditionalPreservationDairyBoard"
+require "TraditionalPreservationDairyBrinedCheese"

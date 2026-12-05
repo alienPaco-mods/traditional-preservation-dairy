@@ -7,8 +7,12 @@
 -- Unwrap the Cheese. Then ricotta from the whey left: rennet and acid are either / or, so once the vat holds whey (the
 -- curd out), ricotta or scotta, the same slot is the acid's (mock art/vat_acid_slot_mock.png): vinegar, or Soured
 -- Whey from a carried container, by a click, a right click or a drag, and Add Acid on the right-click menu; Skim the
--- Ricotta as a window button and right-click row, the tank saying how the ricotta goes; Unwrap the Ricotta.
+-- Ricotta as a window button and right-click row, the tank saying how the ricotta goes; Unwrap the Ricotta. Add Culture
+-- (TraditionalPreservationDairyCulture; mock art/brined_cheese_mock.png): a window button and right-click row while the
+-- raw milk has no rennet yet, the carried cultures listed; the tank says whether it is cultured. The bundle's tooltip
+-- counts down to the firm curd.
 require "TimedActions/TPAddRennet"
+require "TimedActions/TPAddCulture"
 require "TimedActions/TPVatCurd"
 require "TimedActions/TPVatRicotta"
 require "TimedActions/TPUnwrapCheese"
@@ -17,6 +21,7 @@ local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local CauldronUI = require "TraditionalPreservationCore/CauldronUI"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local UI = require "TraditionalPreservationCore/UI"
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local CopperVat = require "TraditionalPreservationDairy/CopperVat"
 local M = TraditionalPreservationDairy
 
@@ -29,6 +34,8 @@ local DRAINING_ICON = "media/textures/Item_FreshCheeseDraining.png"
 local CHEESE_ICON = "media/textures/Item_FreshCheese.png"
 local RICOTTA_ICON = "media/textures/Item_Ricotta.png"
 local VINEGAR_ICON = "Item_Vinegar"
+local CULTURE_ICON = "Item_Yoghurt"
+local FIRM_CURD_ICON = "media/textures/Item_FirmCurd.png"
 local CURD_COLOUR = { 0.93, 0.9, 0.75 }
 local RICOTTA_COLOUR = { 0.98, 0.98, 0.95 }
 local DIM, NOTE_AMBER, NOTE_RED = { 0.47, 0.47, 0.47 }, InfoWindow.BAND_WAITING[1], { 0.86, 0.35, 0.27 }
@@ -125,6 +132,76 @@ local function addRennetMenu(menu, playerObj, fire, vat)
     local sub = menu:getNew(menu)
     menu:addSubMenu(option, sub)
     for _, item in ipairs(items) do addContainerRow(sub, playerObj, fire, vat, item) end
+end
+
+-- Add Culture
+
+local function onAddCulture(playerObj, fire, item)
+    ISInventoryPaneContextMenu.transferIfNeeded(playerObj, item)
+    if not luautils.walkAdj(playerObj, fire:getSquare(), true) then return end
+    ISTimedActionQueue.add(TPAddCulture:new(playerObj, fire, item))
+end
+
+-- The carried cultures: each kind of yogurt once (its first), then each container of Whey (Souring) or kefir.
+local function cultureItems(playerObj)
+    local seen, items = {}, {}
+    for _, item in ipairs(UI.findItems(playerObj, function(item) return M.isCulture(item) end)) do
+        local fullType = item:getFullType()
+        if not M.isStarter(item) or not seen[fullType] then
+            seen[fullType] = true
+            table.insert(items, item)
+        end
+    end
+    return items
+end
+
+-- Add Culture's rows under menu: one a carried culture, or one greyed row saying why none can go in.
+local function addCultureRows(menu, playerObj, fire, vat)
+    local refusal = M.cultureRefusal(vat)
+    local items = refusal and {} or cultureItems(playerObj)
+    if refusal or #items == 0 then
+        local option = menu:addOption(getText(MENU .. "AddCulture"))
+        option.iconTexture = getTexture(CULTURE_ICON)
+        return UI.disable(option, getText(KEY .. "VatCulture" .. (refusal or "NoneCarried")))
+    end
+    for _, item in ipairs(items) do
+        local plan, why = M.cultureFrom(vat, item)
+        local option = menu:addOption(say(MENU .. "CultureFrom", UI.itemName(item), string.format("%.2f", (plan and plan.ml or 0) / 1000)),
+            playerObj, onAddCulture, fire, item)
+        option.itemForTexture = item
+        if not plan then
+            UI.disable(option, getText(KEY .. "VatCulture" .. why))
+        elseif plan.short then
+            UI.tooltip(option, say(KEY .. "VatCultureShort", UI.percent(math.min(M.cultureDose(vat) + plan.ml / M.CULTURE_SHARE / vat.ml, 1))))
+        else
+            UI.tooltip(option, getText(KEY .. "VatCultureHelp"))
+        end
+    end
+end
+
+-- Whether Add Culture shows: raw milk with no rennet in and not yet set.
+local function wantsCulture(vat)
+    return (vat.ml or 0) > 0 and M.settable(vat) and not M.curdSet(vat) and (vat[M.CURD_KG_KEY] or 0) <= 0
+        and (vat[M.RENNET_KEY] or 0) <= 0
+end
+
+local function addCultureMenu(menu, playerObj, fire, vat)
+    if not wantsCulture(vat) then return end
+    local refusal = M.cultureRefusal(vat)
+    local option = menu:addOption(getText(MENU .. "AddCulture"))
+    option.iconTexture = getTexture(CULTURE_ICON)
+    if refusal then return UI.disable(option, getText(KEY .. "VatCulture" .. refusal)) end
+    local sub = menu:getNew(menu)
+    menu:addSubMenu(option, sub)
+    addCultureRows(sub, playerObj, fire, vat)
+end
+
+-- The tank's words on the culture: "Cultured" (with its share when short) or "No culture".
+local function cultureText(vat)
+    local dose = M.cultureDose(vat)
+    if dose <= 0 then return getText(KEY .. "VatNoCulture") end
+    if dose >= 1 - 0.02 then return getText(KEY .. "VatCultured") end
+    return say(KEY .. "VatCulturedShare", UI.percent(dose))
 end
 
 -- A drag onto the slot: the first container whose rennet can go in gives a Full Dose.
@@ -230,6 +307,11 @@ local function rennetTank(fireView, tank)
         tank.state = say(KEY .. "VatSetting", minutesText(hours or 0))
         tank.under = say(KEY .. "VatSettingAt", doseText(M.doseOf(vat)), UI.degrees(vat.tempC or 0))
         tank.working = { speed = M.setSpeed(vat.tempC or 0), foam = 0 }
+    elseif stage == "None" and M.settable(vat) then
+        tank.under = cultureText(vat)
+    end
+    if (stage == "Setting" or stage == "Waiting" or stage == "TooLittle") and M.cultureDose(vat) > 0 then
+        tank.under = (tank.under and tank.under .. ", " or "") .. cultureText(vat)
     end
 end
 
@@ -368,6 +450,19 @@ end
 -- The window's button under Holds: Cut the Curd, then Take the Curd; for ricotta, Skim the Ricotta (the acid is the slot's).
 local function curdRows(window, y, fireView)
     local vat = fireView.part
+    if vat and wantsCulture(vat) then
+        local refusal = M.cultureRefusal(vat)
+        local playerObj, fire = fireView.playerObj, fireView.fire
+        local buttons = { { title = getText(MENU .. "AddCulture"), icon = CULTURE_ICON, enabled = refusal == nil,
+            tooltip = refusal and getText(KEY .. "VatCulture" .. refusal) or getText(KEY .. "VatCultureButton"),
+            onClick = menuAt(playerObj, function(context) addCultureRows(context, playerObj, fire, vat) end) } }
+        local action = curdAction(playerObj, vat)
+        if action then
+            table.insert(buttons, { title = action.title, icon = action.icon, enabled = action.enabled, tooltip = action.tooltip,
+                onClick = function() onCurd(playerObj, fire, action.mode, action.cloth) end })
+        end
+        return window:buttonRow(y, buttons)
+    end
     local action = vat and curdAction(fireView.playerObj, vat)
     if vat and not action then
         local buttons = {}
@@ -394,7 +489,10 @@ local function rennetNotes(fireView, notes)
     if stage == "Set" then return table.insert(notes, getText(KEY .. "VatHelpSet")) end
     if stage == "Ruined" then return table.insert(notes, say(KEY .. "VatHelpRuined", UI.degrees(M.RUIN_C))) end
     if stage == "TooLittle" then return table.insert(notes, getText(KEY .. "VatHelpTooLittle")) end
-    if stage == "None" and M.settable(vat) then return table.insert(notes, getText(KEY .. "VatHelpRennet")) end
+    if stage == "None" and M.settable(vat) then
+        table.insert(notes, getText(KEY .. "VatHelpRennet"))
+        return table.insert(notes, getText(KEY .. "VatHelpCulture"))
+    end
     if stage == "Waiting" or stage == "Setting" then table.insert(notes, getText(KEY .. "VatHelpSetting")) end
 end
 
@@ -512,7 +610,7 @@ CauldronUI.kettle({
         dragHint = "IGUI_TraditionalPreservationDairy_VatDragHint", tank = "IGUI_TraditionalPreservationDairy_InfoCopperVat",
         helpEmpty = "IGUI_TraditionalPreservationDairy_VatHelpEmpty", helpOut = "IGUI_TraditionalPreservationDairy_VatHelpOut",
         helpBanked = "IGUI_TraditionalPreservationDairy_VatHelpBanked" },
-    menus = { addRennetMenu, addCurdMenu, addRicottaMenu },
+    menus = { addCultureMenu, addRennetMenu, addCurdMenu, addRicottaMenu },
     slot = vatSlot,
     tank = rennetTank,
     rows = curdRows,
@@ -523,13 +621,25 @@ CauldronUI.addNotes(rennetNotes, CopperVat.ID)
 
 ItemTooltip.add(function(item)
     if not M.isDrainingBundle(item) then return nil end
-    local record = item:getModData()[M.DRAIN_KEY]
+    local record = M.lookBundle(item, now())
     -- Its whey drips away as it drains, in the inventory lost: it weighs less as it goes.
     M.weighDraining(item, record, now())
     local left = M.drainHoursLeft(record, now())
-    local lines = { say(KEY .. (record.kind == "ricotta" and "RicottaKg" or "CheeseCurdKg"), string.format("%.1f", record.kg),
-        tostring(#M.pieceShares(record.kg))) }
-    table.insert(lines, left > 0 and say(KEY .. "CheeseDrainLeft", minutesText(left)) or getText(KEY .. "CheeseDrained"))
+    local kg = M.curdKgOf(record)
+    local lines = { say(KEY .. (record.kind == "ricotta" and "RicottaKg" or "CheeseCurdKg"), string.format("%.1f", kg),
+        tostring(#M.pieceShares(kg))) }
+    if not M.firms(record) then
+        table.insert(lines, left > 0 and say(KEY .. "CheeseDrainLeft", minutesText(left)) or getText(KEY .. "CheeseDrained"))
+        return table.concat(lines, "\n")
+    end
+    if M.isFirm(record) then
+        table.insert(lines, getText(KEY .. "CheeseFirm"))
+        return table.concat(lines, "\n")
+    end
+    table.insert(lines, left > 0 and say(KEY .. "CheeseDrainLeft", minutesText(left)) or getText(KEY .. "CheeseDrainedFresh"))
+    local firmLeft = M.firmHoursLeft(record, (FluidAgeing.placeOfItem(item)))
+    local culture = (record.culture or 0) > 0 and "Cultured" or "Raw"
+    table.insert(lines, firmLeft and say(KEY .. "CheeseFirmIn" .. culture, minutesText(firmLeft)) or getText(KEY .. "CheeseFirmStalled"))
     return table.concat(lines, "\n")
 end)
 
@@ -545,7 +655,12 @@ Events.OnFillInventoryObjectContextMenu.Add(function(playerNum, context, items)
         ISTimedActionQueue.add(TPUnwrapCheese:new(player, item))
     end, bundle)
     option.iconTexture = getTexture(kind == M.CHEESE_KINDS.ricotta and RICOTTA_ICON or CHEESE_ICON)
+    local record = M.lookBundle(bundle, now())
     local refusal = M.unwrapRefusal(bundle, now())
+    if not refusal and M.firms(record) then
+        option.iconTexture = getTexture(M.isFirm(record) and FIRM_CURD_ICON or CHEESE_ICON)
+        UI.tooltip(option, getText(KEY .. (M.isFirm(record) and "UnwrapGivesFirm" or "UnwrapGivesFresh")))
+    end
     if refusal == "Draining" then
         UI.disable(option, say(KEY .. "CheeseDrainLeft", minutesText(M.drainHoursLeft(bundle:getModData()[M.DRAIN_KEY], now()))))
     elseif refusal then

@@ -1,6 +1,7 @@
 """The fresh cheese's art, for build_tileset.py: Fresh Cheese (Draining), the curd tied up in its cloth with whey
 darkening the cloth's foot and a drop falling, and Fresh Cheese, a soft white round with the cloth's weave pressed into
-its top (mock WIP/TPCore/art/fresh_cheese_mock.png, session 86); Ricotta, a grainy white heap (art/ricotta_mock.png, B).
+its top (mock WIP/TPCore/art/fresh_cheese_mock.png, session 86); Ricotta, a grainy white heap (art/ricotta_mock.png, B);
+Firm Curd, a squared slab, and Brined Cheese, a round (art/brined_cheese_mock.png; the round, session 89).
 
 Usage: imported by build_tileset.py.
 """
@@ -120,7 +121,68 @@ def ricotta_icon(rx=13.5, height=10, seed=5):
     return art
 
 
-ICONS = {"FreshCheeseDraining": draining_icon, "FreshCheese": cheese_icon, "Ricotta": ricotta_icon}
+# The brined cheese's (mock WIP/TPCore/art/brined_cheese_mock.png, user's go session 89, icon B): Firm Curd, a squared
+# slab, creamy, the cloth's weave pressed into its top; Brined Cheese, a whole round (user, session 89), whiter, with the
+# small slits of a white brined cheese and a bead of brine at its foot.
+CURD = (244, 238, 220)
+CURD_SIDE = (220, 210, 184)
+BRINED = (248, 246, 238)
+BRINED_SIDE = (224, 220, 204)
+BRINED_EDGE = (120, 116, 100)
+BRINE = (226, 222, 196)
+
+
+def slab(top_colour, side_colour, cracked=False):
+    """A squared slab seen at a slant: front and side faces, a lit top. Returns the layer, its draw and its top."""
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    top = [(5, 12), (19, 8), (28, 12), (14, 16.5)]
+    front = [(5, 12), (14, 16.5), (14, 25), (5, 20.5)]
+    side = [(14, 16.5), (28, 12), (28, 20.5), (14, 25)]
+    if cracked:
+        top = [(5, 12), (19, 8), (28, 12), (24, 13.4), (22.5, 12.6), (20, 14.4), (14, 16.5)]
+        side = [(14, 16.5), (20, 14.4), (22.5, 12.6), (24, 13.4), (28, 12), (28, 20.5), (14, 25)]
+    draw.polygon([(x * SS, y * SS) for x, y in front], fill=side_colour + (255,))
+    draw.polygon([(x * SS, y * SS) for x, y in side], fill=pzart.tint(side_colour, 0.86))
+    draw.polygon([(x * SS, y * SS) for x, y in top], fill=top_colour + (255,))
+    return layer, draw, top
+
+
+def firm_curd_icon():
+    layer, _, top = slab(CURD, CURD_SIDE)
+    weave = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    weave_draw = ImageDraw.Draw(weave)
+    for step in range(-16, 18, 2):
+        weave_draw.line(((16 + step - 8) * SS, 2 * SS, (16 + step + 8) * SS, 22 * SS), fill=WEAVE + (255,), width=SS // 2)
+    mask = Image.new("L", layer.size, 0)
+    ImageDraw.Draw(mask).polygon([(x * SS, y * SS) for x, y in top], fill=255)
+    clipped = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    clipped.paste(weave, (0, 0), mask)
+    layer.alpha_composite(clipped)
+    return outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), CHEESE_EDGE)
+
+
+def brined_cheese_icon():
+    """A whole round (user, session 89: the piece's icon a round, as in the barrel): the fresh cheese's squat round,
+    whiter and firmer, the small slits of a white brined cheese on its top, a bead of brine at its foot."""
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    cx, top, rx, ry, height = 16, 14, 12, 6.5, 7
+    draw.rectangle(((cx - rx) * SS, top * SS, (cx + rx) * SS, (top + height) * SS), fill=BRINED_SIDE + (255,))
+    ellipse(draw, cx, top + height, rx, ry, BRINED_SIDE)
+    ellipse(draw, cx, top, rx, ry, BRINED)
+    rng = random.Random(9)
+    for _ in range(7):
+        x, y = rng.uniform(cx - rx + 3, cx + rx - 4), rng.uniform(top - ry + 2, top + ry - 2)
+        draw.line((x * SS, y * SS, (x + 1.4) * SS, (y - 0.3) * SS), fill=BRINED_SIDE + (255,), width=SS // 2 + 1)
+    art = outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), BRINED_EDGE)
+    art.putpixel((21, 28), BRINE + (255,))
+    art.putpixel((22, 28), pzart.tint(BRINE, 0.85))
+    return art
+
+
+ICONS = {"FreshCheeseDraining": draining_icon, "FreshCheese": cheese_icon, "Ricotta": ricotta_icon,
+         "FirmCurd": firm_curd_icon, "BrinedCheese": brined_cheese_icon}
 
 
 def icon(name):
@@ -333,3 +395,51 @@ def paint_bundles(count, face):
         draw.polygon([(cx - 1.5 * TILE_SS, cy - r * 0.8), (cx - 3 * TILE_SS, cy - r * 1.5), (cx + 2 * TILE_SS, cy - r * 1.4),
                       (cx + 1.5 * TILE_SS, cy - r * 0.8)], fill=CLOTH_SHADE + (255,))
     return _done(layer, 0, weather=False)
+
+
+# --- The brined cheese in TP Core's Brine Barrel (mock WIP/TPCore/art/brined_cheese_rounds_mock.png, look B, user's go
+# session 89): two big rounds, one laid half over the other and tilted a little; while packing at the rim, under its
+# brine a pale surface over them, their tops showing. Drawn to Core's barrel (tools/brine_barrel_tiles.py), the E facing
+# mirrored. ------------------------------------------------------------------------------------------------------------
+BARREL_BRINE = (226, 222, 196, 110)
+ROUND_SIDE, ROUND_EDGE = (214, 208, 188), (150, 142, 120)
+
+
+def _round(draw, cx, cy, r, h, squash, tilt=0.0):
+    """A cheese round seen from the barrel's angle: its side band, then its lit top, a faint rind ring."""
+    def ell(x, y, rx, ry, fill):
+        draw.ellipse(((x - rx) * TILE_SS, (y - ry) * TILE_SS, (x + rx) * TILE_SS, (y + ry) * TILE_SS), fill=fill)
+    ry = r * squash * (1 + tilt)
+    draw.rectangle(((cx - r) * TILE_SS, cy * TILE_SS, (cx + r) * TILE_SS, (cy + h) * TILE_SS), fill=ROUND_SIDE)
+    ell(cx, cy + h, r, ry, pzart.tint(ROUND_SIDE, 0.85))
+    ell(cx, cy, r, ry, ROUND_EDGE)
+    ell(cx, cy - 0.3, r - 0.6, ry - 0.4, CHEESE)
+    ell(cx - r * 0.2, cy - ry * 0.25, r * 0.45, ry * 0.35, pzart.tint(CHEESE, 1.03))
+
+
+def paint_barrel_cheese(face, brine):
+    """The two rounds in the barrel (brine False: packing) or under its brine (True), facing face (0 S, 1 E)."""
+    import brine_barrel_tiles as barrel
+    layer = pzart.new_layer(TILE_SS)
+    draw = ImageDraw.Draw(layer)
+    y, inner, squash = barrel.TOP + 1.5, barrel.INNER, barrel.SQUASH
+
+    def box(cx, cy, rx, ry):
+        return ((cx - rx) * TILE_SS, (cy - ry) * TILE_SS, (cx + rx) * TILE_SS, (cy + ry) * TILE_SS)
+
+    # The barrel's dark inside at the rim, the rounds sitting in it.
+    draw.ellipse(box(barrel.FOOT_X, y, inner, inner * squash), fill=(70, 52, 36))
+    sink = 1.6 if brine else 0
+    _round(draw, barrel.FOOT_X - 6, y + sink, 11.5, 4, squash)
+    _round(draw, barrel.FOOT_X + 6, y - 1 + sink, 10.5, 4, squash, tilt=0.15)
+    if brine:
+        sheen = pzart.new_layer(TILE_SS)
+        ImageDraw.Draw(sheen).ellipse(box(barrel.FOOT_X, y + 0.8, inner, inner * squash), fill=BARREL_BRINE)
+        layer.alpha_composite(sheen)
+    mask = Image.new("L", layer.size, 0)
+    ImageDraw.Draw(mask).ellipse(((barrel.FOOT_X - inner) * TILE_SS, (y - inner * squash - 6) * TILE_SS,
+                                  (barrel.FOOT_X + inner) * TILE_SS, (y + inner * squash) * TILE_SS), fill=255)
+    clipped = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    clipped.paste(layer, (0, 0), mask)
+    tile = pzart.weather(pzart.shrink(clipped), random.Random(32 + face), barrel.OVERLAY_WEATHER)
+    return tile.transpose(Image.FLIP_LEFT_RIGHT) if face else tile

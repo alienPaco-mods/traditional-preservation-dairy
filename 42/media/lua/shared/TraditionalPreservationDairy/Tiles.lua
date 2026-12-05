@@ -61,4 +61,6 @@ return {
     BOARD_BUNDLES = 192,
     BOARD_WHEY = 200,
     BOARD_MOST = 4,
+    BARREL_CHEESE = 202,
+    BARREL_CHEESE_BRINE = 204,
 }

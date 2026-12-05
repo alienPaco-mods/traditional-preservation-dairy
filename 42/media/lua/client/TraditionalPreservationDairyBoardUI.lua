@@ -11,6 +11,7 @@ local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local StationReport = require "TraditionalPreservationCore/StationReport"
 local Pour = require "TraditionalPreservationCore/Pour"
 local Container = require "TraditionalPreservationCore/Container"
+local Fire = require "TraditionalPreservationCore/Fire"
 
 local M = TraditionalPreservationDairy
 local say = UI.say
@@ -20,6 +21,7 @@ local BOARD_ICON = "media/textures/Item_DrainingBoard.png"
 local BOARD_STATION_ICON = "media/textures/TPStation_DrainingBoard.png"
 local DRAINING_ICON = "media/textures/Item_FreshCheeseDraining.png"
 local CHEESE_ICON = "media/textures/Item_FreshCheese.png"
+local FIRM_CURD_ICON = "media/textures/Item_FirmCurd.png"
 local POUR_ICON = "Item_MetalBucket"
 local TAKE_DONE_ICON = "media/ui/Entity/Icon_Crafted_48x48.png"
 local TAKE_ALL_ICON = "media/ui/Entity/Icon_Returned_48x48.png"
@@ -63,10 +65,10 @@ local function wheyName(station)
     return fluid and fluid:getTranslatedName() or getText("Fluid_Name_SweetWhey")
 end
 
-local function onBoard(playerObj, station, mode, item)
+local function onBoard(playerObj, station, mode, item, record)
     if item then ISInventoryPaneContextMenu.transferIfNeeded(playerObj, item) end
     if not UI.walkTo(playerObj, station) then return end
-    ISTimedActionQueue.add(TPDrainingBoard:new(playerObj, station, mode, item))
+    ISTimedActionQueue.add(TPDrainingBoard:new(playerObj, station, mode, item, record))
 end
 
 local function carriedBundles(playerObj)
@@ -218,16 +220,49 @@ function BoardWindow:judgeFill(items)
     return { take = take, lines = lines, refused = #take < #items and getText(KEY .. "BoardNoContainer") or nil }
 end
 
--- A row a bundle: its weight, its draining as a bar, drained in green.
+-- A row a bundle: its weight now, its draining as a bar, drained in green; a fresh cheese's then goes on as its
+-- firming (TraditionalPreservationDairyCurd: Fresh Cheese now, Firm Curd in so long), Firm Curd in green once firm.
 function BoardWindow:bundleRows()
     local rows, at = {}, now()
+    local place = Fire.placeOf(self.station)
     for _, record in ipairs(self.boardView.board.bundles) do
         local left = M.drainHoursLeft(record, at)
         local share = 1 - left / M.drainHoursOf(record)
-        table.insert(rows, { icon = getTexture(DRAINING_ICON),
-            name = say(MENU .. "BoardBundle", getItemNameFromFullType(M.cheeseKind(record).bundle), string.format("%.1f", record.kg)),
+        local row = { icon = getTexture(DRAINING_ICON),
+            name = say(MENU .. "BoardBundle", M.isFirm(record) and getText(KEY .. "FirmCurdDraining")
+                or getItemNameFromFullType(M.cheeseKind(record).bundle), string.format("%.1f", M.curdKgOf(record))),
             share = share, colour = left <= 0 and DONE or GOOD,
-            text = left <= 0 and getText(KEY .. "CheeseDrained") or say(KEY .. "BoardDrainingRow", UI.percent(share), minutesText(left)) })
+            text = left <= 0 and getText(KEY .. "CheeseDrained") or say(KEY .. "BoardDrainingRow", UI.percent(share), minutesText(left)) }
+        if left <= 0 and M.firms(record) then
+            if M.isFirm(record) then
+                row.icon, row.share, row.colour, row.text = getTexture(FIRM_CURD_ICON), 1, DONE, getText(KEY .. "BoardFirmRow")
+            else
+                local firmLeft = M.firmHoursLeft(record, place)
+                row.share, row.colour = M.firmShare(record), GOOD
+                row.text = firmLeft and say(KEY .. "BoardFirmingRow", UI.percent(M.firmShare(record)), minutesText(firmLeft))
+                    or say(KEY .. "BoardFirmingStalled", UI.percent(M.firmShare(record)))
+            end
+        end
+        -- Its hover: the bundle as it would come off, the loot window's tooltip; its right click: this bundle only.
+        local playerObj, station = self.playerObj, self.station
+        row.itemKey = record
+        row.item = function()
+            local bundle = instanceItem(M.cheeseKind(record).bundle)
+            bundle:getModData()[M.DRAIN_KEY] = record
+            M.weighDraining(bundle, record, now())
+            M.nameBundle(bundle, record)
+            return bundle
+        end
+        row.menu = function(context)
+            local take = context:addOption(getText(MENU .. "BoardTakeOff"), playerObj, onBoard, station, "takeOne", nil, record)
+            take.iconTexture = getTexture(DRAINING_ICON)
+            local kind = M.cheeseKind(record)
+            local unwrap = context:addOption(getText(kind.unwrap), playerObj, onBoard, station, "unwrapOne", nil, record)
+            unwrap.iconTexture = getTexture(M.isFirm(record) and FIRM_CURD_ICON or CHEESE_ICON)
+            local drainLeft = M.drainHoursLeft(record, now())
+            if drainLeft > 0 then UI.disable(unwrap, say(KEY .. "CheeseDrainLeft", minutesText(drainLeft))) end
+        end
+        table.insert(rows, row)
     end
     return rows
 end
@@ -235,7 +270,12 @@ end
 local function boardBand(view)
     local B, count = InfoWindow, #view.board.bundles
     if count == 0 then return "BoardBandEmpty", getText(KEY .. "BoardBandEmptyText"), B.BAND_IDLE end
-    if view.drained == count then return "BoardBandDrained", say(KEY .. "BoardBandDrainedText", tostring(count)), B.BAND_WAITING end
+    if view.drained == count then
+        local firm = 0
+        for _, record in ipairs(view.board.bundles) do if M.isFirm(record) then firm = firm + 1 end end
+        if firm > 0 then return "BoardBandDrained", say(KEY .. "BoardBandFirmText", tostring(count), tostring(firm)), B.BAND_WAITING end
+        return "BoardBandDrained", say(KEY .. "BoardBandDrainedText", tostring(count)), B.BAND_WAITING
+    end
     return "BoardBandDraining", say(KEY .. "BoardBandDrainingText", tostring(count), tostring(view.drained)), B.BAND_WORKING
 end
 

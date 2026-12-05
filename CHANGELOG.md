@@ -1,5 +1,48 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.45
+- **The brined cheese** (user, session 89; ROADMAP section 4, "Brined cheese, agreed"; mock
+  `WIP/TPCore/art/brined_cheese_mock.png`, icon B): modelled on feta, sirene, telemea and brynza, in TP Core's Brine
+  Barrel (needs Core 0.1.94). README sections 19 and 20.
+- **Add Culture** at the vat (optional): a Yogurt, a jar's portion, the Starter, Whey (Souring) or kefir, about 1% of
+  the raw milk, before the rennet; killed above 50 C. Carried with the cut curd.
+- **The bundle drains on to Firm Curd**: past its 6 hours a fresh cheese bundle sours and firms, about 20 hours at
+  20 C cultured, 30 without, slower cold; Unwrap then gives **Firm Curd** (a sixth of the weight out as whey, all the
+  food kept; keeps about 2 days). Before that it is Fresh Cheese as always. Its tooltip counts down; once firm the
+  bundle is named Firm Curd (Draining). On the Draining Board each row goes on as its firming, and the band counts the
+  firm ones; by a fire it firms at the fire's heat.
+- **The cheese in the barrel**: Pack Firm Curd (8 to 60), pour Brine and clean water over it (0.25 L a piece; too
+  weak under 2 in 10 spoils it halfway, too strong from 5 in 10 makes it salty), **Salt and Seal** (a salt per 4
+  pieces, cloth and lid board, no stone), ripens about 60 days at 12 C, 30 at 20 C, spoils after 72 h above 25 C;
+  keeps a year in a cellar; **Brined Cheese** out a piece at a time (10% lighter, all its food; keeps about 2 weeks
+  warm, 5 cold out of the brine); **Brine (Cheese)** left to drain or put cheese back under. New items Firm Curd and
+  Brined Cheese, fluids Brine (Cheese) and Brine (Cheese, Mouldy), barrel overlays (tiles 202-205), cell pattern
+  `TPCell_Cheese.png`.
+- **Brine reuse** (user, session 89): good Brine (Cheese) pours back over a new batch as old brine, at the strength it
+  had in its barrel (noted on the container as it drains, `tpdBrineStrength`; 2.5 in 10 with none), mixing with fresh
+  Brine and water by shares; a tenth of old brine or more ripens the batch 25% faster (our number), less in
+  proportion. Ripened, the brine's strength goes halfway to 2.5 in 10 (the cheese and brine trade salt).
+- Brine becomes **Brine (Cheese)** only once ripe cheese has sat in it 3 days, or old brine went in (user, session 89):
+  until then the head start doesn't apply and Drain Brine gives Brine and water at its strength (Core's
+  `reuse.plain`, `BrineBarrel.drainsPlain`).
+- The barrel shows the cheese as two big rounds, one laid half over the other (look B of
+  `WIP/TPCore/art/brined_cheese_rounds_mock.png`, user's go), at the rim while packing and under its brine after;
+  Brined Cheese's icon is a round (user). Tiles 202-205 repainted, numbers unchanged.
+- Brined Cheese is used as vanilla's Cheese is: its full EvolvedRecipe line (pizza, sandwiches, burgers, hotdogs,
+  salads, pasta, tacos, burritos, bread, toast, omelettes, chum) and a fishing lure; a piece adds to about four
+  sandwiches. Fresh Cheese unchanged (user, session 89).
+- **One path, no lid** (user, session 89): every piece ripens on its own clock from its salting, whether the barrel was
+  empty or held cheese; **Salt the Curd** takes the salt only (Core's press "none"), nothing is laid on the barrel, and
+  it is Ready from the salting (Core's ripensReady), only ripe pieces coming out. More Firm Curd goes in any time (to 60),
+  on the barrel's old brine (25% faster). Too warm or too weak while anything ripens spoils the whole barrel (one brine;
+  user's call). Unpack gives back only curd not yet salted.
+- Fluids read **Brine (Cheese)** and **Brine (Cheese, Mouldy)** (one family with Core's Brine and FV's Brine (Kraut)).
+- Draining Board Info's list: hovering a bundle shows its inventory tooltip, as in the loot window; a right click gives
+  **Take Off** and **Unwrap** for that bundle only (Unwrap greyed until it has drained). The stomachs on a Drying Frame
+  get theirs from Core's rack list.
+- Console: `TPD.kit("brined")`, `TPD.firm()`, `TPD.barrel()`, `TPD.ripen(days)`, `TPD.give("firmCurd")`,
+  `TPD.give("brinedCheese", 1, "salty")`. Tests: test_culture, test_brined_cheese, firm curd checks in test_curd.
+
 ## 0.0.44
 - Ricotta from the vat's whey (numbers agreed with the user, sessions 83 and 88): stoked to 90 C, the whey left after
   the curd gives 5.5% of its weight as ricotta with a full dose of acid, two thirds of that without, half from Whey

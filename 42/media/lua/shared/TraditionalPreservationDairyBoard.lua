@@ -10,6 +10,7 @@ TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Station = require "TraditionalPreservationCore/Station"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+local Fire = require "TraditionalPreservationCore/Fire"
 local Tiles = require "TraditionalPreservationDairy/Tiles"
 
 M.BOARD_SPRITE = Tiles.BOARD
@@ -101,13 +102,15 @@ function M.fitBoard(container)
     if not container:isInputLocked() then container:setInputLocked(true) end
 end
 
--- Brings the board up to now: the whey in the bucket ages (TP Core's FluidAgeing, the whey kind), then the whey dropped
--- since runs in, as much as it holds, and takes the bucket's age. Returns the board.
+-- Brings the board up to now: the bundles firm at the board's place, the whey in the bucket ages (TP Core's FluidAgeing,
+-- the whey kind), then the whey dropped since runs in, as much as it holds, and takes the bucket's age. Returns the board.
 function M.updateBoard(station, now)
     now = now or getGameTime():getWorldAgeHours()
     local board = M.boardOf(station)
     local container = station:getFluidContainer()
     M.fitBoard(container)
+    local place, fire = Fire.placeOf(station)
+    for _, record in ipairs(board.bundles) do M.updateFirm(record, now, place, fire, station) end
     FluidAgeing.look(station, now)
     local ml = M.boardDrip(board, now)
     if container and ml > 0 then
@@ -126,11 +129,27 @@ end
 -- A carried bundle onto the board: its record moves over and the item goes. Returns true when it went on.
 function M.bundleOntoBoard(station, item, now)
     local board = M.updateBoard(station, now)
-    local record = item:getModData()[M.DRAIN_KEY]
+    local record = M.lookBundle(item, now)
     if not M.putOnBoard(board, record, now) then return false end
     local container = item:getContainer()
     if container then container:DoRemoveItem(item) end
     return true
+end
+
+-- One bundle off the board by its record (a piece list row's): back as it is, or unwrapped if it has drained. Returns
+-- true when it came off.
+function M.bundleOffBoard(station, inventory, now, record, unwrap)
+    local board = M.updateBoard(station, now)
+    for index, onBoard in ipairs(board.bundles) do
+        if onBoard == record then
+            if unwrap and M.drainHoursLeft(record, now) > 0 then return false end
+            table.remove(board.bundles, index)
+            local bundle = M.bundleOf(record, inventory, now)
+            if unwrap then M.unwrapCheese(bundle, inventory, now) end
+            return true
+        end
+    end
+    return false
 end
 
 -- The board's bundles back into the inventory as they are (drained only: unwrapped, their cheese and cloths instead).
