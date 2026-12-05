@@ -32,6 +32,7 @@ local Fire = require "TraditionalPreservationCore/Fire"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local PlaceKeeping = require "TraditionalPreservationCore/PlaceKeeping"
 local BrineBarrel = require "TraditionalPreservationCore/BrineBarrel"
+local Recipes = require "TraditionalPreservationCore/Recipes"
 
 M.BRINED_CHEESE = "TraditionalPreservationDairy.BrinedCheese"
 M.CHEESE_BRINE = "CheeseBrine"
@@ -478,3 +479,12 @@ M.CHEESE_KIND = BrineBarrel.kind({
     putBack = function(barrel, item, ledger) return M.putCheeseBack(barrel, item, ledger) end,
     look = look,
 })
+
+-- Vanilla's Make Pizza names Base.Cheese: Brined Cheese goes in it too (user, session 89), its cheese line widened
+-- before the game builds the recipe's item filter (TP Core's Recipes). Returns the lines changed.
+M.PIZZA_RECIPE = "Base.MakePizza"
+function M.applyPizzaCheese()
+    return Recipes.addItems(M.PIZZA_RECIPE, { ["Base.Cheese"] = { M.BRINED_CHEESE } }, "TPD")
+end
+Events.OnInitWorld.Add(M.applyPizzaCheese)
+

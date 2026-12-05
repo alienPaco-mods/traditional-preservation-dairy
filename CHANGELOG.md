@@ -1,5 +1,9 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.46
+- Vanilla's **Make Pizza** takes Brined Cheese as its cheese (user, session 89): the recipe's Base.Cheese line widened
+  at load (TP Core's `Recipes.addItems`, as Fish & Meat's Potted Meat takes Dairy's Clarified Butter).
+
 ## 0.0.45
 - **The brined cheese** (user, session 89; ROADMAP section 4, "Brined cheese, agreed"; mock
   `WIP/TPCore/art/brined_cheese_mock.png`, icon B): modelled on feta, sirene, telemea and brynza, in TP Core's Brine
