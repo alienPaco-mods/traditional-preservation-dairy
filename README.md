@@ -218,6 +218,8 @@ The wrap goes on the moment the milk crosses 45 C, not at the next ten-minute re
 
 While the grid is on any room is 22 C in every month: 2.0 + 6.5 hours.
 
+The long jobs, one started on the first of each month (the same report): a **salted stomach** is usable soonest with nothing lost when hung under an open roof in March (59 days) or in an aired room in March and April (75 and 59); from November to February a roof takes 81 to 132 days, still sound; from May to September flies, damp and the muggy season take a third to most of its keeping, and a July stomach in the open or under a roof rots in 10 days; a basement takes 83 to 138 days in any month and loses nothing. A **barrel of brined cheese** ripens in a basement in any month, in 55 days (July, August) to 144 (December), never too warm; indoors it is ripe in 31 to 39 days from May, June or August but a July barrel spoils on day 11 (under an open roof on day 9), and one sealed from October to February waits for spring (140 to 213 days).
+
 The crock's first stage takes 24 hours by an indoor fire in any month, about 32 hours in a powered room, about 2 days indoors in summer, 4 to 5 in a basement from July to October (9 in November). A January crock takes about 7 days by a porch fire, 17 by a campfire, a month in a basement, and about 77 days in an unheated room, most of them paused below freezing.
 
 ## Skills

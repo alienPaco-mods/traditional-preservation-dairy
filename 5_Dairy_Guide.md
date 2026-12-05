@@ -185,7 +185,7 @@ Rennet comes from the fourth stomach of a calf or a lamb still on milk. One stom
 - **Strength** is the animal's age: full up to 60 days old, falling to a third at 180. The tooltip shows it.
 - **Slices.** A dried calf stomach is 10 slices, a lamb's 3.
 - **Dose.** At full strength **20 ml sets a full 60 L vat**, so one calf stomach sets about 3,000 L of milk.
-- **Drying** runs at full speed from 15 C in moving air, slower in a shut room. Flies, rain on an open frame and a muggy season can spoil a stomach in its first days; above 35 C the rennet weakens.
+- **Drying** runs at full speed from 15 C in moving air, slower in a shut room. Flies, rain on an open frame and a muggy season can spoil a stomach in its first days, so hang it in the cold half of the year or in a basement (chapter 13); above 35 C the rennet weakens.
 - **Brine** is made with Core's **Stir In Salt**.
 
 > *Margin note:* a calf's stomach curdles its mother's milk so that it stays long enough to be digested. Weaning swaps that enzyme for another, which is why only the young animal's stomach will do, and why the strength falls with its age.
@@ -318,6 +318,8 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 | **Fermenting kefir** | May to October indoors; June to November in a basement | June to August | December to April | Indoors, windows shut | 24 hours |
 | **Keeping raw milk** | All year | January to March | | A basement | Sours in 6 to 7 days |
 | **Keeping butter** | All year | November to March | | A basement | About two months |
+| **Drying a stomach** | October to April | March, April | May to September: flies and damp take a third or more of its keeping; a July stomach rots in 10 days | Under an open roof, or an aired room | About 60 days to usable |
+| **Ripening brined cheese** | All year in a basement | June to September | Upstairs in high summer: a July barrel spoils in 11 days | A basement | 55 to 60 days |
 
 **Any month, by an indoor fire or on the grid:**
 
@@ -327,7 +329,7 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 | By banked embers indoors, 24 C | 2.1 + 6.2 hours | | 24 hours |
 | A powered room, 22 C | 2.0 + 6.5 hours | About 32 hours | 24 hours |
 
-The cheese's long jobs go by temperature (chapters 8 and 11): a stomach dries by the air where its frame stands, and a barrel ripens best in a basement, which never reaches the 25 C that spoils it.
+**A basement in any month:** a stomach dries there in 83 to 138 days with nothing lost, and a barrel ripens in 55 days (started in July) to 144 (started in December), never too warm. A stomach hung under a roof in winter takes 100 to 130 days, but comes down sound.
 
 > *Margin note:* a cellar runs a month behind the weather. It still holds the autumn's warmth in December and January, so a pot sets in the basement after it has stopped setting upstairs.
 

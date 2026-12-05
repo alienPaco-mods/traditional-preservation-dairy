@@ -33,6 +33,15 @@ local START_HOUR = 18   -- the evening milking, set overnight as it traditionall
 local POUR_C = 85
 local KEFIR_MILK_C = 20   -- kefir milk goes in at room heat: only its place matters
 local GIVE_UP_HOURS = 72
+-- The long jobs: a salted stomach on a Drying Frame and a barrel of brined cheese, one started each month at each
+-- place, looked at once an hour. A rainy day rains RAIN_HOURS from noon, as Fish & Meat's report has it.
+local RAIN_HOURS = 6
+local STOMACH_PLACES = { "Open", "Covered", "AiredRoom", "Sheltered", "Basement" }
+local STOMACH_COLUMNS = "Open air | Under an open roof | Aired room | Indoors | Basement |"
+local STOMACH_GIVE_UP_DAYS = 240
+local CHEESE_PLACES = { "Covered", "AiredRoom", "Sheltered", "Basement" }
+local CHEESE_COLUMNS = "Under an open roof | Aired room | Indoors | Basement |"
+local CHEESE_GIVE_UP_DAYS = 360
 
 local function readDays(path)
     local days = {}
@@ -41,7 +50,8 @@ local function readDays(path)
         for field in line:gmatch("%S+") do table.insert(f, field) end
         -- Each month's forecast also holds the 10 days before it (offset below 0): skipped, so a month is 30 days.
         if #f >= 6 and tonumber(f[3]) >= 0 then
-            table.insert(days, { world = tonumber(f[1]), offset = tonumber(f[3]), month = tonumber(f[2]), low = tonumber(f[4]), mean = tonumber(f[5]), high = tonumber(f[6]) })
+            table.insert(days, { world = tonumber(f[1]), offset = tonumber(f[3]), month = tonumber(f[2]), low = tonumber(f[4]), mean = tonumber(f[5]), high = tonumber(f[6]),
+                humidity = tonumber(f[8]), rainy = f[10] == "true" })
         end
     end
     return days
@@ -154,18 +164,67 @@ local function updateCrock(run)
     end
 end
 
+-- The stomach is the Drying Frame's own kind (its update, as the rack calls it); the cheese counts the ledger's
+-- ripening and too-warm hours as the barrel does.
+local stomachKind
+for _, kind in ipairs(require("TraditionalPreservationCore/Rack").kinds()) do
+    if kind.id == M.DRY_KIND then stomachKind = kind end
+end
+local Weather = require("TraditionalPreservationCore/Weather")
+local longRuns, longResults = {}, {}
+local function startLongRuns(month)
+    M.fillStomachLedger(ledger)
+    for _, place in ipairs(STOMACH_PLACES) do
+        local piece = { dried = 0, spoiled = 0, wet = 0, strength = 1, place = place, marks = {} }
+        for _, process in ipairs(M.DRY_PROCESSES) do piece.marks[process] = Weather.mark({}, ledger, process) end
+        table.insert(longRuns, { kind = "stomach", month = month, place = place, start = H.hours, piece = piece })
+    end
+    for _, place in ipairs(CHEESE_PLACES) do
+        table.insert(longRuns, { kind = "cheese", month = month, place = place, start = H.hours, ripen = 0, hot = 0,
+            marks = Weather.mark({}, ledger, "cheeseRipen"), hotMarks = Weather.mark({}, ledger, "cheeseHot") })
+    end
+end
+
+local function updateLongRun(run)
+    local days = (H.hours - run.start) / 24
+    local r = {}
+    if run.kind == "stomach" then
+        local piece = run.piece
+        stomachKind.update(piece, run.place, H.hours, nil, ledger)
+        local lost, rotten = M.stomachLost(piece)
+        if rotten then r.rotten = days
+        elseif piece.dried >= M.USABLE_HOURS and not run.usable then
+            run.usable, run.usableLost = days, lost
+        end
+        if piece.dried >= M.FULL_HOURS then r.usable, r.lost, r.full, r.strength = run.usable, run.usableLost, days, piece.strength end
+        if days >= STOMACH_GIVE_UP_DAYS then r.usable, r.lost, r.strength, r.gaveUp = run.usable, run.usableLost, piece.strength, true end
+    else
+        run.ripen = run.ripen + Weather.catchUp(run.marks, ledger, "cheeseRipen", run.place)
+        run.hot = run.hot + Weather.catchUp(run.hotMarks, ledger, "cheeseHot", run.place)
+        if run.hot >= M.CHEESE_HOT_HOURS then r.spoiled = days
+        elseif run.ripen >= M.CHEESE_RIPEN_HOURS then r.ripe, r.hot = days, run.hot
+        elseif days >= CHEESE_GIVE_UP_DAYS then r.gaveUp = true end
+    end
+    if next(r) then
+        run.finished = true
+        longResults[run.month .. run.place .. run.kind] = r
+    end
+end
+
 local started = {}
 for _, day in ipairs(days) do
     for hour = 0, 23 do
         if hour == START_HOUR and not started[day.month] then
             started[day.month] = true
             startRuns(day.month)
+            startLongRuns(day.month)
         end
         for step = 1, STEPS_PER_HOUR do
             H.setHours(H.hours + 1 / STEPS_PER_HOUR)
             local temperature = temperatureAt(day, hour + step / STEPS_PER_HOUR)
             M.recordWeather(ledger, history, H.hours, temperature)
             M.recordWeather(gridLedger, gridHistory, H.hours, temperature)
+            M.recordStomachWeather(ledger, H.hours, day.humidity, day.rainy and hour >= 12 and hour < 12 + RAIN_HOURS)
             for _, run in ipairs(runs) do
                 if not run.finished then
                     if run.kind == "crock" then updateCrock(run)
@@ -173,6 +232,9 @@ for _, day in ipairs(days) do
                     else updatePot(run) end
                 end
             end
+        end
+        for _, run in ipairs(longRuns) do
+            if not run.finished then updateLongRun(run) end
         end
     end
 end
@@ -247,6 +309,49 @@ for month = 1, 12 do
     for _, place in ipairs(PLACES) do
         local ready = get(month, place, "kefir", "ready")
         table.insert(cells, ready and string.format("%s / %d", hoursText(ready), get(month, place, "kefir", "grains")) or "-")
+    end
+    print(string.format("| %s | %s |", MONTHS[month], table.concat(cells, " | ")))
+end
+
+print("")
+print(string.format("Salted stomach hung on a Drying Frame on the first of the month: days until usable (%d days at full speed),",
+    M.USABLE_HOURS / 24))
+print(string.format("days until fully dry (%d), the share of its keeping lost by then, and its rennet strength kept if under 100%%.", M.FULL_HOURS / 24))
+print(string.format("'rots N' means flies, rain or a muggy season spoiled it on day N; '-' not usable after %d days.", STOMACH_GIVE_UP_DAYS))
+print("| Month | " .. STOMACH_COLUMNS)
+print("|---|---|---|---|---|---|")
+for month = 1, 12 do
+    local cells = {}
+    for _, place in ipairs(STOMACH_PLACES) do
+        local r = longResults[month .. place .. "stomach"] or {}
+        local cell
+        if r.rotten then cell = string.format("rots %.0f", r.rotten)
+        elseif not r.usable then cell = "-"
+        else
+            cell = string.format("%.0f / %s", r.usable, r.full and string.format("%.0f", r.full) or "-")
+            if (r.lost or 0) >= 0.005 then cell = cell .. string.format(", %.0f%% lost", r.lost * 100) end
+            if (r.strength or 1) < 0.995 then cell = cell .. string.format(", strength %.0f%%", r.strength * 100) end
+        end
+        table.insert(cells, cell)
+    end
+    print(string.format("| %s | %s |", MONTHS[month], table.concat(cells, " | ")))
+end
+
+print("")
+print(string.format("Brined cheese salted and sealed on the first of the month, right brine, no old brine: days until ripe (%d at 12 C)",
+    M.CHEESE_RIPEN_HOURS / 24))
+print(string.format("and the hours above %d C by then (%d spoil the barrel). 'spoils N': too warm on day N; '-' not ripe after %d days.",
+    M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS, CHEESE_GIVE_UP_DAYS))
+print("| Month | " .. CHEESE_COLUMNS)
+print("|---|---|---|---|---|")
+for month = 1, 12 do
+    local cells = {}
+    for _, place in ipairs(CHEESE_PLACES) do
+        local r = longResults[month .. place .. "cheese"] or {}
+        local cell = "-"
+        if r.spoiled then cell = string.format("spoils %.0f", r.spoiled)
+        elseif r.ripe then cell = string.format("%.0f / %.0f h", r.ripe, r.hot) end
+        table.insert(cells, cell)
     end
     print(string.format("| %s | %s |", MONTHS[month], table.concat(cells, " | ")))
 end
