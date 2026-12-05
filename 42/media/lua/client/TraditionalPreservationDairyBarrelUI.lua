@@ -11,8 +11,8 @@ local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 
 local M = TraditionalPreservationDairy
 local say = UI.say
-local KEY = "IGUI_TraditionalPreservationDairy_Barrel"
-local MENU = "ContextMenu_TraditionalPreservationDairy_Barrel"
+local KEY = "IGUI_TraditionalPreservationDairy_"
+local MENU = "ContextMenu_TraditionalPreservationDairy_"
 local CURD_ICON = "media/textures/Item_FirmCurd.png"
 local CHEESE_ICON = "media/textures/Item_BrinedCheese.png"
 local PATTERN = "media/textures/TPCell_Cheese.png"
@@ -20,13 +20,13 @@ local LOAD_COLOUR, SPOILED_COLOUR = { 0.82, 0.8, 0.7 }, { 0.35, 0.31, 0.24 }
 local RIGHT_COLOUR, WRONG_COLOUR = { 0.8, 0.8, 0.65 }, { 0.86, 0.35, 0.27 }
 
 local REFUSALS = {
-    Sealed = KEY .. "Sealed", Pressed = KEY .. "Pressed", Full = KEY .. "Full", TooFew = KEY .. "TooFew",
-    NoBrine = KEY .. "NoBrine", NoSalt = KEY .. "NoSalt", NoCloth = "IGUI_TraditionalPreservationCore_BarrelNoCloth",
-    NoBoard = KEY .. "NoBoard", NoStone = "IGUI_TraditionalPreservationCore_BarrelNoStone", NoneCarried = KEY .. "NoneCarried",
+    Sealed = KEY .. "BarrelSealed", Pressed = KEY .. "BarrelPressed", Full = KEY .. "BarrelFull", TooFew = KEY .. "BarrelTooFew",
+    NoBrine = KEY .. "BarrelNoBrine", NoSalt = KEY .. "BarrelNoSalt", NoCloth = "IGUI_TraditionalPreservationCore_BarrelNoCloth",
+    NoBoard = KEY .. "BarrelNoBoard", NoStone = "IGUI_TraditionalPreservationCore_BarrelNoStone", NoneCarried = KEY .. "BarrelNoneCarried",
     NotReady = "IGUI_TraditionalPreservationCore_BarrelNotReady", Mouldy = "IGUI_TraditionalPreservationCore_BarrelMouldy",
-    Covered = "IGUI_TraditionalPreservationCore_BarrelCovered", Stale = KEY .. "Stale",
-    NoContainer = "IGUI_TraditionalPreservationCore_BarrelNoContainer", NotBrine = KEY .. "NotBrine",
-    NotPressed = KEY .. "NotPressed", Fermenting = KEY .. "Ripening", NoStarterBrine = "IGUI_TraditionalPreservationCore_BarrelNoStarter",
+    Covered = "IGUI_TraditionalPreservationCore_BarrelCovered", Stale = KEY .. "BarrelStale",
+    NoContainer = "IGUI_TraditionalPreservationCore_BarrelNoContainer", NotBrine = KEY .. "BarrelNotBrine",
+    NotPressed = KEY .. "BarrelNotPressed", Fermenting = KEY .. "BarrelRipening", NoStarterBrine = "IGUI_TraditionalPreservationCore_BarrelNoStarter",
     HasStarter = "IGUI_TraditionalPreservationCore_BarrelNoStarter", Drawn = "IGUI_TraditionalPreservationCore_BarrelNoStarter",
 }
 
@@ -37,18 +37,18 @@ local function refusalText(refusal, barrel)
 end
 
 BrineBarrelUI.words({
-    unpack = MENU .. "Unpack", compress = MENU .. "Seal", unsealLid = MENU .. "LiftLid",
-    stage = KEY .. "Stage", help = KEY .. "Help", note = KEY .. "Note",
-    compressHelp = KEY .. "SealHelp", unpackHelp = KEY .. "UnpackHelp", unsealHelp = KEY .. "LiftLidHelp",
-    brineOverHeads = KEY .. "BrineOverCheese", noteDrag = KEY .. "NoteDrag", lore = KEY .. "Lore",
-    infoContents = "IGUI_TraditionalPreservationCore_BarrelInfoContents", infoWork = KEY .. "InfoRipening",
-    putBackHelp = KEY .. "PutBackHelp", pourHelp = KEY .. "PourHelp", mixHelp = KEY .. "MixHelp",
+    unpack = MENU .. "BarrelUnpack", compress = MENU .. "BarrelSeal", unsealLid = MENU .. "BarrelLiftLid",
+    stage = KEY .. "BarrelStage", help = KEY .. "BarrelHelp", note = KEY .. "BarrelNote",
+    compressHelp = KEY .. "BarrelSealHelp", unpackHelp = KEY .. "BarrelUnpackHelp", unsealHelp = KEY .. "BarrelLiftLidHelp",
+    brineOverHeads = KEY .. "BarrelBrineOverCheese", noteDrag = KEY .. "BarrelNoteDrag", lore = KEY .. "BarrelLore",
+    infoContents = "IGUI_TraditionalPreservationCore_BarrelInfoContents", infoWork = KEY .. "BarrelInfoRipening",
+    putBackHelp = KEY .. "BarrelPutBackHelp", pourHelp = KEY .. "BarrelPourHelp", mixHelp = KEY .. "BarrelMixHelp",
     refusal = refusalText,
 }, M.CHEESE_KIND.id)
 
 -- What it packs: Firm Curd.
 local function packs(barrel)
-    return { { label = MENU .. "PackCurd", fullType = M.FIRM_CURD, icon = CURD_ICON, refusal = M.cheesePackRefusal(barrel),
+    return { { label = MENU .. "BarrelPackCurd", fullType = M.FIRM_CURD, icon = CURD_ICON, refusal = M.cheesePackRefusal(barrel),
         room = M.CHEESE_MOST - M.cheeseOccupied(barrel) } }
 end
 
@@ -60,7 +60,7 @@ local function piecesIn(barrel)
 end
 
 local function contentsText(barrel)
-    return say(KEY .. (barrel.pieces and "ContentsCheese" or "ContentsCurd"), piecesIn(barrel))
+    return say(KEY .. (barrel.pieces and "BarrelContentsCheese" or "BarrelContentsCurd"), piecesIn(barrel))
 end
 
 -- The brine's strength in the cheese's words, and its colour: the tank's line under its amount.
@@ -74,102 +74,102 @@ local function strength(barrel)
         local turns = M.brineTurnsIn(barrel)
         local text
         if turns == 0 then
-            text = say(KEY .. "StrengthTurned", percent, getText("Fluid_Name_CheeseBrine"))
+            text = say(KEY .. "BarrelStrengthTurned", percent, getText("Fluid_Name_CheeseBrine"))
         elseif turns then
-            text = say(KEY .. "StrengthTurnsIn", percent, string.format("%.0f", math.max(math.ceil(turns / 24), 1)))
+            text = say(KEY .. "BarrelStrengthTurnsIn", percent, string.format("%.0f", math.max(math.ceil(turns / 24), 1)))
         else
-            text = say(KEY .. "StrengthTurnsRipe", percent, string.format("%.0f", M.BRINE_AGED_HOURS / 24))
+            text = say(KEY .. "BarrelStrengthTurnsRipe", percent, string.format("%.0f", M.BRINE_AGED_HOURS / 24))
         end
         return text, band == "Right" and RIGHT_COLOUR or WRONG_COLOUR
     end
-    return say(KEY .. "Strength" .. band, string.format("%.0f%%", value * 2.6)), band == "Right" and RIGHT_COLOUR or WRONG_COLOUR
+    return say(KEY .. "BarrelStrength" .. band, string.format("%.0f%%", value * 2.6)), band == "Right" and RIGHT_COLOUR or WRONG_COLOUR
 end
 
 -- The band: empty, packing (brine too weak or too strong first), too warm, stalled, ripening, ready, spoiled, brine.
 local function band(barrel, status)
     local stage = status.stage
     if stage == BrineBarrel.EMPTY then
-        return getText(KEY .. "StageEmpty"), say(KEY .. "BandEmpty", M.CHEESE_LEAST, M.CHEESE_MOST), InfoWindow.BAND_IDLE
+        return getText(KEY .. "BarrelStageEmpty"), say(KEY .. "BarrelBandEmpty", M.CHEESE_LEAST, M.CHEESE_MOST), InfoWindow.BAND_IDLE
     elseif stage == BrineBarrel.PACKING then
         local pieces = M.cheesePieces(barrel)
         if (barrel.brine or 0) > 0 and M.brineBand(BrineBarrel.strength(barrel)) ~= "Right" then
-            return getText(KEY .. "StagePacking"), getText(KEY .. "BandBrine" .. M.brineBand(BrineBarrel.strength(barrel))),
+            return getText(KEY .. "BarrelStagePacking"), getText(KEY .. "BarrelBandBrine" .. M.brineBand(BrineBarrel.strength(barrel))),
                 InfoWindow.BAND_AT_RISK
         end
         local need = BrineBarrel.brineNeeded(barrel) - (barrel.brine or 0)
         local text
         if pieces < M.CHEESE_LEAST then
-            text = say(KEY .. "BandPackingFew", pieces, M.CHEESE_LEAST)
+            text = say(KEY .. "BarrelBandPackingFew", pieces, M.CHEESE_LEAST)
         elseif need > 1e-6 then
-            text = say(KEY .. "BandPackingBrine", pieces, string.format("%.1f", need))
+            text = say(KEY .. "BarrelBandPackingBrine", pieces, string.format("%.1f", need))
         else
-            text = say(KEY .. "BandPacking", pieces, BrineBarrel.saltNeeded(barrel))
+            text = say(KEY .. "BarrelBandPacking", pieces, BrineBarrel.saltNeeded(barrel))
         end
-        if (barrel.oldBrine or 0) > 0 then text = text .. say(KEY .. "BandOldBrine", UI.percent(M.oldBrineSpeed(barrel) - 1)) end
-        return getText(KEY .. "StagePacking"), text, InfoWindow.BAND_WAITING
+        if (barrel.oldBrine or 0) > 0 then text = text .. say(KEY .. "BarrelBandOldBrine", UI.percent(M.oldBrineSpeed(barrel) - 1)) end
+        return getText(KEY .. "BarrelStagePacking"), text, InfoWindow.BAND_WAITING
     elseif stage == BrineBarrel.SPOILED then
-        return getText(KEY .. "StageSpoiled"), getText(KEY .. "BandSpoiled" .. (barrel.spoiledBy or "Old")), InfoWindow.BAND_AT_RISK
+        return getText(KEY .. "BarrelStageSpoiled"), getText(KEY .. "BarrelBandSpoiled" .. (barrel.spoiledBy or "Old")), InfoWindow.BAND_AT_RISK
     elseif stage == BrineBarrel.BRINE then
         if barrel.brineSpoiled then
-            return getText(KEY .. "StageBrine"), say(KEY .. "BandBrineMouldy", string.format("%.1f", status.brine)), InfoWindow.BAND_AT_RISK
+            return getText(KEY .. "BarrelStageBrine"), say(KEY .. "BarrelBandBrineMouldy", string.format("%.1f", status.brine)), InfoWindow.BAND_AT_RISK
         end
-        return getText(KEY .. "StageBrine"), say(KEY .. "BandBrineOnly", string.format("%.1f", status.brine)), InfoWindow.BAND_WAITING
+        return getText(KEY .. "BarrelStageBrine"), say(KEY .. "BarrelBandBrineOnly", string.format("%.1f", status.brine)), InfoWindow.BAND_WAITING
     elseif stage == BrineBarrel.READY then
         if M.cheesePieces(barrel) > 0 then
             local need = BrineBarrel.brineNeeded(barrel) - (barrel.brine or 0)
-            local text = need > 1e-6 and say(KEY .. "BandTopUpBrine", M.cheesePieces(barrel), string.format("%.1f", need))
-                or say(KEY .. "BandTopUp", M.cheesePieces(barrel), BrineBarrel.saltNeeded(barrel))
-            return getText(KEY .. "StageReady"), text, InfoWindow.BAND_WAITING
+            local text = need > 1e-6 and say(KEY .. "BarrelBandTopUpBrine", M.cheesePieces(barrel), string.format("%.1f", need))
+                or say(KEY .. "BarrelBandTopUp", M.cheesePieces(barrel), BrineBarrel.saltNeeded(barrel))
+            return getText(KEY .. "BarrelStageReady"), text, InfoWindow.BAND_WAITING
         end
         if status.ripening and M.cheeseLeft(barrel) == 0 then
             -- Nothing ripe yet: the barrel ripens, as a batch did.
             if status.temperature > M.CHEESE_HOT_C then
-                return getText(KEY .. "BandTooWarm"), say(KEY .. "BandTooWarmText", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C,
+                return getText(KEY .. "BarrelBandTooWarm"), say(KEY .. "BarrelBandTooWarmText", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C,
                     M.CHEESE_HOT_HOURS), InfoWindow.BAND_AT_RISK
             end
             if barrel.band == "Weak" then
-                return getText(KEY .. "StageFermenting"), getText(KEY .. "BandWeakRipening"), InfoWindow.BAND_AT_RISK
+                return getText(KEY .. "BarrelStageFermenting"), getText(KEY .. "BarrelBandWeakRipening"), InfoWindow.BAND_AT_RISK
             end
             if not status.ripenHoursLeft then
-                return getText(KEY .. "StageFermenting"), getText(KEY .. "BandStalled"), InfoWindow.BAND_WAITING
+                return getText(KEY .. "BarrelStageFermenting"), getText(KEY .. "BarrelBandStalled"), InfoWindow.BAND_WAITING
             end
-            local text = say(KEY .. "BandRipening", UI.durationText(status.ripenHoursLeft))
-            if (barrel.speed or 1) > 1 then text = text .. say(KEY .. "BandOldBrine", UI.percent(barrel.speed - 1)) end
-            return getText(KEY .. "StageFermenting"), text, InfoWindow.BAND_WORKING
+            local text = say(KEY .. "BarrelBandRipening", UI.durationText(status.ripenHoursLeft))
+            if (barrel.speed or 1) > 1 then text = text .. say(KEY .. "BarrelBandOldBrine", UI.percent(barrel.speed - 1)) end
+            return getText(KEY .. "BarrelStageFermenting"), text, InfoWindow.BAND_WORKING
         end
         if status.ripening then
             if status.temperature > M.CHEESE_HOT_C then
-                return getText(KEY .. "BandTooWarm"), say(KEY .. "BandTooWarmText", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C,
+                return getText(KEY .. "BarrelBandTooWarm"), say(KEY .. "BarrelBandTooWarmText", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C,
                     M.CHEESE_HOT_HOURS), InfoWindow.BAND_AT_RISK
             end
-            local when = status.ripenHoursLeft and UI.durationText(status.ripenHoursLeft) or getText(KEY .. "BandStalled")
-            return getText(KEY .. "StageReady"), say(KEY .. "BandReadyRipening", M.cheeseLeft(barrel), status.ripening, when), InfoWindow.BAND_WORKING
+            local when = status.ripenHoursLeft and UI.durationText(status.ripenHoursLeft) or getText(KEY .. "BarrelBandStalled")
+            return getText(KEY .. "BarrelStageReady"), say(KEY .. "BarrelBandReadyRipening", M.cheeseLeft(barrel), status.ripening, when), InfoWindow.BAND_WORKING
         end
-        local text = status.daysLeft and say(KEY .. "BandReady", string.format("%.0f", status.daysLeft)) or getText(KEY .. "KeepsFrozen")
-        return getText(KEY .. "StageReady"), text, InfoWindow.BAND_WORKING
+        local text = status.daysLeft and say(KEY .. "BarrelBandReady", string.format("%.0f", status.daysLeft)) or getText(KEY .. "BarrelKeepsFrozen")
+        return getText(KEY .. "BarrelStageReady"), text, InfoWindow.BAND_WORKING
     end
     if status.temperature > M.CHEESE_HOT_C then
-        return getText(KEY .. "BandTooWarm"), say(KEY .. "BandTooWarmText", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS),
+        return getText(KEY .. "BarrelBandTooWarm"), say(KEY .. "BarrelBandTooWarmText", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS),
             InfoWindow.BAND_AT_RISK
     end
     if barrel.band == "Weak" then
-        return getText(KEY .. "StageFermenting"), getText(KEY .. "BandWeakRipening"), InfoWindow.BAND_AT_RISK
+        return getText(KEY .. "BarrelStageFermenting"), getText(KEY .. "BarrelBandWeakRipening"), InfoWindow.BAND_AT_RISK
     end
     if not status.hoursLeft then
-        return getText(KEY .. "StageFermenting"), getText(KEY .. "BandStalled"), InfoWindow.BAND_WAITING
+        return getText(KEY .. "BarrelStageFermenting"), getText(KEY .. "BarrelBandStalled"), InfoWindow.BAND_WAITING
     end
-    return getText(KEY .. "StageFermenting"), say(KEY .. "BandRipening", UI.durationText(status.hoursLeft)), InfoWindow.BAND_WORKING
+    return getText(KEY .. "BarrelStageFermenting"), say(KEY .. "BarrelBandRipening", UI.durationText(status.hoursLeft)), InfoWindow.BAND_WORKING
 end
 
 -- The Station block's rows while it ripens: its speed and the hours too warm.
 local function rows(status)
     if status.ripening then
-        return { { KEY .. "InfoSpeed", UI.percent(status.ripenRate or 0) },
-            { KEY .. "InfoTooWarm", say(KEY .. "InfoTooWarmValue", string.format("%.0f", status.hotHours or 0), M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS) } }
+        return { { KEY .. "BarrelInfoSpeed", UI.percent(status.ripenRate or 0) },
+            { KEY .. "BarrelInfoTooWarm", say(KEY .. "BarrelInfoTooWarmValue", string.format("%.0f", status.hotHours or 0), M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS) } }
     end
     if status.stage ~= BrineBarrel.FERMENTING then return {} end
-    return { { KEY .. "InfoSpeed", UI.percent(status.rate) },
-        { KEY .. "InfoTooWarm", say(KEY .. "InfoTooWarmValue", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS) } }
+    return { { KEY .. "BarrelInfoSpeed", UI.percent(status.rate) },
+        { KEY .. "BarrelInfoTooWarm", say(KEY .. "BarrelInfoTooWarmValue", string.format("%.0f", status.hotHours), M.CHEESE_HOT_C, M.CHEESE_HOT_HOURS) } }
 end
 
 local function cellsShare(pieces)
@@ -201,11 +201,11 @@ local function judgeDrop(barrel, items)
     local Holds = require "TraditionalPreservationCore/Holds"
     judged.cells = Holds.filledCells({ share = cellsShare(pieces) }) - Holds.filledCells({ share = cellsShare(M.cheeseOccupied(barrel)) })
     if #judged.take > 0 then
-        table.insert(judged.lines, say(KEY .. "DropPack", #judged.take))
+        table.insert(judged.lines, say(KEY .. "BarrelDropPack", #judged.take))
         judged.pattern = PATTERN
     end
     if refusal then
-        local words = { FreshCheese = KEY .. "DropFreshCheese", NotCurd = KEY .. "DropNotCurd", Rotten = KEY .. "DropRotten" }
+        local words = { FreshCheese = KEY .. "BarrelDropFreshCheese", NotCurd = KEY .. "BarrelDropNotCurd", Rotten = KEY .. "BarrelDropRotten" }
         judged.refused = words[refusal] and getText(words[refusal]) or refusalText(refusal, barrel)
         if #judged.take == 0 then judged.lines = { judged.refused } end
     end
@@ -232,9 +232,9 @@ local function judgePutBack(barrel, items)
         table.insert(judged.take, item)
     end
     if barrel.brineSpoiled then judged.take, refusal = {}, "Mouldy" end
-    if #judged.take > 0 then table.insert(judged.lines, say(KEY .. "DropPutBack", #judged.take, room)) end
+    if #judged.take > 0 then table.insert(judged.lines, say(KEY .. "BarrelDropPutBack", #judged.take, room)) end
     if refusal then
-        judged.refused = refusal == "NotCheese" and getText(KEY .. "DropNotCheese") or refusalText(refusal, barrel)
+        judged.refused = refusal == "NotCheese" and getText(KEY .. "BarrelDropNotCheese") or refusalText(refusal, barrel)
         if #judged.take == 0 then judged.lines = { judged.refused } end
     end
     return judged
@@ -248,31 +248,31 @@ local function holding(barrel, drop)
         colour = LOAD_COLOUR, parts = { { pattern = PATTERN, weight = 1 } },
         drop = (stage == BrineBarrel.EMPTY or stage == BrineBarrel.PACKING or stage == BrineBarrel.READY or stage == BrineBarrel.BRINE) and drop or nil }
     if stage == BrineBarrel.BRINE then
-        cells.amount, cells.state, cells.parts = getText(KEY .. "Nothing"), getText(KEY .. "HoldsBrineOnly"), nil
+        cells.amount, cells.state, cells.parts = getText(KEY .. "BarrelNothing"), getText(KEY .. "BarrelHoldsBrineOnly"), nil
         return cells
     end
     if stage == BrineBarrel.EMPTY or stage == BrineBarrel.PACKING then
-        cells.amount, cells.state = say(KEY .. "HoldsCurdOf", pieces, M.CHEESE_MOST), getText(KEY .. "HoldsFirmCurd")
+        cells.amount, cells.state = say(KEY .. "BarrelHoldsCurdOf", pieces, M.CHEESE_MOST), getText(KEY .. "BarrelHoldsFirmCurd")
     elseif stage == BrineBarrel.SPOILED then
-        cells.amount = say(KEY .. "HoldsPieces", pieces)
-        cells.state, cells.stateColour = getText(KEY .. "HoldsSpoiled"), WRONG_COLOUR
+        cells.amount = say(KEY .. "BarrelHoldsPieces", pieces)
+        cells.state, cells.stateColour = getText(KEY .. "BarrelHoldsSpoiled"), WRONG_COLOUR
         cells.parts, cells.colour = nil, SPOILED_COLOUR
     else
-        cells.amount = say(KEY .. "HoldsPieces", pieces)
-        cells.state = getText(KEY .. ((stage == BrineBarrel.READY and M.cheeseLeft(barrel) > 0) and "HoldsBrined" or "HoldsRipening"))
+        cells.amount = say(KEY .. "BarrelHoldsPieces", pieces)
+        cells.state = getText(KEY .. ((stage == BrineBarrel.READY and M.cheeseLeft(barrel) > 0) and "BarrelHoldsBrined" or "BarrelHoldsRipening"))
         if stage == BrineBarrel.READY and M.cheeseLeft(barrel) > 0 and (M.cheeseRipening(barrel) > 0 or M.cheesePieces(barrel) > 0) then
-            cells.state = say(KEY .. "HoldsMixed", M.cheeseLeft(barrel), M.cheeseRipening(barrel) + M.cheesePieces(barrel))
+            cells.state = say(KEY .. "BarrelHoldsMixed", M.cheeseLeft(barrel), M.cheeseRipening(barrel) + M.cheesePieces(barrel))
         end
-        if barrel.band == "Strong" then cells.under, cells.underColour = getText(KEY .. "HoldsSalty"), WRONG_COLOUR end
+        if barrel.band == "Strong" then cells.under, cells.underColour = getText(KEY .. "BarrelHoldsSalty"), WRONG_COLOUR end
     end
     return cells
 end
 
 -- The Working bar while it ripens: slow when too warm or stalled, at risk when the brine is too weak.
 local function bar(barrel, status)
-    local text = (barrel.speed or 1) > 1 and say(KEY .. "BarTextOld", UI.percent(status.progress), UI.percent(status.rate), UI.percent(barrel.speed - 1))
-        or say(KEY .. "BarText", UI.percent(status.progress), UI.percent(status.rate))
-    return KEY .. "InfoRipening", text,
+    local text = (barrel.speed or 1) > 1 and say(KEY .. "BarrelBarTextOld", UI.percent(status.progress), UI.percent(status.rate), UI.percent(barrel.speed - 1))
+        or say(KEY .. "BarrelBarText", UI.percent(status.progress), UI.percent(status.rate))
+    return KEY .. "BarrelInfoRipening", text,
         status.temperature > M.CHEESE_HOT_C or not status.hoursLeft or barrel.band == "Weak"
 end
 
