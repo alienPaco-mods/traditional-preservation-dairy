@@ -1,5 +1,13 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.48
+- **Milk on the floor sets its cream and shows it** (user, session 92: a bucket of milk put down on the basement floor
+  showed no *Cream rising* line). The engine moves a placed item's fluid onto its world item, so the cream, kefir frost
+  and steeping rennet read the item's fluid through TP Core's `Container.of`: the cream's look, forecast and skim, its
+  menu and tooltip, Transfer's look before a pick-up, kefir's frost look and steeping rennet's look, forecast and
+  tooltip. Before, a container on the floor was skipped until picked up (its time there counted at its last place).
+  test_cream: a bucket on the floor. Needs Core 0.1.95.
+
 ## 0.0.47
 - **The pressed hard cheese** (user, session 91; ROADMAP section 4, "Pressed hard cheese"; mock
   `WIP/TPCore/art/cheese_press_mock.png`). README section 21.

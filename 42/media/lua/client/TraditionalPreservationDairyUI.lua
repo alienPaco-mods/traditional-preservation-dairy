@@ -12,6 +12,7 @@ require "TimedActions/TPKefirGrains"
 require "TimedActions/TPSkimCream"
 local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local UI = require "TraditionalPreservationCore/UI"
+local Container = require "TraditionalPreservationCore/Container"
 local Cauldron = require "TraditionalPreservationCore/Cauldron"
 local Fire = require "TraditionalPreservationCore/Fire"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
@@ -1613,7 +1614,7 @@ Events.OnFillInventoryObjectContextMenu.Add(onFillInventoryMenu)
 local function onFillCreamMenu(playerNum, context, items)
     -- Raw milk setting its cream, or the cream a smaller container left on its skim.
     local source = UI.firstSelected(items, function(item)
-        local container = item:getFluidContainer()
+        local container = Container.of(item)
         return M.wholeMilkIn(container) ~= nil or M.creamRestIn(container) ~= nil
     end)
     if not source then return end
@@ -1625,7 +1626,7 @@ Events.OnFillInventoryObjectContextMenu.Add(onFillCreamMenu)
 
 -- The tooltip of a container of raw milk: its cream rising, or risen and how much.
 ItemTooltip.add(function(item)
-    if not item.getFluidContainer or not item:getFluidContainer() or not KeepingTooltip.shown() then return nil end
+    if not item.getFluidContainer or not Container.of(item) or not KeepingTooltip.shown() then return nil end
     local forecast = M.creamForecast(item)
     if not forecast then return nil end
     if not forecast.risen then return creamRisingText(forecast) end
@@ -1696,7 +1697,7 @@ Events.OnRefreshInventoryWindowContainers.Add(function(page, reason)
 end)
 
 Transfer.before(function(_, item)
-    if not item:getFluidContainer() then return end
+    if not Container.of(item) then return end
     local now = getGameTime():getWorldAgeHours()
     M.keepKefirFrost(item, now)
     M.creamLook(item, now)

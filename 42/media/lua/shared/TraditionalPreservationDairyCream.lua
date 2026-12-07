@@ -13,6 +13,7 @@ TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Weather = require "TraditionalPreservationCore/Weather"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+local Container = require "TraditionalPreservationCore/Container"
 
 M.CREAM_HOURS = 24
 M.CREAM_KEY = "tpdCream"       -- an item's record; never rename it once the mod is out
@@ -157,7 +158,7 @@ end
 -- out), starts again. Returns the record, or nil.
 function M.creamLook(item, now, place)
     local modData = item:getModData()
-    local found, total = M.wholeMilkIn(item:getFluidContainer())
+    local found, total = M.wholeMilkIn(Container.of(item))
     if not found then
         modData[M.CREAM_KEY] = nil
         return nil
@@ -176,7 +177,7 @@ function M.creamLook(item, now, place)
 end
 
 local function hasFluid(item)
-    return item:getFluidContainer() ~= nil
+    return Container.of(item) ~= nil
 end
 
 -- Brings every fluid item in an item container (and the bags inside it) up to now: what a player carries every ten
@@ -188,10 +189,10 @@ end
 
 -- What a container's cream reads now, read-only (a tooltip's): { risen, hoursLeft, share, litres } or nil.
 function M.creamForecast(item, now)
-    local rest = M.creamRestIn(item:getFluidContainer())
+    local rest = M.creamRestIn(Container.of(item))
     if rest then return { risen = true, hoursLeft = 0, rate = 1, litres = rest.litres, rest = true } end
     local record = item:getModData()[M.CREAM_KEY]
-    local found, total = M.wholeMilkIn(item:getFluidContainer())
+    local found, total = M.wholeMilkIn(Container.of(item))
     if not record or not found or math.abs((record.litres or 0) - total) > 0.001 then return nil end
     local copy = {}
     for k, v in pairs(record) do copy[k] = v end
@@ -240,7 +241,7 @@ function M.skimCream(source, target, now)
     now = now or getGameTime():getWorldAgeHours()
     local targetContainer = target:getFluidContainer()
     if not targetContainer or not targetContainer:isEmpty() or targetContainer:getCapacity() <= 0 then return nil, "NoRoom" end
-    local container = source:getFluidContainer()
+    local container = Container.of(source)
     local fluidAge = FluidAgeing.sourceFluidAge(source, now)
     local litres, creamFluid
     local rest = M.creamRestIn(container)

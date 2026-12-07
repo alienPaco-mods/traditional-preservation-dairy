@@ -15,6 +15,7 @@ TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Weather = require "TraditionalPreservationCore/Weather"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+local Container = require "TraditionalPreservationCore/Container"
 local ItemFluid = require "TraditionalPreservationCore/ItemFluid"
 local Brine = require "TraditionalPreservationCore/Brine"
 
@@ -208,7 +209,7 @@ end
 
 -- The steeping done: Liquid Rennet at the slices' strength, its age on the rennet kind from that strength.
 local function finishSteep(item, record, now, place)
-    local container = item:getFluidContainer()
+    local container = Container.of(item)
     local litres = amountOf(container, M.STEEPING_RENNET)
     local strength = M.steepedStrength(record.strength, litres)
     local modData = item:getModData()
@@ -226,7 +227,7 @@ end
 -- Brings a container's steeping up to now, finishing it once soaked. A container with no steeping brine forgets its
 -- record (thrown away). Returns the record while it steeps, or nil.
 function M.steepLook(item, now, place)
-    local container = item:getFluidContainer()
+    local container = Container.of(item)
     local modData = item:getModData()
     local record = modData[M.STEEP_KEY]
     if not container or amountOf(container, M.STEEPING_RENNET) <= 0 then
@@ -249,7 +250,7 @@ function M.steepLook(item, now, place)
 end
 
 local function hasFluid(item)
-    return item:getFluidContainer() ~= nil
+    return Container.of(item) ~= nil
 end
 
 -- Brings every steeping container in an item container (and the bags inside it) up to now.
@@ -305,7 +306,7 @@ end
 -- What a container's rennet reads now, read-only (a tooltip's): steeping { slices, hoursLeft, frozen, strength } or
 -- liquid { strength, doseMl, halfDays (nil: not weakening here) }, or nil.
 function M.rennetForecast(item, now)
-    local container = item:getFluidContainer()
+    local container = Container.of(item)
     if not container or container:isEmpty() then return nil end
     now = now or getGameTime():getWorldAgeHours()
     local record = item:getModData()[M.STEEP_KEY]
@@ -356,7 +357,7 @@ end
 
 -- The strength of an owner's rennet brought up to now, or nil when it holds none (or none on the rennet kind).
 function M.rennetStrengthOf(owner, now)
-    if M.rennetLitresIn(owner:getFluidContainer()) <= 0 then return nil end
+    if M.rennetLitresIn(Container.of(owner)) <= 0 then return nil end
     local fluidAge, kind = FluidAgeing.look(owner, now)
     if not fluidAge or kind.process ~= M.RENNET_PROCESS then return nil end
     return M.rennetStrengthAt(fluidAge.age)

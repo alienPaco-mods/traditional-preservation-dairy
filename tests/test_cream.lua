@@ -135,6 +135,18 @@ local jar2, jar2Fluid = vesselItem({}, 1)
 check("skim the rest into another container: 0.5 L", near(M.skimCream(bucket, jar2, 184), 0.5) and near(jar2Fluid.fluids.Cream, 0.5))
 check("and what stays is plain skim milk", bucketFluid.fluids.Cream == nil and near(bucketFluid.fluids.SkimCowMilk, 8.5)
     and M.creamForecast(bucket, 184) == nil)
+-- Put down on the floor, the engine moves the fluid onto the world item: the cream still sets and reads (Core 0.1.95).
+local floorFluid = container({ CowMilk = 10 })
+local floorData = {}
+local floored = { getFluidContainer = function() return nil end, getModData = function() return floorData end,
+    getOutermostContainer = function() return nil end, getItemHeat = function() return 1 end,
+    getFullType = function() return "Base.Bucket" end,
+    getWorldItem = function()
+        return { getFluidContainer = function() return floorFluid end, getSquare = function() return nil end }
+    end }
+check("a bucket on the floor: its milk sets a record", M.creamLook(floored, 136, "Basement") ~= nil and floorData[M.CREAM_KEY] ~= nil)
+local floorRead = M.creamForecast(floored, 140)
+check("and its tooltip reads the cream rising", floorRead ~= nil and not floorRead.risen and floorRead.hoursLeft > 0)
 local fresh = vesselItem({ CowMilk = 5 }, 5)
 check("skim: not risen yet is refused", select(2, M.skimCream(fresh, vesselItem({}, 2), 184)) == "NotRisen")
 

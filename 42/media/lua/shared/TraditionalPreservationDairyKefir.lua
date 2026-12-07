@@ -14,6 +14,7 @@
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
+local Container = require "TraditionalPreservationCore/Container"
 local Drink = require "TraditionalPreservationCore/Drink"
 local Frost = require "TraditionalPreservationCore/Frost"
 
@@ -578,7 +579,7 @@ end
 -- every ten minutes, the containers a loot window shows, an item as it is moved.
 function M.keepKefirFrost(item, now)
     local itemModData = item:getModData()
-    local container = item:getFluidContainer()
+    local container = Container.of(item)
     if FluidAgeing.fluidKindIn(container) ~= M.KEFIR_KIND then
         itemModData[M.KEFIR_FROST_KEY] = nil
         return nil
@@ -597,7 +598,7 @@ function M.frostKefir(item, fluidAge, fluidKind)
 end
 
 local function hasFluid(item)
-    return item:getFluidContainer() ~= nil
+    return Container.of(item) ~= nil
 end
 
 -- Every container of kefir in an item container (and the bags inside it), brought up to now.

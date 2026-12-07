@@ -3,6 +3,7 @@
 -- A container's tooltip tells its steeping (slices, hours left) or its rennet's strength and the dose a full vat needs.
 require "TimedActions/TPSoakRennet"
 local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
+local Container = require "TraditionalPreservationCore/Container"
 local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local Transfer = require "TraditionalPreservationCore/Transfer"
 local Action = require "TraditionalPreservationCore/Action"
@@ -51,7 +52,7 @@ end)
 
 -- A container's tooltip: steeping, or the rennet's strength, its dose and how fast it fades where it is.
 ItemTooltip.add(function(item)
-    if not item.getFluidContainer or not item:getFluidContainer() then return nil end
+    if not item.getFluidContainer or not Container.of(item) then return nil end
     local forecast = M.rennetForecast(item)
     if not forecast then return nil end
     if forecast.steeping then
