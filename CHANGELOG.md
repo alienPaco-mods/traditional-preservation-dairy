@@ -1,5 +1,14 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.49
+- **Yogurt goes into a Ceramic Pot** (user, session 92: Ceramic Jars need Pottery 5; mock
+  `WIP/TPCore/art/yoghurt_pots_mock.png`). Vanilla's Ceramic Pot (no Pottery skill, 5 clay) holds no fluid in
+  vanilla; yogurt was set and sold in clay pots, so Collect fills it with a Ceramic Jar's 2.5 L (`M.JAR_ML`). The same
+  Jar of Yogurt item, named **Pot of Yogurt** (`IGUI_..._PotOfYoghurt`) and drawn with the clay jar's yogurt look (vanilla
+  draws the pot as the jar); the pot comes back with the last spoonful. `M.isEmptyJar` takes a jar with no fluid
+  space as empty. The yogurt kit gives a Ceramic Pot. Dairy's Lidded Clay Pot stays a Culturing Pot part only (user).
+  test_jar, test_console.
+
 ## 0.0.48
 - **Milk on the floor sets its cream and shows it** (user, session 92: a bucket of milk put down on the basement floor
   showed no *Cream rising* line). The engine moves a placed item's fluid onto its world item, so the cream, kefir frost

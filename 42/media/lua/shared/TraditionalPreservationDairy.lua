@@ -179,15 +179,20 @@ M.YOGHURT = "Base.Yoghurt"    -- vanilla's cup of Yogurt
 M.STARTERS = { [M.YOGHURT] = "Yogurt", [M.STARTER] = "Starter", ["TraditionalPreservationDairy.JarOfYoghurt"] = "Yogurt" }
 M.EMPTY_CUP = "TraditionalPreservationDairy.EmptyYoghurtContainer"
 -- The jars yogurt is collected into, with the ml each holds (vanilla capacities). Ceramic Jars need Pottery 5 and
--- are rare loot; the glass canning jar is common, and Glassmaking makes it too (JarCrafted, also "Jar").
-M.JAR_ML = { ["Base.EmptyJar"] = 1000, ["Base.JarCrafted"] = 1000, ["Base.ClayJar"] = 2500, ["Base.ClayJarGlazed"] = 2500 }
+-- are rare loot; the glass canning jar is common, and Glassmaking makes it too (JarCrafted, also "Jar"). Vanilla's
+-- Ceramic Pot (no Pottery skill, 5 clay) holds no fluid in vanilla; yogurt was set and sold in clay pots, so it takes
+-- a Ceramic Jar's 2.5 L here (user, session 92; art/yoghurt_pots_mock.png).
+M.JAR_ML = { ["Base.EmptyJar"] = 1000, ["Base.JarCrafted"] = 1000, ["Base.ClayJar"] = 2500, ["Base.ClayJarGlazed"] = 2500,
+    ["Base.ClayPot"] = 2500 }
 M.SPAWNED_JAR_ML = 1000       -- a Jar of Yogurt never filled at a pot holds a glass jar's worth
 M.YOGHURT_JAR = "TraditionalPreservationDairy.JarOfYoghurt"
 -- One item whatever the jar; a clay one changes only its icon, through modData `customInventoryIcon` (read by
 -- InventoryItem.getTexture, saved with the item). Full paths: a bare "Item_X" name finds a mod texture only
 -- when some script uses it as its Icon, so it was nil here.
 M.JAR_ICONS = { ["Base.ClayJar"] = "media/textures/Item_JarOfYoghurt_Clay.png",
-    ["Base.ClayJarGlazed"] = "media/textures/Item_JarOfYoghurt_Glazed.png" }
+    ["Base.ClayJarGlazed"] = "media/textures/Item_JarOfYoghurt_Glazed.png",
+    -- Vanilla draws the Ceramic Pot with the Ceramic Jar's icon: its yogurt looks the same.
+    ["Base.ClayPot"] = "media/textures/Item_JarOfYoghurt_Clay.png" }
 M.COLLECT_XP = 2              -- Cooking, per litre collected, into a jar or cups alike
 
 -- Stations: FACE_COUNT tiles from each base, one per facing. Stage sprites are layered on top once the art
@@ -221,6 +226,11 @@ end
 
 -- Only empty containers take milk or yogurt out, so nothing is ever topped up into a mixture (TP Core's).
 M.isEmptyContainer = Container.isEmptyVessel
+
+-- A jar yogurt can be collected into, empty: one of JAR_ML's, holding no fluid (a Ceramic Pot has no fluid space).
+function M.isEmptyJar(item)
+    return M.JAR_ML[item:getFullType()] ~= nil and (item:getFluidContainer() == nil or M.isEmptyContainer(item))
+end
 
 -- Which station this is ("incubator", "crock", "pan", "churn", "board": the Draining Board, or "press": the Cheese Press) and which way it faces, or nil for anything else.
 M.stationKind = Station.kinds(Tiles.PREFIX, M.FACE_COUNT, { incubator = M.INCUBATOR_SPRITE, crock = M.CROCK_SPRITE,

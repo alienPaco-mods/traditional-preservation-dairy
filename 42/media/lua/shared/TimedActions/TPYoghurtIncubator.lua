@@ -36,7 +36,7 @@ local function canDo(self)
     elseif self.mode == "cup" then
         return self.item:getFullType() == M.EMPTY_CUP and M.stage(batch) == "Ready"
     end
-    return M.JAR_ML[self.item:getFullType()] ~= nil and M.isEmptyContainer(self.item) and M.stage(batch) == "Ready"
+    return M.isEmptyJar(self.item) and M.stage(batch) == "Ready"
 end
 
 function TPYoghurtIncubator:isValid()

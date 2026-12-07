@@ -232,6 +232,7 @@
   "IGUI_TraditionalPreservationDairy_PanNoCream": "No cream to rise (skimmed, scalded or mixed)",
   "IGUI_TraditionalPreservationDairy_PanHelp": "Pour raw cow's or sheep's milk in (up to 5 litres) and leave it untouched for 24 hours: all the cream rises whatever the warmth (a deep bucket or pot takes up to twice as long when warm). Then Skim the Cream into an empty container; Skim Milk stays in the pan. Scalded milk throws no cream.",
   "IGUI_TraditionalPreservationDairy_Skim": "%1 (Skim)",
+  "IGUI_TraditionalPreservationDairy_PotOfYoghurt": "Pot of Yogurt",
   "IGUI_CraftingWindow_Churn": "Churn",
   "IGUI_TraditionalPreservationDairy_ChurnStatusEmpty": "Empty: pour in cream",
   "IGUI_TraditionalPreservationDairy_ChurnStatusLittle": "Cream: %1 L, needs 1.5 L to churn",

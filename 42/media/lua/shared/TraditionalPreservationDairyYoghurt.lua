@@ -92,7 +92,9 @@ M.SKIM_KEY = "tpdSkim"
 
 -- A yogurt's name: its own, (Skim) when it set from mostly skim milk, and (Thawed) once frost got through it.
 function M.yoghurtName(item)
-    local name = getItemNameFromFullType(item:getFullType())
+    -- The same item in a Ceramic Pot is named for the pot (a name says what the thing is).
+    local name = item:getModData().tpdJar == "Base.ClayPot" and getText("IGUI_TraditionalPreservationDairy_PotOfYoghurt")
+        or getItemNameFromFullType(item:getFullType())
     if item:getModData()[M.SKIM_KEY] then name = getText("IGUI_TraditionalPreservationDairy_Skim", name) end
     if not item:getModData()[M.THAWED_KEY] then return name end
     return getText("IGUI_TraditionalPreservationDairy_Thawed", name)

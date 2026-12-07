@@ -293,7 +293,7 @@ end
 local function addCollectMenu(menu, playerObj, station, batch)
     local option = menu:addOption(getText("ContextMenu_TraditionalPreservationDairy_Collect"))
     option.iconTexture = getTexture(JAR_ICON)
-    local jars = findItems(playerObj, function(item) return M.JAR_ML[item:getFullType()] ~= nil and M.isEmptyContainer(item) end)
+    local jars = findItems(playerObj, M.isEmptyJar)
     if #jars == 0 then return disableWith(option, getText("IGUI_TraditionalPreservationDairy_NoJar")) end
     local types = {}
     for index, jar in ipairs(jars) do types[index] = jar:getFullType() end

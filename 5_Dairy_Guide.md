@@ -98,7 +98,7 @@ Scalded milk, cooled until a finger can stand it, a spoonful of the last batch, 
 | Starter | 1 Yogurt, 1 portion of a Jar of Yogurt, or 1 Active Yogurt Starter |
 | Cools | 85 to 45 C in about 2 hours in a 20 C room. The wrap goes on by itself |
 | Sets | 6 hours at 40 to 45 C. Slower when cooler; stalls below 18 C |
-| Gives | 5 L: 5 glass jars (1 L), 2 ceramic jars (2.5 L), or 20 cups |
+| Gives | 5 L: 5 glass jars (1 L), 2 ceramic jars or ceramic pots (2.5 L), or 20 cups |
 | Cooking XP | 2 a litre collected |
 
 **If it reads Too cold**, the milk fell under 40 C before the starter went in. **Pour Out Milk**, reheat it, or top the pot up with steaming milk.

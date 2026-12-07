@@ -26,7 +26,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 2. **Build a Stone Hearth** (TP Core), fit TP Core's **Forged Cauldron** on it, and keep wood for it. 10 L take about 1.5 hours to steam, 20 L about 2, a full 60 L about 2.75. (No Stone Hearth yet: a pot of milk on any lit stove or fire scalds too; see Filling the Culturing Pot.)
 3. **Throw a Lidded Clay Pot** on the wheel and fire it, then build it into a Culturing Pot within 2 tiles of the Stone Hearth.
 4. **Keep one yogurt back.** Each batch takes one vanilla Yogurt, one portion of a Jar of Yogurt, or one Active Yogurt Starter. With none left, build a Starter Culture Crock.
-5. **Save your Empty Yogurt Containers and jars.** Each cup of yogurt needs a container; a glass jar holds a litre, a ceramic jar 2.5 L, and you eat from the jar itself.
+5. **Save your Empty Yogurt Containers and jars.** Each cup of yogurt needs a container; a glass jar holds a litre, a ceramic jar or a ceramic pot 2.5 L, and you eat from the jar itself.
 6. **Set it by the fire in winter.** A lit fire within 2 tiles indoors (the Stone Hearth, a fireplace, an antique stove) keeps the pot at 28 C: it sets in about 6 hours in any month. A porch fire or a campfire outside gives less in the cold months.
 7. **Mind the milk.** Raw milk sours in about a day and a half in a warm room; scald it or keep it cold (see Milk goes off).
 8. **For butter, set the cream first.** Leave raw milk untouched for 24 hours, skim the cream off, and churn the cream (see Cream, skim milk and churning). A Setting Pan gives the full cream in a warm room; a bucket does as well only in the cold.
@@ -52,7 +52,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 | Milk | 5 L, cow's, sheep's or both |
 | Starter | 1 Yogurt, 1 portion of a Jar of Yogurt, or 1 Active Yogurt Starter |
 | Wood | about 1.5 hours of fire to steam 10 L (two pots), 2 hours for 20 L (four), 2.75 for 60 L (twelve) |
-| Yogurt | 5 L: 5 glass jars, 2 ceramic jars, or 20 cups (250 ml portions) |
+| Yogurt | 5 L: 5 glass jars, 2 ceramic jars or pots, or 20 cups (250 ml portions) |
 | Cooking XP | 2 per litre collected |
 
 ## Stations
@@ -111,7 +111,7 @@ If the milk falls under 40 C with no starter in, it is **Too cold** (the lid sli
 ### 4. Collecting
 
 When the status line reads **Ready**:
-- **Collect into a Jar**: each empty jar is filled to its size, 1 L in a glass jar, 2.5 L in a Ceramic Jar or Glazed Ceramic Jar; the last one takes what is left. A **Jar of Yogurt** holds a 250 ml portion per quarter litre (4 in glass, 10 in clay), keeps the yogurt's age, stays fresh 10 days and is rotten at 15 in a cool cellar (Yogurt that keeps).
+- **Collect into a Jar**: each empty jar is filled to its size, 1 L in a glass jar, 2.5 L in a Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot (vanilla's, no Pottery skill: it holds no fluid in vanilla, but yogurt was set and sold in clay pots; it reads **Pot of Yogurt** and looks like a Ceramic Jar of yogurt, as vanilla draws the pot like the jar); the last one takes what is left. A **Jar of Yogurt** holds a 250 ml portion per quarter litre (4 in glass, 10 in clay), keeps the yogurt's age, stays fresh 10 days and is rotten at 15 in a cool cellar (Yogurt that keeps).
 - **Fill Empty Yogurt Containers**: 250 ml each, straight into a vanilla Yogurt the same age as the batch.
 
 Eat from the jar: **Eat a Portion** in its right-click menu eats 250 ml, a quarter litre of its milk's food: 153.75 kcal and -12.5 hunger from cow's milk, 205.75 kcal from sheep's, a mixed pot by its shares. A cup filled from the pot or the jar has the same, and vanilla Yogurt found from now on has the cow's figures (it had 30 kcal and -10 hunger); jars, cups and Yogurt from before keep theirs. The game's own Eat, Eat Half and Eat Quarter work too (they eat that share of a full jar). Or **Fill a Yogurt Cup** / **Fill All Cups** spoons portions into Empty Yogurt Containers. The jar gets lighter, its name shows the portions left (a part-portion after Eat Quarter makes a cup with that much food), and the last spoonful gives the empty jar back.

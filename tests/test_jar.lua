@@ -106,6 +106,20 @@ check("a clay jar holds ten, with its own look", near(M.jarPortions(clay), 10)
     and clay.modData.customInventoryIcon == "media/textures/Item_JarOfYoghurt_Clay.png"
     and glass.modData.customInventoryIcon == nil
     and near(clay.weight, 2.8))
+-- A Ceramic Pot (user, session 92; art/yoghurt_pots_mock.png): vanilla's, no fluid space, a Ceramic Jar's 2.5 L.
+local potBag = container()
+local pot = potBag:AddItem(M.YOGHURT_JAR)
+M.fillJar(pot, "Base.ClayPot", 2500, 0)
+check("a ceramic pot holds ten, in the clay jar's look, named for the pot", near(M.jarPortions(pot), 10)
+    and pot.modData.customInventoryIcon == "media/textures/Item_JarOfYoghurt_Clay.png"
+    and pot.name == "Pot of Yogurt (10 portions)", pot.name)
+local function vessel(fullType, fluid)
+    return { getFullType = function() return fullType end, getFluidContainer = function() return fluid end }
+end
+local emptyFluid = { isEmpty = function() return true end, getCapacity = function() return 1 end }
+check("an empty Ceramic Pot takes yogurt (it holds no fluid), so does an empty glass jar; a pot is no jar",
+    M.isEmptyJar(vessel("Base.ClayPot", nil)) and M.isEmptyJar(vessel("Base.EmptyJar", emptyFluid))
+    and not M.isEmptyJar(vessel("Base.Pot", emptyFluid)))
 local part = bag:AddItem(M.YOGHURT_JAR)
 M.fillJar(part, "Base.ClayJar", 1500, 0)
 check("a part-full clay jar: six portions, eaten as shares of a full one", near(M.jarPortions(part), 6) and near(M.jarFull(part), 10))
