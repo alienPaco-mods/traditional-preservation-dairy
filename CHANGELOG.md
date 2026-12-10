@@ -1,5 +1,12 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.50
+- **A calf or lamb on the Butchering Hook gives its stomach** (user, 2026-12-11, with Fish & Meat's young animals on the
+  hook). Vanilla hooks calves already (and Fish & Meat 0.4.121 lambs), and the stomach came only with butchering on the
+  ground, so a hooked calf gave no rennet. The wrap of `ISRemoveMeatFromAnimal.complete` gives it when the meat comes
+  off (`M.stomachFromHook`), once, by the age at slaughter (the hook's animal carries the carcass's ModData), none from
+  a rotten one or when vanilla gives nothing. test_stomach.
+
 ## 0.0.49
 - **Yogurt goes into a Ceramic Pot** (user, session 92: Ceramic Jars need Pottery 5; mock
   `WIP/TPCore/art/yoghurt_pots_mock.png`). Vanilla's Ceramic Pot (no Pottery skill, 5 clay) holds no fluid in

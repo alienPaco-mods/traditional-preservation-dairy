@@ -1,5 +1,6 @@
 -- Traditional Preservation (Dairy): the calf's and the lamb's stomach (the abomasum), for rennet. One comes off each
--- calf or lamb butchered on the ground (young ones never go on the hook), roadkill too, never from a rotten carcass.
+-- calf or lamb butchered, on the ground or when its meat comes off a Butchering Hook (vanilla hooks calves; Fish & Meat
+-- hooks lambs too), roadkill too, never from a rotten carcass.
 -- Its strength is the animal's age at slaughter: full to STRENGTH_FULL_DAYS, falling evenly to STRENGTH_LEAST at
 -- STRENGTH_LEAST_DAYS (weaning swaps the calf's chymosin for pepsin). The carcass keeps no age, so the wrap of the
 -- global setAnimalBodyData writes it there as the animal dies.
@@ -71,12 +72,28 @@ function M.giveStomach(carcass, player, fullType)
 end
 
 -- Vanilla gives a carcass's parts by rows scaled by size, skill and the ground's x0.6, never under 1, so a row can't
--- give exactly one: the stomach comes here, once a carcass. Calves and lambs can't go on the hook (ENGINE_NOTES).
+-- give exactly one: the stomach comes here, once a carcass, both ways of butchering it.
 Wrap.method("ButcheringUtil", "butcherAnimalFromGround", function(vanilla, carcass, player, keepCorpse)
     local fullType = not isClient() and M.stomachFrom(carcass) or nil
     local text = vanilla(carcass, player, keepCorpse)
     if fullType then M.giveStomach(carcass, player, fullType) end
     return text
+end)
+
+-- The hook's animal (an IsoAnimal rebuilt from the carcass, its modData the carcass's, so the age at slaughter with it)
+-- gives its stomach when its meat comes off (ISRemoveMeatFromAnimal.complete), once.
+function M.stomachFromHook(animal)
+    local modData = animal and animal:getModData()
+    local fullType = modData and M.STOMACHS[animal:getAnimalType()]
+    if not fullType or modData[M.STOMACH_TAKEN_KEY] or (modData.animalRotStage or 0) > 0 then return nil end
+    return fullType
+end
+
+Wrap.method("ISRemoveMeatFromAnimal", "complete", function(vanilla, self)
+    local fullType = not isClient() and M.stomachFromHook(self.body) or nil
+    local done = vanilla(self)
+    if fullType and done ~= false then M.giveStomach(self.body, self.character, fullType) end
+    return done
 end)
 
 -- The carcass keeps no age of its own: noted as the animal dies (vanilla calls setAnimalBodyData by name).

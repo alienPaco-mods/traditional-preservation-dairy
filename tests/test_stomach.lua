@@ -52,6 +52,14 @@ ButcheringUtil = {
     end,
 }
 function setAnimalBodyData(died, modData) modData.AnimalType = died:getAnimalType() end
+-- The Butchering Hook's meat action: complete gives the parts (a Beef here), false if another player has the hook.
+local hookBusy = false
+ISRemoveMeatFromAnimal = {}
+function ISRemoveMeatFromAnimal:complete()
+    if hookBusy then return false end
+    self.character:getInventory():AddItem("Base.Beef")
+    return true
+end
 
 dofile("42/media/lua/shared/TraditionalPreservationDairy.lua")
 local M = TraditionalPreservationDairy
@@ -104,6 +112,33 @@ check("a lamb gives a Lamb Stomach, full with no age noted", #stomachs == 1
 check("roadkill gives one too", #butcher(carcass("lamb", { roadKill = true })) == 1)
 check("a rotten carcass gives none", #butcher(carcass("cowcalf", { animalRotStage = 1 })) == 0)
 check("an adult gives none", #butcher(carcass("cow")) == 0 and #butcher(carcass("ewe")) == 0)
+
+-- Butchering on the hook: the animal there carries the carcass's modData (ButcheringUtil.createAnimalForHook).
+local function hooked(animalType, modData)
+    local data = {}
+    for key, value in pairs(modData or {}) do data[key] = value end
+    return { getAnimalType = function() return animalType end, getModData = function() return data end }
+end
+local function takeMeat(body)
+    inventoryItems = {}
+    local done = ISRemoveMeatFromAnimal.complete({ body = body, character = player })
+    local found = {}
+    for _, made in ipairs(inventoryItems) do
+        if M.isStomach(made) then table.insert(found, made) end
+    end
+    return found, done
+end
+local hookedCalf = hooked("cowcalf", { [M.SLAUGHTER_AGE_KEY] = 180 })
+stomachs = takeMeat(hookedCalf)
+check("a calf on the hook gives its stomach with the meat, by its age", #stomachs == 1
+    and stomachs[1].fullType == "TraditionalPreservationDairy.CalfStomach" and near(M.strengthOf(stomachs[1]), 1 / 3))
+check("once: taking the meat again gives none", #takeMeat(hookedCalf) == 0)
+check("a hooked lamb gives a Lamb Stomach", #takeMeat(hooked("lamb")) == 1)
+check("a rotten one or a grown one none", #takeMeat(hooked("lamb", { animalRotStage = 2 })) == 0 and #takeMeat(hooked("ewe")) == 0)
+hookBusy = true
+local busy, done = takeMeat(hooked("lamb"))
+check("when vanilla gives nothing (the hook another player's) no stomach either", #busy == 0 and done == false)
+hookBusy = false
 
 -- The tub: Dairy's own stomach batch
 local kind = SaltingTub.kindOf(M.STOMACH_KIND)
