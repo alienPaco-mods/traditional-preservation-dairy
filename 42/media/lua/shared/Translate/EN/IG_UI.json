@@ -609,7 +609,7 @@
   "IGUI_TraditionalPreservationDairy_BarrelBandSpoiledOld": "kept too long",
   "IGUI_TraditionalPreservationDairy_BarrelBandBrineMouldy": "%1 L, mouldy: drain it",
   "IGUI_TraditionalPreservationDairy_BarrelBandBrineOnly": "%1 L, no cheese: drain it to move the barrel",
-  "IGUI_TraditionalPreservationDairy_BarrelBandReady": "keeps about %1 days here",
+  "IGUI_TraditionalPreservationDairy_BarrelBandReady": "keeps %1 here",
   "IGUI_TraditionalPreservationDairy_BarrelBandTopUp": "%1 more pieces of curd, seals with %2 salt",
   "IGUI_TraditionalPreservationDairy_BarrelBandTopUpBrine": "%1 more pieces of curd, needs %2 L more brine",
   "IGUI_TraditionalPreservationDairy_BarrelBandReadyRipening": "%1 ready, %2 ripening, ready in about %3",

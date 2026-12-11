@@ -145,7 +145,7 @@ local function band(barrel, status)
             local when = status.ripenHoursLeft and UI.durationText(status.ripenHoursLeft) or getText(KEY .. "BarrelBandStalled")
             return getText(KEY .. "BarrelStageReady"), say(KEY .. "BarrelBandReadyRipening", M.cheeseLeft(barrel), status.ripening, when), InfoWindow.BAND_WORKING
         end
-        local text = status.daysLeft and say(KEY .. "BarrelBandReady", string.format("%.0f", status.daysLeft)) or getText(KEY .. "BarrelKeepsFrozen")
+        local text = status.daysLeft and say(KEY .. "BarrelBandReady", UI.keepTime(status.daysLeft)) or getText(KEY .. "BarrelKeepsFrozen")
         return getText(KEY .. "BarrelStageReady"), text, InfoWindow.BAND_WORKING
     end
     if status.temperature > M.CHEESE_HOT_C then

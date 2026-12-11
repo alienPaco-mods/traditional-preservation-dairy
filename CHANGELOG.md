@@ -1,5 +1,8 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.55
+- The cheese barrel's band says keeping as TP Core's keeping times (`UI.keepTime`): "keeps about 6 months here".
+
 ## 0.0.54
 - **Stomachs on a Drying Frame feel a fire** (user, 2026-12-27): within 2 tiles of a lit or banked fire they dry at
   its heat while its fuel lasts (TP Core's `Fireside.catchUp`, the fire noted at each look), a shut room or a
