@@ -31,6 +31,15 @@ M.STRENGTH_KEY = "tpdStrength"
 M.STRENGTH_FULL_DAYS = 60
 M.STRENGTH_LEAST_DAYS = 180
 M.STRENGTH_LEAST = 1 / 3
+-- The youngest a calf or lamb gives a stomach (user, 2026-12-11): the abomasum makes its rennet from about birth, as
+-- the young one starts to suckle. A calf or lamb still unborn when its mother is butchered (vanilla leaves it dead
+-- beside her, age 0) gives none. A carcass with no age noted (from before the age was kept) still does.
+M.STOMACH_MIN_DAYS = 3
+
+function M.oldEnoughForStomach(modData)
+    local age = modData[M.SLAUGHTER_AGE_KEY]
+    return age == nil or age >= M.STOMACH_MIN_DAYS
+end
 
 function M.stomachStrength(ageDays)
     if not ageDays or ageDays <= M.STRENGTH_FULL_DAYS then return 1 end
@@ -55,6 +64,7 @@ function M.stomachFrom(carcass)
     local modData = carcass:getModData()
     local fullType = M.STOMACHS[carcass:getAnimalType()]
     if not fullType or not modData.parts or modData[M.STOMACH_TAKEN_KEY] then return nil end
+    if not M.oldEnoughForStomach(modData) then return nil end
     if carcass:isAnimalSkeleton() or (modData.animalRotStage or 0) > 0 then return nil end
     if not ButcheringUtil.getAnimalDef(ButcheringUtil.getCarcassName(carcass)) then return nil end
     return fullType
@@ -86,6 +96,7 @@ function M.stomachFromHook(animal)
     local modData = animal and animal:getModData()
     local fullType = modData and M.STOMACHS[animal:getAnimalType()]
     if not fullType or modData[M.STOMACH_TAKEN_KEY] or (modData.animalRotStage or 0) > 0 then return nil end
+    if not M.oldEnoughForStomach(modData) then return nil end
     return fullType
 end
 

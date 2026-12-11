@@ -179,7 +179,7 @@ Rennet comes from the fourth stomach of a calf or a lamb still on milk. One stom
 
 | Stage | How | Takes | Keeps |
 |---|---|---|---|
-| **Calf Stomach**, **Lamb Stomach** | Butcher a calf or lamb, on the ground or a hook. One a carcass | | 2 days |
+| **Calf Stomach**, **Lamb Stomach** | Butcher a calf or lamb at least 3 days old, on the ground or a hook. One a carcass | | 2 days |
 | **Salted** | Core's Salting Tub: **Salt the Stomachs**, 2 salt each, a plank and a flat stone | 48 hours | A week |
 | **Dried** | Core's Drying Frame: **Hang Stomachs** | Usable at 30 days, fully dry at 60 | 90 days to about 3 years, the drier the longer |
 | **Liquid Rennet** | **Soak Slices for Rennet**: a sharp knife and 100 ml of brine a slice | 24 hours steeping | Half its strength in 6 months kept cool, 3 months in a warm room |

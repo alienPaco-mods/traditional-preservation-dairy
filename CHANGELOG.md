@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.51
+- **A calf or lamb under 3 days old gives no stomach** (user, 2026-12-11, `M.STOMACH_MIN_DAYS`). A pregnant cow or ewe
+  butchered leaves her unborn young dead beside her (vanilla), as a calf or lamb carcass aged 0, which gave a
+  full-strength stomach; the abomasum makes rennet from about birth, as the young one suckles. A carcass with no age
+  noted still gives one. test_stomach.
+
 ## 0.0.50
 - **A calf or lamb on the Butchering Hook gives its stomach** (user, 2026-12-11, with Fish & Meat's young animals on the
   hook). Vanilla hooks calves already (and Fish & Meat 0.4.121 lambs), and the stomach came only with butchering on the

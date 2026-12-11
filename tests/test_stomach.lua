@@ -112,6 +112,9 @@ check("a lamb gives a Lamb Stomach, full with no age noted", #stomachs == 1
 check("roadkill gives one too", #butcher(carcass("lamb", { roadKill = true })) == 1)
 check("a rotten carcass gives none", #butcher(carcass("cowcalf", { animalRotStage = 1 })) == 0)
 check("an adult gives none", #butcher(carcass("cow")) == 0 and #butcher(carcass("ewe")) == 0)
+check("a calf unborn when its mother was butchered (age 0) gives none", #butcher(carcass("cowcalf", { [M.SLAUGHTER_AGE_KEY] = 0 })) == 0)
+check("nor one 2 days old; 3 days old gives one", #butcher(carcass("lamb", { [M.SLAUGHTER_AGE_KEY] = 2 })) == 0
+    and #butcher(carcass("lamb", { [M.SLAUGHTER_AGE_KEY] = 3 })) == 1)
 
 -- Butchering on the hook: the animal there carries the carcass's modData (ButcheringUtil.createAnimalForHook).
 local function hooked(animalType, modData)
@@ -134,6 +137,7 @@ check("a calf on the hook gives its stomach with the meat, by its age", #stomach
     and stomachs[1].fullType == "TraditionalPreservationDairy.CalfStomach" and near(M.strengthOf(stomachs[1]), 1 / 3))
 check("once: taking the meat again gives none", #takeMeat(hookedCalf) == 0)
 check("a hooked lamb gives a Lamb Stomach", #takeMeat(hooked("lamb")) == 1)
+check("nor on the hook under 3 days", #takeMeat(hooked("cowcalf", { [M.SLAUGHTER_AGE_KEY] = 1 })) == 0)
 check("a rotten one or a grown one none", #takeMeat(hooked("lamb", { animalRotStage = 2 })) == 0 and #takeMeat(hooked("ewe")) == 0)
 hookBusy = true
 local busy, done = takeMeat(hooked("lamb"))
