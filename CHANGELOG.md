@@ -1,5 +1,8 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.52
+- No doubled "about" in the cheese barrel's ripening band and the wheel's young / mature lines ("cured in about about 16 days"): the time text says "about" itself.
+
 ## 0.0.51
 - **A calf or lamb under 3 days old gives no stomach** (user, 2026-12-11, `M.STOMACH_MIN_DAYS`). A pregnant cow or ewe
   butchered leaves her unborn young dead beside her (vanilla), as a calf or lamb carcass aged 0, which gave a
