@@ -6,6 +6,7 @@ local CoreRackUI = require "TraditionalPreservationCore/RackUI"
 local Rack = require "TraditionalPreservationCore/Rack"
 local InfoWindow = require "TraditionalPreservationCore/InfoWindow"
 local Weather = require "TraditionalPreservationCore/Weather"
+local Fireside = require "TraditionalPreservationCore/Fireside"
 local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local KeepingTooltip = require "TraditionalPreservationCore/KeepingTooltip"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
@@ -85,8 +86,7 @@ end
 -- What holds a hanging stomach back now, a word each, at its place: rotting flies or rain while fresh, a muggy
 -- season, heat on its rennet, or nothing drying it.
 local function warningOf(piece, ledger)
-    local place = M.stomachLedgerPlace(piece.place)
-    local function rate(process) return ledger[process .. place .. "Rate"] or 0 end
+    local function rate(process) return M.stomachRate(piece, ledger, process) end
     if M.stomachFresh(piece) and rate("stomachFlies") > 0 then return getText(KEY .. "DryWarnFlies"), true end
     if rate("stomachMuggy") > 0 then return getText(KEY .. "DryWarnMuggy"), true end
     if M.stomachFresh(piece) and rate("stomachWet") > 0 then return getText(KEY .. "DryWarnWet"), true end
@@ -97,7 +97,7 @@ end
 
 -- Hours until it is usable, then until it is fully dry, at its place's speed now; nil when nothing dries it.
 local function hoursLeft(piece, ledger)
-    local speed = ledger["stomachDry" .. M.stomachLedgerPlace(piece.place) .. "Rate"] or 0
+    local speed = M.stomachRate(piece, ledger, "stomachDry")
     if speed <= 0 then return nil end
     local target = piece.dried < M.USABLE_HOURS and M.USABLE_HOURS or M.FULL_HOURS
     return math.max(target - piece.dried, 0) / speed
@@ -161,7 +161,7 @@ local function waitText(rack)
     if #(rack.pieces or {}) == 0 then return getText(KEY .. "DryNothing") end
     local ledger, soonest = ledgerNow(), nil
     for _, piece in ipairs(rack.pieces) do
-        local speed = ledger["stomachDry" .. M.stomachLedgerPlace(piece.place) .. "Rate"] or 0
+        local speed = M.stomachRate(piece, ledger, "stomachDry")
         local left = speed > 0 and math.max(M.FULL_HOURS - piece.dried, 0) / speed or nil
         if left and (not soonest or left < soonest) then soonest = left end
     end
@@ -182,8 +182,12 @@ local function view(station, rack, place)
     if M.OUTSIDE_AIR[ledgerPlace] then
         table.insert(stationRows, { KEY .. "DryHumidity", UI.percent(ledger.humidity or 0) })
     end
-    table.insert(stationRows, { KEY .. "DryFlies",
-        getText(KEY .. ((ledger["stomachFlies" .. ledgerPlace .. "Rate"] or 0) > 0 and "DryFliesAbout" or "DryFliesNone")) })
+    -- Flies by the fire noted on the rack (TP Core's rack.fireside), else the place's.
+    local fireside = rack.fireside
+    local flies = fireside and fireside.place
+        and M.stomachFireRate("stomachFlies", Fireside.fireC(fireside.place, ledger) or 0, ledgerPlace)
+        or ledger["stomachFlies" .. ledgerPlace .. "Rate"] or 0
+    table.insert(stationRows, { KEY .. "DryFlies", getText(KEY .. (flies > 0 and "DryFliesAbout" or "DryFliesNone")) })
     local notes = { getText(KEY .. "DryNoteDrag"), getText(KEY .. "DryNoteTake") }
     return { band = band(rows), place = place, temperature = Weather.placeTemperature(ledger, ledgerPlace),
         stationRows = stationRows, holding = holding(rack, hanger), pieces = rows, notes = notes,

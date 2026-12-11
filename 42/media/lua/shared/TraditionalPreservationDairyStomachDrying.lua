@@ -13,6 +13,7 @@
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
 local Weather = require "TraditionalPreservationCore/Weather"
+local Fireside = require "TraditionalPreservationCore/Fireside"
 local Rack = require "TraditionalPreservationCore/Rack"
 local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 local Tiles = require "TraditionalPreservationDairy/Tiles"
@@ -174,12 +175,49 @@ function M.stomachFresh(piece)
 end
 
 -- Brings a hanging stomach up to now at place (Core's Rack.update); returns whether it dried at all.
-local function updatePiece(piece, place, now, _, ledger)
+-- By a fire (TP Core's Fireside, as the racks' other kinds: user, 2026-12-27, "stomachs feel fire on rack"): each
+-- process's rate at the fire's heat. The fire draws the air, so a shut room or a basement dries at an aired room's speed
+-- (or its own if faster); the fire's air is dry (no damp, no muggy season); flies as where it stands; no rain indoors.
+function M.stomachFireRate(process, celsius, placeWithoutFire)
+    if process == "stomachDry" then
+        local speed = math.max(M.PLACE_SPEED[placeWithoutFire] or M.PLACE_SPEED.Sheltered, M.PLACE_SPEED.AiredRoom)
+        return Weather.curve(M.DRY_TEMPERATURE_POINTS, celsius) * speed
+    elseif process == "stomachFlies" then
+        return celsius > M.FLY_ABOVE and (M.FLY_SHARE[placeWithoutFire] or 0) or 0
+    elseif process == "stomachHeat" then
+        return celsius > M.HEAT_ABOVE and 1 or 0
+    end
+    return 0
+end
+
+-- A hanging stomach's rate of a process now: by the fire noted at its last look while its fuel lasts, else its
+-- place's (the ledger's).
+function M.stomachRate(piece, ledger, process, now)
+    now = now or getGameTime():getWorldAgeHours()
+    if piece.firePlace and (piece.fireUntil == nil or piece.fireUntil > now) then
+        return M.stomachFireRate(process, Fireside.fireC(piece.firePlace, ledger) or 0, piece.placeWithoutFire)
+    end
+    return ledger[process .. ledgerPlace(piece.place) .. "Rate"] or 0
+end
+
+local function updatePiece(piece, place, now, _, ledger, fireside)
     ledger = M.fillStomachLedger(ledger or M.getLedger())
     place = ledgerPlace(place)
     piece.place = place
     local gains = {}
-    for _, process in ipairs(M.DRY_PROCESSES) do gains[process] = Weather.catchUp(piece.marks[process], ledger, process, place) end
+    for _, process in ipairs(M.DRY_PROCESSES) do
+        if piece.firePlace then
+            -- The stretch since the last look by the fire noted then, the rest at the place without it (Fireside).
+            gains[process] = Fireside.catchUp(piece, piece.marks[process], ledger, process, piece.firePlace,
+                function(celsius) return M.stomachFireRate(process, celsius, piece.placeWithoutFire) end)
+        else
+            gains[process] = Weather.catchUp(piece.marks[process], ledger, process, place)
+        end
+    end
+    -- Noted for the next stretch: the fire's place, until its fuel runs out, and where it stands without it.
+    piece.firePlace = fireside and fireside.place or nil
+    piece.fireUntil = fireside and fireside.untilHour or nil
+    piece.placeWithoutFire = fireside and place or nil
     local fresh = M.stomachFresh(piece)
     piece.dried = piece.dried + gains.stomachDry
     piece.spoiled = piece.spoiled + gains.stomachMuggy / M.MUGGY_HOURS

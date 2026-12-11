@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.54
+- **Stomachs on a Drying Frame feel a fire** (user, 2026-12-27): within 2 tiles of a lit or banked fire they dry at
+  its heat while its fuel lasts (TP Core's `Fireside.catchUp`, the fire noted at each look), a shut room or a
+  basement at an aired room's speed, no damp or muggy season; the window's rates and Flies row read the fire
+  (`M.stomachFireRate`, `M.stomachRate`). As Fish & Meat's racks since 0.4.142.
+
 ## 0.0.53
 - the Stone Hearth (Copper Vat)'s slab is a crafting surface again, as the bare Stone Hearth's and the Stone Hearth (Cauldron)'s are
   (`GenericCraftingSurface` on its tiles; user, 2026-12-25: the cauldron's hearth counted as a surface, the salt pan's

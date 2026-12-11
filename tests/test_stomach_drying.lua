@@ -63,6 +63,7 @@ local function weather(ledger, hours, celsius, humidity, raining)
         end
         ledger.seasonHumidity = humidity
         now = now + 1
+        ledger.lastHour = now
         M.recordStomachWeather(ledger, now, humidity, raining)
     end
 end
@@ -95,6 +96,24 @@ check("full speed in the open at 20 C", near(driedIn("Open", 20, 0.4, 100).dried
 check("under a roof as fast", near(driedIn("Covered", 20, 0.4, 100).dried, 100))
 check("a room with a window open 0.65", near(driedIn("AiredRoom", 20, 0.4, 100).dried, 65))
 check("a shut room in still air 0.4, never waiting", near(driedIn("Sheltered", 20, 0.4, 100).dried, 40))
+-- By a fire (TP Core's Rack.now notes it): its heat, and its draught gives a shut room an aired room's speed.
+local function driedByFire(place, celsius, fireside, hours)
+    local ledger = newLedger()
+    local frame = {}
+    local piece = Rack.hang(frame, food(SALTED_CALF), place, now, ledger)
+    Rack.update(frame, place, now, nil, ledger, fireside)
+    weather(ledger, hours, celsius, 0.4, false)
+    Rack.update(frame, place, now, nil, ledger, fireside)
+    return piece
+end
+local cold = driedByFire("Sheltered", -3, nil, 100)
+local banked = driedByFire("Sheltered", -3, { place = "Embers", mode = "Banked" }, 100)
+check("a cold shut room by a banked fire: 24 C at an aired room's speed", near(banked.dried, 100 * M.stomachDryRate(24, "AiredRoom", 0.4))
+    and banked.dried > cold.dried * 5 and banked.firePlace == "Embers")
+check("and the window reads the fire's rate", near(M.stomachRate(banked, newLedger(), "stomachDry", now - 1), M.stomachDryRate(24, "AiredRoom", 0.4)))
+local outFire = driedByFire("Sheltered", -3, { place = "Embers", mode = "Banked", untilHour = now + 50 }, 100)
+check("its fuel out half way: half the fire's drying, and the room's for the rest", outFire.dried < banked.dried
+    and outFire.dried > banked.dried / 2)
 check("half at 5 C, a fifth at 0 C", near(M.stomachDryRate(5, "Open", 0.4), 0.5) and near(M.stomachDryRate(0, "Open", 0.4), 0.2))
 check("very slow frozen", near(M.stomachDryRate(-10, "Open", 0.4), 0.05))
 check("damp outside air slows it to 0.4 saturated, 0.7 at 75%", near(M.stomachDryRate(20, "Open", 1), 0.4)
