@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.53
+- the Stone Hearth (Copper Vat)'s slab is a crafting surface again, as the bare Stone Hearth's and the Stone Hearth (Cauldron)'s are
+  (`GenericCraftingSurface` on its tiles; user, 2026-12-25: the cauldron's hearth counted as a surface, the salt pan's
+  didn't).
+
 ## 0.0.52
 - No doubled "about" in the cheese barrel's ripening band and the wheel's young / mature lines ("cured in about about 16 days"): the time text says "about" itself.
 

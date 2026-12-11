@@ -207,13 +207,14 @@ for base, group, custom in ((INCUBATOR, "Yoghurt", "Incubator"), (CROCK, "Starte
         # picking it up gives the same item back, its fluid container moved with it (vanilla's CustomItem).
         if base == SETTING_PAN:
             TILE_PROPS[base + offset].append(("CustomItem", "TraditionalPreservationDairy.SettingPan"))
-# Fireplaces, as TP Core's Stone Hearth (Cauldron) tiles: the fire box stays open under the vat, as on the bare Stone
+# Fireplaces, as TP Core's Stone Hearth (Cauldron) tiles, the slab a crafting surface as theirs: the fire box stays open under the vat, as on the bare Stone
 # Hearth (capacity 15, TP Core's StoneHearth.FIREBOX_CAPACITY). No GroupName: only the bare Stone Hearth's plain tile
 # carries it.
 for base in VAT_LOOKS.values():
     for offset, facing in enumerate(FACES):
         TILE_PROPS[base + offset] = sorted([("BlocksPlacement", ""), ("ContainerCapacity", "15"), ("ContainerPosition", "Low"),
-                                            ("CustomName", "HearthCopperVat"), ("Facing", facing), ("IsMoveAble", ""),
+                                            ("CustomName", "HearthCopperVat"), ("Facing", facing),
+                                            ("GenericCraftingSurface", "true"), ("IsMoveAble", ""),
                                             ("IsoType", "IsoFireplace"), ("PickUpWeight", "100"), ("container", "woodstove"),
                                             ("solidtrans", "")])
 for offset, facing in enumerate(FACES):
