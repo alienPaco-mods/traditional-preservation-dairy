@@ -252,6 +252,11 @@ check("the cells: eggs of 80, in brine", cells.amount == "20 / 80 eggs" and cell
 local buttons = BrineBarrelUI.buttons(window, { salt = 0 }, function() end)
 check("buttons: Take Ready (8), Take All (20), Stir In Salt greyed when saturated", buttons[1].title == "Take Ready (8)"
     and buttons[2].title == "Take All (20)" and buttons[3].title:find("Stir In Salt", 1, true) == 1 and not buttons[3].enabled)
+local strongDrag = BrineBarrelUI.judgeBrine({}, { jar(0, 1) })
+local weakDrag = BrineBarrelUI.judgeBrine({}, { jar(0.6, 0.4) })
+check("dragged onto an empty barrel: strong brine starts salted eggs, a weaker mix the cheese (user, session 99)",
+    strongDrag.kindId == "saltedEggs" and strongDrag.mode == "pour" and #strongDrag.take == 1
+    and weakDrag.kindId == M.CHEESE_KIND.id and weakDrag.mode == "mix")
 check("no text key is missing or misformatted", #H.textWarnings == 0)
 
 H.done()
