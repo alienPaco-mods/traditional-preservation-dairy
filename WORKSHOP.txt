@@ -70,7 +70,7 @@ Set the yogurt setting time, the starter culture time, the temperature sensitivi
 Herders from the Balkans to the steppe made yogurt for thousands of years without a thermometer. Milk was heated until it steamed, cooled until a finger could stand it for a count of ten, given a spoonful of yesterday's yogurt and wrapped in a blanket or set by the embers overnight. A household that lost its starter grew a new one from a few wheat kernels in warm milk.
 
 [h2]Works well with[/h2]
-[b]Traditional Preservation (Salt)[/b], [b](Fish & Meat)[/b], [b](Yeast)[/b] and [b](Vinegar)[/b] complete the preserving pantry. This mod needs no other mods besides TP Core.
+[b]Traditional Preservation (Salt & Lime)[/b], [b](Fish & Meat)[/b], [b](Yeast)[/b] and [b](Vinegar)[/b] complete the preserving pantry. This mod needs no other mods besides TP Core.
 
 [h2]Known limitations[/h2]
 [list]
