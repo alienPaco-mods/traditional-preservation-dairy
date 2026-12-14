@@ -18,7 +18,7 @@
 10. Whey and Ricotta
 11. Brined Cheese
 12. Hard Cheese
-13. Eggs in Limewater
+13. Eggs in Limewater and Brine
 14. How Long It Keeps
 15. Places and Seasons
 16. Tips and Troubleshooting
@@ -318,7 +318,7 @@ A wheel pressed from cooked curd and ripened for months, then cut into pieces: a
 
 ---
 
-## 13. Eggs in Limewater
+## 13. Eggs in Limewater and Brine
 
 Farms put eggs down in spring under limewater and ate them through the winter, when hens lay little. They keep in Core's **Brine Barrel**. Make the limewater first: Stir In Slaked Lime turns clean water into Milk of Lime, and left still for a day it settles clear.
 
@@ -337,6 +337,25 @@ Farms put eggs down in spring under limewater and ate them through the winter, w
 | Frozen | **Six hours crack every egg** |
 
 Eggs put in from June to August keep two thirds as long. The fresher an egg goes in, the longer it keeps. An egg left past its time comes out stale, then rotten; the rest of the barrel keeps.
+
+**Salted eggs**
+
+A month in strong brine firms the yolk and salts the white. A barrel holds limed or salted eggs, never both.
+
+1. **Pour In Brine** from the barrel's right-click menu: Brine, or Brine and water at least 7 parts Brine in 10. Weaker is refused. A litre covers 9 eggs.
+2. **Put In Egg**: any good egg, not fertilised. The eggs you put in on one day form a batch, each with its own row in the barrel's window.
+3. The eggs draw salt out of the brine: a full barrel of 80 weakens it by about a tenth. Once it is too weak for fresh eggs, use **Stir In Salt** (about 5 uses brings a weakened barrel back) or pour in stronger brine.
+4. **Take Ready** gives the ready eggs; **Take All** gives any. Right-click a batch's row to take from that batch. Each comes out as a **Salted Egg**. Always cook it: boil it for 15 minutes. It keeps about 40 days.
+
+| The barrel stands at | Ready in |
+|---|---|
+| 20 C | About 4 weeks |
+| 10 C | About 8 weeks |
+| 5 C | About 4 months |
+| 0 C or colder | Not curing |
+| -15 C for six hours | **Cracks every egg** |
+
+A ready egg stays ready for about two more weeks at 20 C. After that it turns **Overcured** (saltier and harder to stomach), then **Deteriorating** (the yolk's oil goes rancid), then rotten, around 16 weeks in all. Take eggs out once they are ready. A Salted Egg put back carries on curing from where it was.
 
 ---
 
@@ -360,6 +379,7 @@ Days fresh / days to rotten. Everything keeps by the place it stands in; colder 
 | Brined Cheese, out of its brine | About 2 weeks | 21 / 30 | About 5 weeks | |
 | Brined Cheese, under its brine | About 2 months | About 6 months | About a year at 8 C | |
 | Eggs in limewater | About 7 weeks | About 3 months | About 6 months | **Cracked**: all lost |
+| Salted Egg, out of its brine | 40 / 60 | 40 / 60 | Longer, as any food in a fridge | |
 | Cheese (Pressing), unsalted wheel | About 2 days | 3 / 5 | | |
 | Cheese Wheel, salted, uncut | About 4 months | About 7 months | About 20 months | |
 | Hard Cheese, a cut wheel | About 3 weeks | 32 / 45 | About 6 weeks | |

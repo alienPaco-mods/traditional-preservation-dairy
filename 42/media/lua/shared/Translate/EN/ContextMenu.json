@@ -99,5 +99,9 @@
   "ContextMenu_TraditionalPreservationDairy_LimedPutIn": "Put In %1",
   "ContextMenu_TraditionalPreservationDairy_LimedPour": "Pour In Limewater",
   "ContextMenu_TraditionalPreservationDairy_LimedDrain": "Drain Limewater (%1 L)",
-  "ContextMenu_TraditionalPreservationDairy_LimedEmpty": "Empty the Cracked Eggs"
+  "ContextMenu_TraditionalPreservationDairy_LimedEmpty": "Empty the Cracked Eggs",
+  "ContextMenu_TraditionalPreservationDairy_SaltedPutIn": "Put In %1",
+  "ContextMenu_TraditionalPreservationDairy_SaltedPour": "Pour In Brine",
+  "ContextMenu_TraditionalPreservationDairy_SaltedDrain": "Drain Brine (%1 L)",
+  "ContextMenu_TraditionalPreservationDairy_SaltedEmpty": "Empty the Cracked Eggs"
 }

@@ -991,7 +991,7 @@ def write_icons(folder, game):
     # The same Jar of Yoghurt item, as it looks in a clay jar: World sets it by the jar it was collected in.
     icons["JarOfYoghurt_Clay"] = clay_jar_icon(jars["Item_ClayJar_Fired"])
     icons["JarOfYoghurt_Glazed"] = clay_jar_icon(jars["Item_ClayJar_Glazed_Fired"])
-    vanilla = vanilla_icons(game, [*WRAPPED_VANILLA.values(), "Item_Butter"])
+    vanilla = vanilla_icons(game, [*WRAPPED_VANILLA.values(), "Item_Butter", "Item_Egg"])
     # Clarified Butter: vanilla's butter block in ghee's amber.
     icons["ClarifiedButter"] = recoloured(vanilla["Item_Butter"], GHEE)
     for look, name in WRAPPED_VANILLA.items():
@@ -1004,6 +1004,8 @@ def write_icons(folder, game):
     # The fresh cheese, draining and drained (tools/cheese_art.py).
     for name in cheese_art.ICONS:
         icons[name] = cheese_art.icon(name)
+    # The Salted Egg (tools/egg_art.py).
+    icons["SaltedEgg"] = egg_art.salted_icon(vanilla["Item_Egg"])
     for name, icon in icons.items():
         icon.save(folder / f"Item_{name}.png")
 

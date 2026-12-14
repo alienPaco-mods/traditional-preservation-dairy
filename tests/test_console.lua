@@ -42,6 +42,9 @@ check("eggs and keepEggs say so when no barrel of limed eggs is loaded", run("eg
     and run("keepEggs", 30):find("No Brine Barrel of limed eggs", 1, true) ~= nil
     and run("airEggs", 29):find("No Brine Barrel of limed eggs", 1, true) ~= nil)
 check("the limed eggs' kit is listed", run("kit", "?"):find("TPD.kit(\"limed\")", 1, true) ~= nil)
+check("salted and cureSalted say so when no barrel of salted eggs is loaded", run("salted"):find("No Brine Barrel of salted eggs", 1, true) ~= nil
+    and run("cureSalted", 28):find("No Brine Barrel of salted eggs", 1, true) ~= nil)
+check("the salted eggs' kit is listed", run("kit", "?"):find("TPD.kit(\"salted\")", 1, true) ~= nil)
 
 run("fast", 1)
 check("fast sets the test timer", M.INCUBATE_HOURS == 1)

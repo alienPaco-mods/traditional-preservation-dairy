@@ -1,5 +1,17 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.59
+- **Salted eggs** (NewChains_Design section 3; user, 2026-12-14, answers 1-8 and the salt numbers): TP Core's Brine
+  Barrel with strong brine (Brine and water, 7 in 10 Brine at least; weaker refused), 9 L over 80 eggs. Fresh eggs go
+  straight in, a batch a kind a day; each weakens the brine by 1/80 of 1 in 10, and under 7 in 10 no fresh egg goes
+  in until salt is stirred in (TP Core's Stir In Salt) or stronger brine poured. Each batch cures by place: 28 days at
+  20 C, half at 10, a quarter at 5, none at 0, 1.4 times at 30; Ready to 150%, Overcured (thirst +5, unhappiness +5)
+  to 300%, Deteriorating (unhappiness +15) to 400%, then Rotten. Take Ready and Take All (furthest along first), and
+  a batch's own Take on its row in the window's new piece list. The new **Salted Egg** (icon C, `tools/egg_art.py`):
+  its egg's food and weight, its stage in its name, thirst 15, raw and dangerous uncooked, boiled 15 minutes, keeps
+  40 days; put back it cures on from its stage, its days out kept. Strong brine freezes at -15 C: six hours there
+  crack every egg. Console `TPD.kit("salted")`, `TPD.salted()`, `TPD.cureSalted(days)`; README section 23.
+
 ## 0.0.58
 - **The eggs' art** (mock `art/egg_barrel_mock.png`, user: cells A, looks good): the Info window's cells are eggs on
   their sides (`TPCell_Eggs`, TP Core's `tools/cell_patterns.py`); the open barrel shows the eggs under limewater, grey

@@ -45,6 +45,8 @@ function TPD.help()
     say("TPD.eggs()           the nearest Brine Barrel of limed eggs: eggs, the oldest's keeping, the limewater, place")
     say("TPD.keepEggs(days)   its eggs move on days of keeping at a cellar's pace (30 when none)")
     say("TPD.airEggs(days)    its limewater stands days more in the open air, uncovered only (29 when none: a day from flat)")
+    say("TPD.salted()         the nearest Brine Barrel of salted eggs: its batches (eggs, cure, stage), the brine's litres and strength, place")
+    say("TPD.cureSalted(days) its batches cure days more at 20 C (28 when none: a fresh batch ready; 84 more: rotten)")
     say("TPD.cook(option)     the vat's cut curd has cooked now (option \"tough\": it went past 45 C too): Take the Curd gives Cheese (Pressing)")
     say("TPD.press(hours)     every Cheese (Pressing) carried or in a loaded Cheese Press is pressed hours more (default: through, 12 h)")
     say("TPD.presses()        every loaded Cheese Press: its wheels, hours pressed, the unsalted days they have kept")
@@ -467,6 +469,28 @@ local KITS = {
             inventory:AddItem("Base.Plank")
         end,
     },
+    salted = {
+        about = "salted eggs: 16 fresh Eggs, 2 Wild Eggs and 2 Turkey Eggs, a fertilised Egg (refused), a Salted Egg (Curing) taken out at 60% and an Overcured one, a bucket of 9 L of Brine and a jar of 1 L of weak brine (3 in 10, refused), a Salt to stir in when the eggs have weakened it, and a Plank to cover the barrel. The barrel: a Brine Barrel (TP Core, Build menu, Woodwork 3, or TPC.kit(\"barrel\")): Pour In Brine, then Put In Egg; TPD.salted() reads it, TPD.cureSalted(days) moves its batches on",
+        give = function(inventory)
+            local function eggs(fullType, count)
+                for _ = 1, count do inventory:AddItem(fullType) end
+            end
+            eggs("Base.Egg", 16)
+            eggs("Base.WildEggs", 2)
+            eggs("Base.TurkeyEgg", 2)
+            inventory:AddItem("Base.Egg"):setFertilized(true)
+            inventory:AddItem(M.saltedEggOf({ fullType = "Base.Egg", cure = 0.6, out = 0 }))
+            inventory:AddItem(M.saltedEggOf({ fullType = "Base.Egg", cure = 2, out = 5 }))
+            for _, fill in ipairs({ { "Base.Bucket", 0, 9 }, { "Base.EmptyJar", 0.7, 0.3 } }) do
+                local container = inventory:AddItem(fill[1]):getFluidContainer()
+                container:Empty()
+                if fill[2] > 0 then container:addFluid("Water", fill[2]) end
+                container:addFluid("Brine", fill[3])
+            end
+            inventory:AddItem("Base.Salt")
+            inventory:AddItem("Base.Plank")
+        end,
+    },
     hard = {
         about = "the pressed hard cheese, end to end: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 4 buckets of 10 L of cow's milk (raw; 40 L makes 4.4 kg of curd, two hoops), a jar of 100 ml of liquid rennet, a Kitchen Knife, 2 Cheesecloths and 3 Salt; what builds a Cheese Press (3 Planks, 4 Nails, 2 Stone Blocks, an empty Bucket, a Hammer and a Saw; Build menu, Furniture, Carpentry 1), an empty Jar to drain its whey into; and to try each step alone: a Cheese (Pressing), one tough, one already pressed, wheels unsalted, green, young, mature and cut, and 2 Hard Cheese (one mature). Set it, Cut the Curd, stoke to 37-45 C for 30 min (or TPD.cook()), bank it, Take the Curd, Put In the press, TPD.press(), Take Done, Salt the Wheel, TPD.wheel(60), Cut a Piece",
         give = function(inventory)
@@ -741,6 +765,32 @@ function TPD.airEggs(days)
     barrel.air = (barrel.air or 0) + (days or 29) * 24
     TraditionalPreservationCoreBrineBarrel.refresh(station)
     TPD.eggs()
+end
+
+-- The nearest barrel of salted eggs: its batches, the brine, its place.
+function TPD.salted()
+    local station = nearestCheeseBarrel(M.SALTED_KIND)
+    if not station then return say("No Brine Barrel of salted eggs loaded.") end
+    local BrineBarrel = require "TraditionalPreservationCore/BrineBarrel"
+    local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
+    local status = M.saltedStatus(barrel, nil, barrel.place)
+    say(string.format("%s: %d eggs, %.1f L of brine at %.2f in 10 (%s); %s at %.1f C, curing rate %.2f", status.stage, M.saltedLeft(barrel),
+        status.brine, BrineBarrel.strength(barrel), BrineBarrel.strength(barrel) >= M.SALTED_STRONG - 1e-6 and "strong" or "too weak",
+        tostring(status.place), status.temperature, status.rate or 0))
+    for _, batch in ipairs(barrel.batches or {}) do
+        say(string.format("  batch %d: %d %s, cure %.2f (%s)%s", batch.id, batch.count, batch.fullType, batch.cure, M.saltedStage(batch.cure),
+            batch.back and string.format(", put back, %.1f days out", batch.out or 0) or ""))
+    end
+end
+
+-- The nearest barrel of salted eggs: every batch cures days more at 20 C.
+function TPD.cureSalted(days)
+    local station = nearestCheeseBarrel(M.SALTED_KIND)
+    if not station then return say("No Brine Barrel of salted eggs loaded.") end
+    local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
+    for _, batch in ipairs(barrel.batches or {}) do batch.cure = batch.cure + (days or M.SALTED_CURE_DAYS) / M.SALTED_CURE_DAYS end
+    TraditionalPreservationCoreBrineBarrel.refresh(station)
+    TPD.salted()
 end
 
 function TPD.drain()

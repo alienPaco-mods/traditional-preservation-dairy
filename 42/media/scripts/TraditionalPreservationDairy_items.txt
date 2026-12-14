@@ -658,4 +658,33 @@ module TraditionalPreservationDairy
         Tags = base:cheese,
         Tooltip = Tooltip_TraditionalPreservationDairy_HardCheese,
     }
+
+    /* Salted eggs (session 99): an egg cured about a month in strong brine in TP Core's Brine Barrel
+       (TraditionalPreservationDairySaltedEggs). Its egg's food, weight, stage, thirst and unhappiness are set in Lua as
+       it comes out; these are a hen's egg's, Ready. Always cooked before eating: boiled 15 minutes. */
+    item SaltedEgg
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.1,
+        Icon = SaltedEgg,
+        DangerousUncooked = true,
+        EvolvedRecipe = Rice:7;Soup:7;Stir fry:7;Salad:7|Cooked;Sandwich:7|Cooked,
+        FoodType = Egg,
+        IsCookable = true,
+        MinutesToCook = 15,
+        MinutesToBurn = 40,
+        DaysFresh = 40,
+        DaysTotallyRotten = 60,
+        HungerChange = -7.0,
+        ThirstChange = 15.0,
+        Calories = 63.0,
+        Carbohydrates = 0.32,
+        Lipids = 4.18,
+        Proteins = 5.55,
+        StaticModel = Egg,
+        WorldStaticModel = Egg,
+        CookingSound = FryingFood,
+        Tooltip = Tooltip_TraditionalPreservationDairy_SaltedEgg,
+    }
 }

@@ -2,7 +2,7 @@
 in the barrel's mouth, back to front, under a pale surface of their liquid, their tops showing through. Three looks,
 each S and E: under limewater, under flat limewater (grey), and under brine (the salted eggs); and the limewater alone
 (paint_limewater). Layered over Core's
-barrel; the shape is Core's tools/brine_barrel_tiles.py.
+barrel; the shape is Core's tools/brine_barrel_tiles.py. And the Salted Egg's icon (salted_icon, the mock's C).
 
 Usage: imported by build_tileset.py.
 """
@@ -54,3 +54,25 @@ def paint_eggs(look, face):
     layer.alpha_composite(sheen)
     tile = pzart.weather(pzart.shrink(layer), random.Random(seed + 1), barrel.OVERLAY_WEATHER)
     return tile.transpose(Image.FLIP_LEFT_RIGHT) if face else tile
+
+
+def salted_icon(egg):
+    """The Salted Egg (mock C; user, session 98): vanilla's egg icon (egg, Item_Egg) gone a deeper grey-green in the
+    brine, darker at its lower end, a light rim of dried salt on top."""
+    art = egg.convert("RGBA").resize((32, 32), Image.LANCZOS)
+    px = art.load()
+    top, bottom = art.getbbox()[1], art.getbbox()[3]
+    for yy in range(32):
+        for xx in range(32):
+            r, g, b, a = px[xx, yy]
+            if a:
+                light = (r + g + b) / 3 / 255
+                shade = 0.95 - 0.25 * (yy - top) / max(bottom - top, 1)
+                px[xx, yy] = (int(150 * light * shade), int(168 * light * shade), int(146 * light * shade), a)
+    rng = random.Random(4)
+    draw = ImageDraw.Draw(art)
+    for _ in range(14):
+        x, y = rng.randint(10, 22), rng.randint(top + 1, top + 9)
+        if px[x, y][3]:
+            draw.point((x, y), fill=(236, 238, 230, 255))
+    return art

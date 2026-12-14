@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.58)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.59)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -503,7 +503,23 @@ Eggs put down in spring under limewater kept through the winter lull (USDA Farme
 7. **Frost cracks them all**: six hours frozen in all (TP Core's Frost at 0 C, the *Frost harms* sandbox on) and the barrel spoils, every egg lost. A basement never freezes.
 8. **Limewater** stays once the last egg is out: put fresh eggs back under it, or drain it into containers.
 
-The barrel's record (`tpBrineBarrel`, Core's) holds `eggs` (`fullType`, `keep` in days at a cellar's pace, `speed` 1 or 1.5), `keepMarks`, `eggHour`, `frost`, and Core's `cover`, `air`, `airAt`, `flatAt`. A limed egg carries its speed in `tpdLimed`. Process `limedKeep` on this mod's ledger. The window's cells are eggs on their sides (`TPCell_Eggs`); the open barrel shows the eggs under their limewater, grey once it is flat, or the limewater alone (tiles 216-223, `tools/egg_art.py`, the sheet grown to 28 rows; 220-221, eggs under brine, wait for the salted eggs). Modules `TraditionalPreservationDairyLimedEggs.lua` and `client/TraditionalPreservationDairyLimedEggsUI.lua` (its words and window).
+The barrel's record (`tpBrineBarrel`, Core's) holds `eggs` (`fullType`, `keep` in days at a cellar's pace, `speed` 1 or 1.5), `keepMarks`, `eggHour`, `frost`, and Core's `cover`, `air`, `airAt`, `flatAt`. A limed egg carries its speed in `tpdLimed`. Process `limedKeep` on this mod's ledger. The window's cells are eggs on their sides (`TPCell_Eggs`); the open barrel shows the eggs under their limewater, grey once it is flat, or the limewater alone (tiles 216-223, `tools/egg_art.py`, the sheet grown to 28 rows; 220-221 are the salted eggs'). Modules `TraditionalPreservationDairyLimedEggs.lua` and `client/TraditionalPreservationDairyLimedEggsUI.lua` (its words and window).
+
+### 23. Salted eggs
+
+Eggs cured about a month in strong brine: the yolk firms, the white turns salty (Xu et al. 2017: 10-25% brine, 20% best, 28-35 days at 25 C; duck eggs are traditional, hen eggs work). Always cooked before eating. They go into TP Core's **Brine Barrel**, one kind to a barrel (a barrel of limed eggs takes none).
+
+1. **Pour In Brine** into an empty barrel (menu): TP Core's Brine, or Brine and water **7 in 10 Brine at least** (about 18% salt); weaker is refused. **9 L at most**, a litre covers **9 eggs** (80 in all). Dragging Brine onto an empty barrel's tank goes to the first kind that takes it (the brined cheese): start an egg barrel from the menu.
+2. **Put In Egg** (Egg, Wild Egg, Turkey Egg; One or All, or dragged onto the cells): any good egg, not stale, fertilised or cooked. No salt, no seal. The eggs of a kind put in on one day are one **batch**.
+3. **The eggs draw salt**: each fresh egg weakens the brine by 1/80 of 1 in 10 (a full barrel about 1 in 10, the salt a cured egg holds). Under **7 in 10** no fresh egg goes in. **Stir In Salt** (TP Core, menu and window) stirs carried salt into the brine, 5 uses a litre of its water, up to saturated; pouring stronger brine in works too.
+4. **Curing**, each batch on its own clock, by the place the barrel stands in: **28 days at 20 C**, half as fast at 10 C, a quarter at 5 C, none at 0 C or below, 1.4 times at 30 C.
+5. **Stages**: Curing, then **Ready** for half a cure more (days 28-42 at 20 C), **Overcured** (saltier: thirst +5, unhappiness +5) to three cures, **Deteriorating** (the yolk's oil goes rancid: unhappiness +15) to four, then **Rotten** (about 16 weeks at 20 C). Not kept for ever in brine.
+6. **Take Ready** gives the ready eggs, furthest along first; **Take All** any egg, furthest along first; right-click a batch's row in the window for its own Take. An egg comes out as a **Salted Egg** (*Salted Turkey Egg* and so on) with its egg's food and weight, its stage in its name (*Salted Egg (Overcured)*; a ready one plain), thirst 15 (less while curing). It is raw and dangerous uncooked; boiled 15 minutes. It keeps **40 days** out of the brine (vanilla's clock). Evolved recipes: rice, soup, stir fry, salad and sandwich (cooked).
+7. **Put back**, a Salted Egg cures on from its stage, a batch of its own, its days out kept; it doesn't weaken the brine.
+8. **Frost**: strong brine freezes only far below zero: six hours at **-15 C** or colder (TP Core's Frost, the *Frost harms* sandbox on) cracks every egg and spoils the barrel.
+9. **Brine** stays once the last egg is out, at its strength: put eggs back under it, or drain it (Brine and water at its strength). Cover with a Plank works as for the limed eggs (no air clock: brine keeps).
+
+The barrel's record (`tpBrineBarrel`, Core's) holds `batches` (`id`, `fullType`, `count`, `cure` in cures of 28 days at 20 C, `day`, `month`, `date`, `back` and `out` for eggs put back), `nextBatch`, `cureMarks`, `frost`, and Core's `brine` and `brineSalt` (its strength). A Salted Egg carries `tpdSalted` (`cure`, `from`). Process `saltedCure` on this mod's ledger; frost point `frostAt-15`. The window lists the batches under its buttons (Core's piece list); the open barrel shows the eggs under brine (tiles 220-221). Icon `Item_SaltedEgg` (`tools/egg_art.py`, mock C). Modules `TraditionalPreservationDairySaltedEggs.lua` and `client/TraditionalPreservationDairySaltedEggsUI.lua`.
 
 ## Sandbox options
 
