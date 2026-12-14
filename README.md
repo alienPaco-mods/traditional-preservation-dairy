@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.56)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.57)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -499,10 +499,11 @@ Eggs put down in spring under limewater kept through the winter lull (USDA Farme
 3. **Keeping**, each egg on its own clock, by the place the barrel stands in: **about 6 months at 0-8 C** (a cellar), 3 months at 15 C, about 6 weeks at 22 C. Eggs put in **from June to August keep two thirds as long** (by the month they go in). An egg's clock starts where its own fresh days were: one 3 days old has used 3/14 of its keeping already, so the fresher the better.
 4. **Take Egg**: the oldest comes out first, as the vanilla egg it was, named **Egg (Limed)** (+5 unhappiness: lime taste, a thin white), as far into vanilla's 14 fresh days as it was into its keeping, so time in the barrel is never given back. Every vanilla egg recipe takes it. A limed egg goes back in as it is, until it is stale.
 5. **Past its keeping** an egg is counted in the band (*2 eggs past their keeping*); taken out it is stale, then rotten, one egg at a time. The barrel itself keeps.
-6. **Frost cracks them all**: six hours frozen in all (TP Core's Frost at 0 C, the *Frost harms* sandbox on) and the barrel spoils, every egg lost. A basement never freezes.
-7. **Limewater** stays once the last egg is out: put fresh eggs back under it, or drain it into containers.
+6. **Cover it with a Plank** (TP Core's Cover with a Plank; Uncover gives it back, any time). Uncovered, the limewater takes up the air and goes **flat in 30 days**; the band warns a week ahead and the Station block's *Air* row says how long. Flat, no egg goes in, and the eggs in it **age as any egg** (vanilla's pace by place, Food Spoilage in) from where their keeping had got to: take them out, drain the flat limewater, pour fresh. Covered, nothing goes in or out.
+7. **Frost cracks them all**: six hours frozen in all (TP Core's Frost at 0 C, the *Frost harms* sandbox on) and the barrel spoils, every egg lost. A basement never freezes.
+8. **Limewater** stays once the last egg is out: put fresh eggs back under it, or drain it into containers.
 
-The barrel's record (`tpBrineBarrel`, Core's) holds `eggs` (`fullType`, `keep` in days at a cellar's pace, `speed` 1 or 1.5), `keepMarks` and `frost`. A limed egg carries its speed in `tpdLimed`. Process `limedKeep` on this mod's ledger. The cells are plain and the barrel shows no egg art yet. Modules `TraditionalPreservationDairyLimedEggs.lua` and `client/TraditionalPreservationDairyLimedEggsUI.lua` (its words and window).
+The barrel's record (`tpBrineBarrel`, Core's) holds `eggs` (`fullType`, `keep` in days at a cellar's pace, `speed` 1 or 1.5), `keepMarks`, `eggHour`, `frost`, and Core's `cover`, `air`, `airAt`, `flatAt`. A limed egg carries its speed in `tpdLimed`. Process `limedKeep` on this mod's ledger. The cells are plain and the barrel shows no egg art yet. Modules `TraditionalPreservationDairyLimedEggs.lua` and `client/TraditionalPreservationDairyLimedEggsUI.lua` (its words and window).
 
 ## Sandbox options
 

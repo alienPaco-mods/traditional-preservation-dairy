@@ -10,6 +10,9 @@
 -- a time (the oldest comes out first). Frozen through (TP Core's Frost at 0 C, Frost.THROUGH_HOURS) the limewater
 -- cracks every egg: the barrel spoils. A limed egg goes back in as it is, its clock carried. The last egg out leaves
 -- the limewater, which ages as Core's fluid (Lime.FLUID_KIND). Salt is left out (History found it makes no difference).
+-- Open to the air the limewater goes flat in LIMEWATER_AIR_HOURS (Core's barrel air clock): Cover with a Plank keeps
+-- the air off, at any time (user, 2026-12-14). Under flat limewater the eggs age as any egg, at vanilla's pace by place,
+-- from where their keeping had got to; no egg goes in until it is drained and poured fresh.
 -- Required by TraditionalPreservationDairy.lua, whose M it adds to.
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
 local M = TraditionalPreservationDairy
@@ -18,6 +21,7 @@ local Fire = require "TraditionalPreservationCore/Fire"
 local Frost = require "TraditionalPreservationCore/Frost"
 local BrineBarrel = require "TraditionalPreservationCore/BrineBarrel"
 local Lime = require "TraditionalPreservationCore/Lime"
+local FluidAgeing = require "TraditionalPreservationCore/FluidAgeing"
 
 -- The eggs it takes, by full type: what each is called in the barrel (a take row each).
 M.LIMED_EGGS = { ["Base.Egg"] = "egg", ["Base.WildEggs"] = "wildEgg", ["Base.TurkeyEgg"] = "turkeyEgg" }
@@ -31,6 +35,8 @@ M.SUMMER_SPEED = 1.5                       -- laid June to August: two thirds as
 M.LIMED_UNHAPPY = 5                        -- lime taste, thin white
 M.LIMED_PROCESS = "limedKeep"
 M.LIMED_KEY = "tpdLimed"                   -- item modData: the egg's keeping speed (summer or not). Never rename.
+M.LIMEWATER_AIR_HOURS = 30 * 24            -- open to the air it takes up carbon dioxide and goes flat
+M.EGG_FRESH_DAYS = 14                      -- vanilla's eggs (Egg, Wild Eggs, Turkey Egg): DaysFresh
 
 -- Keeping, days a day against a cellar: 180 days from 0 to 8 C, 90 at 15, about 42 at 22.
 local KEEP_CURVE = { { 0, 1 }, { 8, 1 }, { 15, 2 }, { 22, 4.3 }, { 30, 8 } }
@@ -93,9 +99,16 @@ end
 local function update(barrel, ledger, place)
     if BrineBarrel.stage(barrel) ~= BrineBarrel.READY then return end
     ledger = ledgerOf(ledger)
-    local days = Fire.catchUp(barrel, barrel.keepMarks, ledger, M.LIMED_PROCESS, place, M.limedKeepRate) / 24
-    for _, egg in ipairs(barrel.eggs or {}) do egg.keep = egg.keep + days * (egg.speed or 1) end
     local now = getGameTime():getWorldAgeHours()
+    local days = Fire.catchUp(barrel, barrel.keepMarks, ledger, M.LIMED_PROCESS, place, M.limedKeepRate) / 24
+    -- Since it went flat (flatAt, Core's air clock): as any egg, vanilla's days by place, in the keeping's days; the
+    -- limewater's keeping for the share of the stretch before.
+    local from = barrel.eggHour or now
+    local flatFrom = barrel.brineSpoiled and math.min(math.max(barrel.flatAt or from, from), now) or now
+    local share = now > from and (flatFrom - from) / (now - from) or 1
+    local vanillaDays = (now - flatFrom) / 24 * FluidAgeing.vanillaRate(place) * M.LIMED_KEEP_DAYS / M.EGG_FRESH_DAYS
+    for _, egg in ipairs(barrel.eggs or {}) do egg.keep = egg.keep + days * share * (egg.speed or 1) + vanillaDays end
+    barrel.eggHour = now
     barrel.frost = barrel.frost or Frost.newRecord(M.FROST, now, place)
     local hours = Frost.catchUp(barrel.frost, M.FROST, now, place, barrel)
     if Frost.frozenThrough(barrel.frost, hours) and M.frostDamage() then
@@ -113,11 +126,13 @@ function M.limedStatus(barrel, ledger, place)
     ledger = ledgerOf(ledger)
     local temperature = placeTemperature(ledger, place)
     local stage = BrineBarrel.stage(barrel)
-    local status = { place = place, temperature = temperature, stage = stage, brine = BrineBarrel.brineOf(barrel) }
+    local status = { place = place, temperature = temperature, stage = stage, brine = BrineBarrel.brineOf(barrel),
+        covered = barrel.cover == true, flat = barrel.brineSpoiled == true, airLeft = BrineBarrel.airLeft(barrel, M.LIMED_KIND) }
     local first = stage == BrineBarrel.READY and oldest(barrel)
     if first then
         local egg = barrel.eggs[first]
-        status.rate = M.limedKeepRate(temperature)
+        status.rate = barrel.brineSpoiled and FluidAgeing.vanillaRate(place) * M.LIMED_KEEP_DAYS / M.EGG_FRESH_DAYS
+            or M.limedKeepRate(temperature)
         status.progress = math.min(egg.keep / M.LIMED_KEEP_DAYS, 1)
         local perDay = status.rate * (egg.speed or 1)
         status.daysLeft = perDay > 0 and math.max(M.LIMED_KEEP_DAYS - egg.keep, 0) / perDay or nil
@@ -133,15 +148,18 @@ end
 -- Takes the oldest egg of a kind (which; any when nil) out of a ready barrel: { fullType, keep, speed }, or nil. The
 -- last one leaves the limewater.
 function M.takeLimed(barrel, which)
-    if BrineBarrel.stage(barrel) ~= BrineBarrel.READY or BrineBarrel.pressed(barrel) then return nil end
+    if BrineBarrel.stage(barrel) ~= BrineBarrel.READY or BrineBarrel.shut(barrel) then return nil end
     local index = oldest(barrel, which)
     if not index then return nil end
     local taken = table.remove(barrel.eggs, index)
     if #barrel.eggs == 0 then
         taken.last = true
-        local brine = BrineBarrel.brineOf(barrel)
+        local brine, air, airAt, flat = BrineBarrel.brineOf(barrel), barrel.air, barrel.airAt, barrel.brineSpoiled
         BrineBarrel.clear(barrel)
-        if brine > 0 then BrineBarrel.holdBrine(barrel, brine) end
+        if brine > 0 then
+            BrineBarrel.holdBrine(barrel, brine)
+            barrel.air, barrel.airAt, barrel.brineSpoiled = air, airAt, flat
+        end
     end
     return taken
 end
@@ -162,10 +180,11 @@ end
 function M.putLimed(barrel, item, ledger)
     if not M.isFreshEgg(item) or BrineBarrel.putBackRefusal(barrel, true) then return false end
     if BrineBarrel.stage(barrel) == BrineBarrel.BRINE then
-        local brine = barrel.brine
+        local brine, air, airAt = barrel.brine, barrel.air, barrel.airAt
         BrineBarrel.clear(barrel)
         BrineBarrel.claim(barrel, M.LIMED_KIND)
         barrel.stage, barrel.brine, barrel.eggs, barrel.press = BrineBarrel.READY, brine, {}, false
+        barrel.air, barrel.airAt, barrel.eggHour = air, airAt, getGameTime():getWorldAgeHours()
         barrel.keepMarks = Weather.mark({}, ledgerOf(ledger), M.LIMED_PROCESS)
         barrel.frost = nil
     end
@@ -177,10 +196,11 @@ end
 M.LIMED_KIND = BrineBarrel.kind({
     id = "limedEggs",
     putIn = true,
+    cover = true,
     getLedger = function() return ledgerOf() end,
     capacity = M.LIMED_MOST,
     brine = { fluid = Lime.LIMEWATER, rotten = Lime.FLAT, ageing = Lime.FLUID_KIND, perPiece = M.LIMEWATER_PER_EGG,
-        max = M.LIMEWATER_MAX },
+        max = M.LIMEWATER_MAX, airHours = M.LIMEWATER_AIR_HOURS },
     occupied = function(barrel) return M.limedLeft(barrel) end,
     update = update,
     status = function(barrel, ledger, place) return M.limedStatus(barrel, ledger, place) end,

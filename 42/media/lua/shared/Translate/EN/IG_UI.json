@@ -717,7 +717,7 @@
   "IGUI_TraditionalPreservationDairy_LimedHelpBrine": "Limewater only: put fresh eggs in under it, or drain it to move the barrel.",
   "IGUI_TraditionalPreservationDairy_LimedHelpSpoiled": "The limewater froze and cracked the eggs. Empty the barrel.",
   "IGUI_TraditionalPreservationDairy_LimedNoteEmpty": "Pour limewater in, then put fresh eggs in under it.",
-  "IGUI_TraditionalPreservationDairy_LimedNoteReady": "Put more eggs in all season while the limewater covers them; pour in more to cover more. The oldest egg comes out first.",
+  "IGUI_TraditionalPreservationDairy_LimedNoteReady": "Put more eggs in all season while the limewater covers them; pour in more to cover more. The oldest egg comes out first. Cover it with a plank: open to the air the limewater goes flat in a month.",
   "IGUI_TraditionalPreservationDairy_LimedNoteBrine": "Put fresh eggs in under the limewater, or drain it; drained empty, the barrel can be picked up.",
   "IGUI_TraditionalPreservationDairy_LimedNoteSpoiled": "Frost cracked the eggs. Keep the barrel where it cannot freeze.",
   "IGUI_TraditionalPreservationDairy_LimedLore": "Eggs kept under limewater stay sealed from the air. A cool cellar keeps them half a year; summer eggs keep less.",
@@ -745,9 +745,15 @@
   "IGUI_TraditionalPreservationDairy_LimedPourHelp": "Pours limewater in. Eggs go in under it, 9 to a litre.",
   "IGUI_TraditionalPreservationDairy_LimedDrainHelp": "Drains the limewater into carried containers. Emptied, the barrel can be picked up and moved.",
   "IGUI_TraditionalPreservationDairy_LimedStale": "Only fresh eggs go in: %1 days old at most, not fertilised; a limed egg until it is stale.",
-  "IGUI_TraditionalPreservationDairy_LimedFlat": "The limewater has gone flat: drain it and pour in fresh.",
+  "IGUI_TraditionalPreservationDairy_LimedFlat": "The limewater has gone flat: take the eggs out, drain it and pour in fresh.",
   "IGUI_TraditionalPreservationDairy_LimedNotLimewater": "Only limewater pours in here.",
   "IGUI_TraditionalPreservationDairy_LimedCovered": "The limewater covers no more eggs: pour in more.",
   "IGUI_TraditionalPreservationDairy_LimedNoLimewater": "Pour limewater in first: eggs go in under it.",
-  "IGUI_TraditionalPreservationDairy_LimedFull": "The barrel is full."
+  "IGUI_TraditionalPreservationDairy_LimedFull": "The barrel is full.",
+  "IGUI_TraditionalPreservationDairy_LimedBandFlatEggs": "%1 eggs under flat limewater: they age as any egg now. Take them out.",
+  "IGUI_TraditionalPreservationDairy_LimedBandGoingFlat": "Uncovered: the limewater goes flat in %1. Cover it with a plank.",
+  "IGUI_TraditionalPreservationDairy_LimedInfoAir": "Air",
+  "IGUI_TraditionalPreservationDairy_LimedAirCovered": "covered: it keeps",
+  "IGUI_TraditionalPreservationDairy_LimedAirFlat": "flat",
+  "IGUI_TraditionalPreservationDairy_LimedAirOpen": "uncovered: flat in %1"
 }

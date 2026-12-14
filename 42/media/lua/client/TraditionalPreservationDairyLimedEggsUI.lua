@@ -46,6 +46,12 @@ end
 local function band(barrel, status)
     local stage = status.stage
     if stage == BrineBarrel.READY then
+        if status.flat then
+            return getText(KEY .. "LimedStageReady"), say(KEY .. "LimedBandFlatEggs", M.limedLeft(barrel)), InfoWindow.BAND_AT_RISK
+        end
+        if not status.covered and status.airLeft and status.airLeft < 7 * 24 then
+            return getText(KEY .. "LimedStageReady"), say(KEY .. "LimedBandGoingFlat", UI.durationText(status.airLeft)), InfoWindow.BAND_AT_RISK
+        end
         if (status.past or 0) > 0 then
             return getText(KEY .. "LimedStageReady"), say(KEY .. "LimedBandPast", status.past), InfoWindow.BAND_AT_RISK
         end
@@ -64,10 +70,17 @@ local function band(barrel, status)
     return getText(KEY .. "LimedStageEmpty"), say(KEY .. "LimedBandEmpty", M.LIMED_MOST), InfoWindow.BAND_IDLE
 end
 
--- The Station block's row while eggs are in: the keeping's speed here.
+-- The Station block's rows: the keeping's speed here while eggs are in, and the air: covered, flat, or how long
+-- uncovered until it is.
 local function rows(status)
-    if status.stage ~= BrineBarrel.READY or not status.rate then return {} end
-    return { { KEY .. "LimedInfoSpeed", UI.percent(status.rate) } }
+    local list = {}
+    if status.stage == BrineBarrel.READY and status.rate then table.insert(list, { KEY .. "LimedInfoSpeed", UI.percent(status.rate) }) end
+    if status.stage == BrineBarrel.READY or status.stage == BrineBarrel.BRINE then
+        local air = status.flat and getText(KEY .. "LimedAirFlat") or status.covered and getText(KEY .. "LimedAirCovered")
+            or say(KEY .. "LimedAirOpen", UI.durationText(status.airLeft or 0))
+        table.insert(list, { KEY .. "LimedInfoAir", air })
+    end
+    return list
 end
 
 -- Eggs dragged onto a ready barrel or one of limewater: fresh ones in, as many as it covers, oldest first.

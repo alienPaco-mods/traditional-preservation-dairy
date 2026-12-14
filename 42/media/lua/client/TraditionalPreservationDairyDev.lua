@@ -44,6 +44,7 @@ function TPD.help()
     say("TPD.ripen(days)      its ripening moves on days at full speed (none: straight to ready); Lift the Lid, then take the cheese out")
     say("TPD.eggs()           the nearest Brine Barrel of limed eggs: eggs, the oldest's keeping, the limewater, place")
     say("TPD.keepEggs(days)   its eggs move on days of keeping at a cellar's pace (30 when none)")
+    say("TPD.airEggs(days)    its limewater stands days more in the open air, uncovered only (29 when none: a day from flat)")
     say("TPD.cook(option)     the vat's cut curd has cooked now (option \"tough\": it went past 45 C too): Take the Curd gives Cheese (Pressing)")
     say("TPD.press(hours)     every Cheese (Pressing) carried or in a loaded Cheese Press is pressed hours more (default: through, 12 h)")
     say("TPD.presses()        every loaded Cheese Press: its wheels, hours pressed, the unsalted days they have kept")
@@ -445,7 +446,7 @@ local KITS = {
         end,
     },
     limed = {
-        about = "eggs in limewater: 16 fresh Eggs, 2 Wild Eggs and 2 Turkey Eggs, a 5-day-old Egg and a fertilised one (both refused), an Egg (Limed) taken out 2 months ago, a bucket of 9 L of Limewater and a jar of 1 L to top up; and to make your own, 2 Slaked Lime and a bucket of 4 L of clean water (Stir In Slaked Lime, 24 h to settle). The barrel: a Brine Barrel (TP Core, Build menu, Woodwork 3, or TPC.kit(\"barrel\")): Pour In Limewater, then Put In Egg; TPD.eggs() reads it, TPD.keepEggs(days) moves its clock",
+        about = "eggs in limewater: 16 fresh Eggs, 2 Wild Eggs and 2 Turkey Eggs, a 5-day-old Egg and a fertilised one (both refused), an Egg (Limed) taken out 2 months ago, a bucket of 9 L of Limewater and a jar of 1 L to top up; and to make your own, 2 Slaked Lime and a bucket of 4 L of clean water (Stir In Slaked Lime, 24 h to settle); a Plank to cover the barrel. The barrel: a Brine Barrel (TP Core, Build menu, Woodwork 3, or TPC.kit(\"barrel\")): Pour In Limewater, then Put In Egg; TPD.eggs() reads it, TPD.keepEggs(days) moves its clock",
         give = function(inventory)
             local function eggs(fullType, count)
                 for _ = 1, count do inventory:AddItem(fullType) end
@@ -463,6 +464,7 @@ local KITS = {
             end
             inventory:AddItem("TraditionalPreservationCore.SlakedLime")
             inventory:AddItem("TraditionalPreservationCore.SlakedLime")
+            inventory:AddItem("Base.Plank")
         end,
     },
     hard = {
@@ -713,6 +715,7 @@ function TPD.eggs()
     local status = M.limedStatus(barrel, nil, barrel.place)
     say(string.format("%s: %d eggs, %.1f L of limewater; %s at %.1f C, keeping rate %.2f", status.stage, M.limedLeft(barrel),
         status.brine, tostring(status.place), status.temperature, status.rate or 0))
+    say(status.flat and "the limewater is flat" or status.covered and "covered" or string.format("uncovered: flat in %.0f h", status.airLeft or 0))
     if status.progress then
         say(string.format("oldest %.0f%% kept, %s, %d past their keeping", status.progress * 100,
             status.daysLeft and string.format("%.0f more days", status.daysLeft) or "keeps", status.past or 0))
@@ -725,6 +728,17 @@ function TPD.keepEggs(days)
     if not station then return say("No Brine Barrel of limed eggs loaded.") end
     local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
     for _, egg in ipairs(barrel.eggs or {}) do egg.keep = egg.keep + (days or 30) * (egg.speed or 1) end
+    TraditionalPreservationCoreBrineBarrel.refresh(station)
+    TPD.eggs()
+end
+
+-- The nearest barrel of eggs: its limewater stands days more in the open air (uncovered only; 29: a day from flat).
+function TPD.airEggs(days)
+    local station = nearestCheeseBarrel(M.LIMED_KIND)
+    if not station then return say("No Brine Barrel of limed eggs loaded.") end
+    local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
+    if barrel.cover then return say("Covered: no air counts. Uncover it first.") end
+    barrel.air = (barrel.air or 0) + (days or 29) * 24
     TraditionalPreservationCoreBrineBarrel.refresh(station)
     TPD.eggs()
 end

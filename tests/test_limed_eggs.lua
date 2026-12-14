@@ -145,6 +145,42 @@ BrineBarrel.update(cold, ledger, "Open")
 check("a day frozen in the open: the eggs cracked, the barrel spoiled", BrineBarrel.stage(cold) == "Spoiled" and cold.spoiledBy == "Frost")
 check("the basement never froze", BrineBarrel.stage(barrel) == "Ready")
 
+-- The cover and the air: uncovered, the limewater goes flat in 30 days; covered it keeps; flat, the eggs age as any egg
+local open = {}
+BrineBarrel.pourBrine(open, 2, nil, M.LIMED_KIND)
+M.putLimed(open, egg(nil, { age = 0 }), ledger)
+local covered = {}
+BrineBarrel.pourBrine(covered, 2, nil, M.LIMED_KIND)
+M.putLimed(covered, egg(nil, { age = 0 }), ledger)
+BrineBarrel.update(open, ledger, "Basement")
+BrineBarrel.update(covered, ledger, "Basement")
+check("a plank covers it: shut, nothing in or out", BrineBarrel.cover(covered, H.hours) and BrineBarrel.shutBy(covered) == "CoverOn"
+    and M.takeLimed(covered) == nil and BrineBarrel.putBackRefusal(covered, true) == "CoverOn"
+    and BrineBarrel.pourRefusal(covered) == "CoverOn" and not BrineBarrel.cover(covered, H.hours))
+weather(29, 6)
+BrineBarrel.update(open, ledger, "Basement")
+BrineBarrel.update(covered, ledger, "Basement")
+check("29 days: the open barrel's limewater has a day left, the covered one all 30", near(BrineBarrel.airLeft(open), 24, 0.5)
+    and near(BrineBarrel.airLeft(covered), 720) and not open.brineSpoiled)
+local keptBeforeFlat = open.eggs[1].keep
+weather(2, 6)
+BrineBarrel.update(open, ledger, "Basement")
+BrineBarrel.update(covered, ledger, "Basement")
+check("31 days uncovered: flat; nothing more goes in", open.brineSpoiled and BrineBarrel.putBackRefusal(open, true) == "Mouldy"
+    and M.limedStatus(open, ledger, "Basement").flat and not covered.brineSpoiled)
+weather(2, 6)
+local keptAtFlat = open.eggs[1].keep
+BrineBarrel.update(open, ledger, "Basement")
+check("under flat limewater an egg ages as any egg: 2 days of vanilla's in keeping days (180 / 14 a day)",
+    near(open.eggs[1].keep - keptAtFlat, 2 * 180 / 14, 0.5))
+check("the 2 days it went flat in: a day of the cellar's keeping, a day as any egg", near(keptAtFlat - keptBeforeFlat,
+    M.limedKeepRate(basementC) + 180 / 14, 1))
+check("uncovered, the plank comes off and the eggs come out", BrineBarrel.uncover(covered, H.hours) and covered.cover == nil
+    and M.takeLimed(covered) ~= nil and BrineBarrel.stage(covered) == "Brine")
+local lastOut = M.takeLimed(open)
+check("the last egg out of a flat barrel leaves flat limewater, drained as Flat Limewater", lastOut and open.brineSpoiled
+    and BrineBarrel.brineFluid(open) == Lime.FLAT and BrineBarrel.pourRefusal(open) == "Mouldy")
+
 -- Its words and window (Core's BrineBarrelUI with the eggs' kind)
 ISMoveableSpriteProps = {}
 function ISMoveableSpriteProps:canPlaceMoveable() return true end

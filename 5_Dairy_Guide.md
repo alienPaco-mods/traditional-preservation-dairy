@@ -326,7 +326,8 @@ Farms put eggs down in spring under limewater and ate them through the winter, w
 1. **Pour In Limewater**: a litre covers 9 eggs, 9 L at most (80 eggs).
 2. **Put In Egg**: eggs 3 days old at most, not fertilised. No salt, no lid.
 3. Add more eggs all season. Pour in more limewater to cover more.
-4. **Take Egg**: the oldest comes out first, as an **Egg (Limed)**. It cooks as any egg, with a little lime taste.
+4. **Cover with a Plank**: uncovered, the limewater goes flat in a month and stops keeping the eggs. Uncover to reach in.
+5. **Take Egg**: the oldest comes out first, as an **Egg (Limed)**. It cooks as any egg, with a little lime taste.
 
 | The barrel stands at | Eggs keep |
 |---|---|

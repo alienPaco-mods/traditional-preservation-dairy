@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.57
+- **Cover the egg barrel** (user, 2026-12-14): TP Core's Cover with a Plank. Uncovered, its limewater goes flat in 30
+  days (the band warns the last week, the Station block's *Air* row); flat, no egg goes in and those in it age as any
+  egg, vanilla's pace by place, from where their keeping had got to (`flatAt` splits the stretch). The last egg out
+  leaves the flat limewater, drained as Limewater (Flat). The kit has a Plank; `TPD.eggs()` says covered, uncovered or flat.
+
 ## 0.0.56
 - **Eggs in limewater** (user, 2026-12-14; WIP design section 2, decisions E F): Core's Limewater poured into a Brine
   Barrel (9 L, a litre covers 9 eggs, 80 at most), fresh eggs put straight in (Egg, Wild Egg, Turkey Egg; 3 days old
