@@ -108,7 +108,8 @@ local function iconOfType(fullType)
     return script and script:getNormalTexture()
 end
 
--- One list row for a hanging stomach (TP Core's PieceList row), under its own tab.
+-- One list row for a hanging stomach (TP Core's PieceList row), under its own tab: its share of fully dry (the bar's)
+-- with the time left, as the rack's rows.
 local function stomachRow(piece, ledger)
     local share, rotten = M.stomachProgress(piece)
     local row = { name = piece.name, tab = getText(KEY .. "DryTab"), tabOrder = 50, share = share,
@@ -121,10 +122,11 @@ local function stomachRow(piece, ledger)
         row.text, row.colour, row.warning = getText(KEY .. "DryFull"), DONE_COLOUR, nil
     elseif piece.dried >= M.USABLE_HOURS then
         row.name = getItemNameFromFullType(M.stomachOutputType(piece))
-        row.text = left and UI.say(KEY .. "DryFullIn", UI.shortDuration(left)) or getText(KEY .. "DryUsable")
+        row.text = left and UI.say(KEY .. "DryFullIn", UI.percent(share), UI.shortDuration(left))
+            or UI.say(KEY .. "DryUsable", UI.percent(share))
         row.colour = DONE_COLOUR
     else
-        row.text = left and UI.say(KEY .. "DryUsableIn", UI.shortDuration(left)) or UI.percent(piece.dried / M.USABLE_HOURS)
+        row.text = left and UI.say(KEY .. "DryUsableIn", UI.percent(share), UI.shortDuration(left)) or UI.percent(share)
         if row.stopped then row.colour = SLOW_COLOUR end
     end
     return row

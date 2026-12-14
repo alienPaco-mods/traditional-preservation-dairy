@@ -1,5 +1,10 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.60
+- The Drying Frame's Stomachs tab: each row gives its share of fully dry with the time left (*25%, usable in 15d*,
+  *60%, usable, fully dry in 20d*), as the rack's rows do; a stalled row's share is now the bar's (of fully dry), not
+  of usable.
+
 ## 0.0.59
 - **Salted eggs** (NewChains_Design section 3; user, 2026-12-14, answers 1-8 and the salt numbers): TP Core's Brine
   Barrel with strong brine (Brine and water, 7 in 10 Brine at least; weaker refused), 9 L over 80 eggs. Fresh eggs go
