@@ -95,5 +95,9 @@
   "ContextMenu_TraditionalPreservationDairy_PressTakeDone": "Take Done (%1)",
   "ContextMenu_TraditionalPreservationDairy_PressTakeOut": "Take Out",
   "ContextMenu_TraditionalPreservationDairy_PressTakeWheel": "Take the Wheel",
-  "ContextMenu_TraditionalPreservationDairy_SaltWheel": "Salt the Wheel (%1 salt)"
+  "ContextMenu_TraditionalPreservationDairy_SaltWheel": "Salt the Wheel (%1 salt)",
+  "ContextMenu_TraditionalPreservationDairy_LimedPutIn": "Put In %1",
+  "ContextMenu_TraditionalPreservationDairy_LimedPour": "Pour In Limewater",
+  "ContextMenu_TraditionalPreservationDairy_LimedDrain": "Drain Limewater (%1 L)",
+  "ContextMenu_TraditionalPreservationDairy_LimedEmpty": "Empty the Cracked Eggs"
 }

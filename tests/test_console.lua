@@ -38,6 +38,9 @@ check("crocks too", run("crocks"):find("No crock", 1, true) ~= nil)
 local aged = run("age", 2)
 check("age moves pots and crocks, here none", aged:find("Moved 0 Culturing Pot", 1, true) ~= nil and aged:find("Moved 0 crock", 1, true) ~= nil)
 check("tiles finds no station on unloaded ground", run("tiles") == "")
+check("eggs and keepEggs say so when no barrel of limed eggs is loaded", run("eggs"):find("No Brine Barrel of limed eggs", 1, true) ~= nil
+    and run("keepEggs", 30):find("No Brine Barrel of limed eggs", 1, true) ~= nil)
+check("the limed eggs' kit is listed", run("kit", "?"):find("TPD.kit(\"limed\")", 1, true) ~= nil)
 
 run("fast", 1)
 check("fast sets the test timer", M.INCUBATE_HOURS == 1)

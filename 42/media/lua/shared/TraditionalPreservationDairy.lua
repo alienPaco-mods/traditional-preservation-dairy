@@ -336,7 +336,9 @@ local PROCESSES = { [CROCK_PROCESS] = function(celsius) return M.cultureRate(cel
     cheeseRipen = function(celsius) return M.cheeseRipenRate(celsius) end,
     cheeseHot = function(celsius) return M.cheeseHotRate(celsius) end,
     cheeseKeep = function(celsius) return M.cheeseKeepRate(celsius) end,
-    cheeseBrine = function(celsius) return M.cheeseBrineRate(celsius) end }
+    cheeseBrine = function(celsius) return M.cheeseBrineRate(celsius) end,
+    -- Eggs kept in limewater in TP Core's Brine Barrel (TraditionalPreservationDairyLimedEggs).
+    limedKeep = function(celsius) return M.limedKeepRate(celsius) end }
 
 function M.newLedger(now)
     return Weather.newLedger(now, PROCESSES)
@@ -967,4 +969,5 @@ require "TraditionalPreservationDairyCulture"
 require "TraditionalPreservationDairyRicotta"
 require "TraditionalPreservationDairyBoard"
 require "TraditionalPreservationDairyBrinedCheese"
+require "TraditionalPreservationDairyLimedEggs"
 require "TraditionalPreservationDairyHardCheese"

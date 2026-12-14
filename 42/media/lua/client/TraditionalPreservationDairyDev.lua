@@ -42,6 +42,8 @@ function TPD.help()
     say("TPD.firm()           every Fresh Cheese (Draining) you carry or on a loaded Draining Board has firmed now: Unwrap gives Firm Curd")
     say("TPD.barrel()         the nearest Brine Barrel of cheese: stage, pieces, the brine's litres and strength, place, progress, hours too warm")
     say("TPD.ripen(days)      its ripening moves on days at full speed (none: straight to ready); Lift the Lid, then take the cheese out")
+    say("TPD.eggs()           the nearest Brine Barrel of limed eggs: eggs, the oldest's keeping, the limewater, place")
+    say("TPD.keepEggs(days)   its eggs move on days of keeping at a cellar's pace (30 when none)")
     say("TPD.cook(option)     the vat's cut curd has cooked now (option \"tough\": it went past 45 C too): Take the Curd gives Cheese (Pressing)")
     say("TPD.press(hours)     every Cheese (Pressing) carried or in a loaded Cheese Press is pressed hours more (default: through, 12 h)")
     say("TPD.presses()        every loaded Cheese Press: its wheels, hours pressed, the unsalted days they have kept")
@@ -442,6 +444,27 @@ local KITS = {
             GIVES.brinedCheese(inventory, "salty")
         end,
     },
+    limed = {
+        about = "eggs in limewater: 16 fresh Eggs, 2 Wild Eggs and 2 Turkey Eggs, a 5-day-old Egg and a fertilised one (both refused), an Egg (Limed) taken out 2 months ago, a bucket of 9 L of Limewater and a jar of 1 L to top up; and to make your own, 2 Slaked Lime and a bucket of 4 L of clean water (Stir In Slaked Lime, 24 h to settle). The barrel: a Brine Barrel (TP Core, Build menu, Woodwork 3, or TPC.kit(\"barrel\")): Pour In Limewater, then Put In Egg; TPD.eggs() reads it, TPD.keepEggs(days) moves its clock",
+        give = function(inventory)
+            local function eggs(fullType, count)
+                for _ = 1, count do inventory:AddItem(fullType) end
+            end
+            eggs("Base.Egg", 16)
+            eggs("Base.WildEggs", 2)
+            eggs("Base.TurkeyEgg", 2)
+            inventory:AddItem("Base.Egg"):setAge(5)
+            inventory:AddItem("Base.Egg"):setFertilized(true)
+            inventory:AddItem(M.limedEggOf({ fullType = "Base.Egg", keep = 60, speed = 1 }))
+            for _, fill in ipairs({ { "Base.Bucket", "Limewater", 9 }, { "Base.EmptyJar", "Limewater", 1 }, { "Base.Bucket", "Water", 4 } }) do
+                local container = inventory:AddItem(fill[1]):getFluidContainer()
+                container:Empty()
+                container:addFluid(fill[2], fill[3])
+            end
+            inventory:AddItem("TraditionalPreservationCore.SlakedLime")
+            inventory:AddItem("TraditionalPreservationCore.SlakedLime")
+        end,
+    },
     hard = {
         about = "the pressed hard cheese, end to end: a Copper Vat to fit on a Stone Hearth (TPC.kit(\"stone\") for one), 4 buckets of 10 L of cow's milk (raw; 40 L makes 4.4 kg of curd, two hoops), a jar of 100 ml of liquid rennet, a Kitchen Knife, 2 Cheesecloths and 3 Salt; what builds a Cheese Press (3 Planks, 4 Nails, 2 Stone Blocks, an empty Bucket, a Hammer and a Saw; Build menu, Furniture, Carpentry 1), an empty Jar to drain its whey into; and to try each step alone: a Cheese (Pressing), one tough, one already pressed, wheels unsalted, green, young, mature and cut, and 2 Hard Cheese (one mature). Set it, Cut the Curd, stoke to 37-45 C for 30 min (or TPD.cook()), bank it, Take the Curd, Put In the press, TPD.press(), Take Done, Salt the Wheel, TPD.wheel(60), Cut a Piece",
         give = function(inventory)
@@ -633,14 +656,14 @@ function TPD.firm()
     say(string.format("%d draining cheese(s) firmed: Unwrap gives Firm Curd.", count))
 end
 
--- The nearest loaded Brine Barrel holding the cheese (TP Core's), or nil.
-local function nearestCheeseBarrel()
+-- The nearest loaded Brine Barrel holding kind's batch (TP Core's; the cheese when nil), or nil.
+local function nearestCheeseBarrel(kind)
     local World = TraditionalPreservationCoreBrineBarrel
     if not World then return nil end
     local BrineBarrel = require "TraditionalPreservationCore/BrineBarrel"
     local player, best, bestDistance = getPlayer(), nil, math.huge
     for _, station in ipairs(World.barrels()) do
-        if BrineBarrel.batchKind(BrineBarrel.of(station)) == M.CHEESE_KIND then
+        if BrineBarrel.batchKind(BrineBarrel.of(station)) == (kind or M.CHEESE_KIND) then
             local square = station:getSquare()
             local distance = IsoUtils.DistanceTo(player:getX(), player:getY(), square:getX(), square:getY())
             if distance < bestDistance then best, bestDistance = station, distance end
@@ -680,6 +703,30 @@ function TPD.ripen(days)
     end
     TraditionalPreservationCoreBrineBarrel.refresh(station)
     TPD.barrel()
+end
+
+-- The nearest barrel of eggs in limewater: its eggs, the oldest's keeping, the limewater, its place.
+function TPD.eggs()
+    local station = nearestCheeseBarrel(M.LIMED_KIND)
+    if not station then return say("No Brine Barrel of limed eggs loaded.") end
+    local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
+    local status = M.limedStatus(barrel, nil, barrel.place)
+    say(string.format("%s: %d eggs, %.1f L of limewater; %s at %.1f C, keeping rate %.2f", status.stage, M.limedLeft(barrel),
+        status.brine, tostring(status.place), status.temperature, status.rate or 0))
+    if status.progress then
+        say(string.format("oldest %.0f%% kept, %s, %d past their keeping", status.progress * 100,
+            status.daysLeft and string.format("%.0f more days", status.daysLeft) or "keeps", status.past or 0))
+    end
+end
+
+-- The nearest barrel of eggs moves on days of keeping at a cellar's pace (each egg at its own speed).
+function TPD.keepEggs(days)
+    local station = nearestCheeseBarrel(M.LIMED_KIND)
+    if not station then return say("No Brine Barrel of limed eggs loaded.") end
+    local barrel = TraditionalPreservationCoreBrineBarrel.updateBarrel(station)
+    for _, egg in ipairs(barrel.eggs or {}) do egg.keep = egg.keep + (days or 30) * (egg.speed or 1) end
+    TraditionalPreservationCoreBrineBarrel.refresh(station)
+    TPD.eggs()
 end
 
 function TPD.drain()

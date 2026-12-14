@@ -1,5 +1,15 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.56
+- **Eggs in limewater** (user, 2026-12-14; WIP design section 2, decisions E F): Core's Limewater poured into a Brine
+  Barrel (9 L, a litre covers 9 eggs, 80 at most), fresh eggs put straight in (Egg, Wild Egg, Turkey Egg; 3 days old
+  at most, not fertilised), no salt or seal (Core's put-in kind). Each egg keeps by place on its own clock (`limedKeep`:
+  about 6 months at 0-8 C, 3 at 15, 6 weeks at 22; put in June to August two thirds as long), starting from the share
+  of its fresh days it had used. Take Egg: the oldest first, a vanilla egg named *Egg (Limed)*, +5 unhappiness, as far
+  into its 14 days as into its keeping (past it: stale, then rotten, one egg at a time). Six hours frozen crack the lot.
+  More limewater tops a ready barrel up. `TraditionalPreservationDairyLimedEggs.lua`,
+  `TraditionalPreservationDairyLimedEggsUI.lua`; console `TPD.kit("limed")`, `TPD.eggs()`, `TPD.keepEggs(days)`.
+
 ## 0.0.55
 - The cheese barrel's band says keeping as TP Core's keeping times (`UI.keepTime`): "keeps about 6 months here".
 

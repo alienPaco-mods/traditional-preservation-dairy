@@ -18,10 +18,11 @@
 10. Whey and Ricotta
 11. Brined Cheese
 12. Hard Cheese
-13. How Long It Keeps
-14. Places and Seasons
-15. Tips and Troubleshooting
-16. Sandbox Settings
+13. Eggs in Limewater
+14. How Long It Keeps
+15. Places and Seasons
+16. Tips and Troubleshooting
+17. Sandbox Settings
 
 ---
 
@@ -187,7 +188,7 @@ Rennet comes from the fourth stomach of a calf or a lamb still on milk. One stom
 - **Strength** is the animal's age: full up to 60 days old, falling to a third at 180. The tooltip shows it.
 - **Slices.** A dried calf stomach is 10 slices, a lamb's 3.
 - **Dose.** At full strength **20 ml sets a full 60 L vat**, so one calf stomach sets about 3,000 L of milk.
-- **Drying** runs at full speed from 15 C in moving air, slower in a shut room. Flies, rain on an open frame and a muggy season can spoil a stomach in its first days, so hang it in the cold half of the year or in a basement (chapter 14); above 35 C the rennet weakens.
+- **Drying** runs at full speed from 15 C in moving air, slower in a shut room. Flies, rain on an open frame and a muggy season can spoil a stomach in its first days, so hang it in the cold half of the year or in a basement (chapter 15); above 35 C the rennet weakens.
 - **Brine** is made with Core's **Stir In Salt**.
 
 > *Margin note:* a calf's stomach curdles its mother's milk so that it stays long enough to be digested. Weaning swaps that enzyme for another, which is why only the young animal's stomach will do, and why the strength falls with its age.
@@ -317,7 +318,28 @@ A wheel pressed from cooked curd and ripened for months, then cut into pieces: a
 
 ---
 
-## 13. How Long It Keeps
+## 13. Eggs in Limewater
+
+Farms put eggs down in spring under limewater and ate them through the winter, when hens lay little. They keep in Core's **Brine Barrel**. Make the limewater first: Stir In Slaked Lime turns clean water into Milk of Lime, and left still for a day it settles clear.
+
+**To put eggs down**
+1. **Pour In Limewater**: a litre covers 9 eggs, 9 L at most (80 eggs).
+2. **Put In Egg**: eggs 3 days old at most, not fertilised. No salt, no lid.
+3. Add more eggs all season. Pour in more limewater to cover more.
+4. **Take Egg**: the oldest comes out first, as an **Egg (Limed)**. It cooks as any egg, with a little lime taste.
+
+| The barrel stands at | Eggs keep |
+|---|---|
+| 0 to 8 C (a cellar) | About 6 months |
+| 15 C | About 3 months |
+| 22 C | About 6 weeks |
+| Frozen | **Six hours crack every egg** |
+
+Eggs put in from June to August keep two thirds as long. The fresher an egg goes in, the longer it keeps. An egg left past its time comes out stale, then rotten; the rest of the barrel keeps.
+
+---
+
+## 14. How Long It Keeps
 
 Days fresh / days to rotten. Everything keeps by the place it stands in; colder is longer.
 
@@ -336,6 +358,7 @@ Days fresh / days to rotten. Everything keeps by the place it stands in; colder 
 | Firm Curd | About 2 days | 3 / 5 | | |
 | Brined Cheese, out of its brine | About 2 weeks | 21 / 30 | About 5 weeks | |
 | Brined Cheese, under its brine | About 2 months | About 6 months | About a year at 8 C | |
+| Eggs in limewater | About 7 weeks | About 3 months | About 6 months | **Cracked**: all lost |
 | Cheese (Pressing), unsalted wheel | About 2 days | 3 / 5 | | |
 | Cheese Wheel, salted, uncut | About 4 months | About 7 months | About 20 months | |
 | Hard Cheese, a cut wheel | About 3 weeks | 32 / 45 | About 6 weeks | |
@@ -344,7 +367,7 @@ A powered freezer keeps all of it for good. A basement never freezes, nor does a
 
 ---
 
-## 14. Places and Seasons
+## 15. Places and Seasons
 
 Every pot, pan and barrel works at the temperature of the place it stands in. The places themselves, and what a fire does to each, are in the Core guide.
 
@@ -372,7 +395,7 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 
 ---
 
-## 15. Tips and Troubleshooting
+## 16. Tips and Troubleshooting
 
 - **Keep one yogurt back. Always.** Otherwise it is a day and a half with the crock.
 - **Set it by the fire in winter.** A lit fire within 2 tiles indoors sets a pot in any month.
@@ -401,7 +424,7 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 
 ---
 
-## 16. Sandbox Settings
+## 17. Sandbox Settings
 
 Under **Traditional Preservation (Dairy)**:
 

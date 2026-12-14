@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.55)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.56)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -7,6 +7,8 @@ Set your own yogurt the old way: milk brought to the steam in a Stone Hearth's c
 Milk goes off now, by the temperature of where it is kept: fresh milk sours, then rots. Soured milk still bakes cakes, muffins and cereal. Milk held at the steam is Scalded, which doesn't sour, and any pot, jar or bucket can be wrapped in cloth to carry its milk warm.
 
 The first cheese is a fresh rennet cheese: calf or lamb rennet sets warm milk in a copper vat on the Stone Hearth, the curd is cut, drained in a cloth and unwrapped into Fresh Cheese, and the whey is kept. The same curd makes ricotta's whey, a brined white cheese, and, cooked in the vat and pressed, a hard cheese wheel that ripens for months and is cut into pieces.
+
+Eggs keep half a year under limewater in a Brine Barrel in a cool cellar, as farms put them down in spring.
 
 Butter comes from cream, as on a farm: raw milk left still for a day sets its cream, which is skimmed off and churned. The skim milk and buttermilk left over drink, bake and set into yogurt and kefir.
 
@@ -65,7 +67,7 @@ Copy this folder to `~/Zomboid/mods/TraditionalPreservationDairy`, as a real cop
 | **Starter Culture Crock** | Build menu, Pottery; floor, counter or table | Cooking 4 | 1 Ceramic Jar, Glazed Ceramic Jar or Ceramic Pot, 1 Ripped Sheet, 1 Twine |
 | **Copper Vat**, fitted on the Stone Hearth | Forge Copper Vat at a forge, then Fit Copper Vat on the Stone Hearth's menu | Blacksmith 4 | 2 Copper Sheets, 4 quarter bars for its legs (Iron Bar, Steel Bar or Steel Rod, any mix), 3 Charcoal; to fit, nothing else |
 | **Draining Board** | Build menu, Farming | Carpentry 1 | 1 Plank, 1 Long Stick, 1 empty Bucket, a hammer and a saw (kept) |
-| **Brine Barrel** (TP Core), for the brined cheese | Build menu, Furniture | Carpentry 3 | 6 Planks, 10 Nails, 4 Twine, a hammer and a saw (kept) |
+| **Brine Barrel** (TP Core), for the brined cheese and eggs in limewater | Build menu, Furniture | Carpentry 3 | 6 Planks, 10 Nails, 4 Twine, a hammer and a saw (kept) |
 | **Cheese Press**, for the hard cheese | Build menu, Furniture | Carpentry 1 | 3 Planks, 4 Nails, 2 Stone Blocks (its weights), a hammer and a saw (kept) |
 | **Setting Pan** | Placed as furniture (vanilla's Place) on a floor, counter or table | none | thrown on the wheel (Pottery 2, 4 Clay, a little water) and fired in a kiln: the fired pan is the station |
 
@@ -487,6 +489,20 @@ It reads **Green Cheese Wheel** until young, then **Cheese Wheel**, losing a ten
 8. **Hard Cheese** is used as vanilla's Cheese is (its EvolvedRecipe line, a fishing lure), and **Make Pizza** takes it.
 
 The vat's keys: `tpdCook` (hours cooked), `tpdTough`, `tpdHardKg`, `tpdHardFood`, `tpdHardMilk`. A bundle's record `tpdPressing` (kg, food per kg, milk, tough, cloth, hours pressed, its `unsalted` clock); the press's `tpdPress` in its movableData; a wheel's `tpdWheel` (its `unsalted`, `ripen`, `hot` and `keep` clocks on the `TraditionalPreservationDairyHardCheese` ledger); a piece's `tpdHard` and its keeper clock `tpdHardKeep`. A bundle's `dripMl` and `collected` (the board's whey keys). Tiles 206-215 (the press with its bucket, its stones by the count of wheels, then the whey in its bucket; S and E). Modules `TraditionalPreservationDairyHardCheese.lua` and `client/TraditionalPreservationDairyPressUI.lua`.
+
+### 22. Eggs in limewater
+
+Eggs put down in spring under limewater kept through the winter lull (USDA Farmers' Bulletin 1109, 1920: about 9 eggs a litre, good 6-10 months; Child, 1832: winter-laid eggs kept 18-20 weeks, summer-laid 10-11). They go into TP Core's **Brine Barrel**, one kind to a barrel. Limewater is TP Core's: Stir In Slaked Lime turns clean water into Milk of Lime, which settles to Limewater in 24 hours.
+
+1. **Pour In Limewater** into an empty barrel (menu, or dragged onto its tank): **9 L at most**, a litre covers **9 eggs** (80 in all).
+2. **Put In Egg** (Egg, Wild Egg, Turkey Egg; One or All, or dragged onto the cells): **3 days old at most**, never fertilised or cooked. No salt, no seal: each egg keeps from the moment it goes in. Eggs go in all season while the limewater covers them; **Pour In Limewater** on a barrel of eggs covers more.
+3. **Keeping**, each egg on its own clock, by the place the barrel stands in: **about 6 months at 0-8 C** (a cellar), 3 months at 15 C, about 6 weeks at 22 C. Eggs put in **from June to August keep two thirds as long** (by the month they go in). An egg's clock starts where its own fresh days were: one 3 days old has used 3/14 of its keeping already, so the fresher the better.
+4. **Take Egg**: the oldest comes out first, as the vanilla egg it was, named **Egg (Limed)** (+5 unhappiness: lime taste, a thin white), as far into vanilla's 14 fresh days as it was into its keeping, so time in the barrel is never given back. Every vanilla egg recipe takes it. A limed egg goes back in as it is, until it is stale.
+5. **Past its keeping** an egg is counted in the band (*2 eggs past their keeping*); taken out it is stale, then rotten, one egg at a time. The barrel itself keeps.
+6. **Frost cracks them all**: six hours frozen in all (TP Core's Frost at 0 C, the *Frost harms* sandbox on) and the barrel spoils, every egg lost. A basement never freezes.
+7. **Limewater** stays once the last egg is out: put fresh eggs back under it, or drain it into containers.
+
+The barrel's record (`tpBrineBarrel`, Core's) holds `eggs` (`fullType`, `keep` in days at a cellar's pace, `speed` 1 or 1.5), `keepMarks` and `frost`. A limed egg carries its speed in `tpdLimed`. Process `limedKeep` on this mod's ledger. The cells are plain and the barrel shows no egg art yet. Modules `TraditionalPreservationDairyLimedEggs.lua` and `client/TraditionalPreservationDairyLimedEggsUI.lua` (its words and window).
 
 ## Sandbox options
 
