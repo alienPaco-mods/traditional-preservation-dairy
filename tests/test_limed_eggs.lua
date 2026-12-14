@@ -181,6 +181,13 @@ local lastOut = M.takeLimed(open)
 check("the last egg out of a flat barrel leaves flat limewater, drained as Flat Limewater", lastOut and open.brineSpoiled
     and BrineBarrel.brineFluid(open) == Lime.FLAT and BrineBarrel.pourRefusal(open) == "Mouldy")
 
+-- The barrel's look
+local Tiles = require "TraditionalPreservationDairy/Tiles"
+check("eggs under limewater, grey once flat; limewater alone; nothing empty", M.LIMED_KIND.look(barrel, 1) == Tiles.PREFIX .. (Tiles.BARREL_EGGS + 1)
+    and M.LIMED_KIND.look({ stage = "Ready", eggs = { {} }, brineSpoiled = true }, 0) == Tiles.PREFIX .. Tiles.BARREL_EGGS_FLAT
+    and M.LIMED_KIND.look({ stage = "Brine", brine = 2 }, 0) == Tiles.PREFIX .. Tiles.BARREL_LIMEWATER
+    and M.LIMED_KIND.look({}, 0) == nil)
+
 -- Its words and window (Core's BrineBarrelUI with the eggs' kind)
 ISMoveableSpriteProps = {}
 function ISMoveableSpriteProps:canPlaceMoveable() return true end

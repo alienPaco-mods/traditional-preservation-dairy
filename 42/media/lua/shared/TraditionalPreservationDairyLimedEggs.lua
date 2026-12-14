@@ -193,6 +193,20 @@ function M.putLimed(barrel, item, ledger)
     return true
 end
 
+-- The barrel's look (tools/egg_art.py): the eggs under their limewater (grey once flat), the limewater alone; nothing
+-- while covered (Core draws the board) or empty.
+local Tiles = require "TraditionalPreservationDairy/Tiles"
+local function look(barrel, face)
+    local stage = BrineBarrel.stage(barrel)
+    local overlay
+    if (stage == BrineBarrel.READY or stage == BrineBarrel.SPOILED) and M.limedLeft(barrel) > 0 then
+        overlay = barrel.brineSpoiled and Tiles.BARREL_EGGS_FLAT or Tiles.BARREL_EGGS
+    elseif stage == BrineBarrel.BRINE then
+        overlay = Tiles.BARREL_LIMEWATER
+    end
+    return overlay and Tiles.PREFIX .. (overlay + face) or nil
+end
+
 M.LIMED_KIND = BrineBarrel.kind({
     id = "limedEggs",
     putIn = true,
@@ -210,4 +224,5 @@ M.LIMED_KIND = BrineBarrel.kind({
     isPortion = function(item) return M.LIMED_EGGS[item:getFullType()] end,
     isFresh = function(item) return M.isFreshEgg(item) end,
     putBack = function(barrel, item, ledger) return M.putLimed(barrel, item, ledger) end,
+    look = look,
 })

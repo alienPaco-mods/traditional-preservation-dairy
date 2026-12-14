@@ -751,7 +751,7 @@
   "IGUI_TraditionalPreservationDairy_LimedNoLimewater": "Pour limewater in first: eggs go in under it.",
   "IGUI_TraditionalPreservationDairy_LimedFull": "The barrel is full.",
   "IGUI_TraditionalPreservationDairy_LimedBandFlatEggs": "%1 eggs under flat limewater: they age as any egg now. Take them out.",
-  "IGUI_TraditionalPreservationDairy_LimedBandGoingFlat": "Uncovered: the limewater goes flat in %1. Cover it with a plank.",
+  "IGUI_TraditionalPreservationDairy_LimedBandGoingFlat": "Goes flat in %1: cover it.",
   "IGUI_TraditionalPreservationDairy_LimedInfoAir": "Air",
   "IGUI_TraditionalPreservationDairy_LimedAirCovered": "covered: it keeps",
   "IGUI_TraditionalPreservationDairy_LimedAirFlat": "flat",

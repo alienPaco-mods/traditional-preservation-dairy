@@ -5,7 +5,7 @@ return {
     SHEETS = {
         {
             prefix = "traditionalpreservationdairy_01_",
-            tiles = 216,
+            tiles = 224,
         },
     },
     FACE_COUNT = 2,
@@ -67,4 +67,8 @@ return {
     PRESS_WHEELS = 208,
     PRESS_MOST = 2,
     PRESS_WHEY = 214,
+    BARREL_EGGS = 216,
+    BARREL_EGGS_FLAT = 218,
+    BARREL_EGGS_BRINE = 220,
+    BARREL_LIMEWATER = 222,
 }

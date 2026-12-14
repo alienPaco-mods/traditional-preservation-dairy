@@ -1,4 +1,4 @@
-# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.57)
+# Traditional Preservation (Dairy) — Build 42 prototype (v0.0.58)
 
 **Status: experimental.** The yogurt loop, from the Stone Hearth's cauldron to a cup of yogurt, and the starter crock have been played in the game with test timers. The latest changes (mixed milks, the cold-milk refusal, the jar weight after a reload) have only been checked offline so far (see the test plan). Back up your save before enabling.
 
@@ -503,7 +503,7 @@ Eggs put down in spring under limewater kept through the winter lull (USDA Farme
 7. **Frost cracks them all**: six hours frozen in all (TP Core's Frost at 0 C, the *Frost harms* sandbox on) and the barrel spoils, every egg lost. A basement never freezes.
 8. **Limewater** stays once the last egg is out: put fresh eggs back under it, or drain it into containers.
 
-The barrel's record (`tpBrineBarrel`, Core's) holds `eggs` (`fullType`, `keep` in days at a cellar's pace, `speed` 1 or 1.5), `keepMarks`, `eggHour`, `frost`, and Core's `cover`, `air`, `airAt`, `flatAt`. A limed egg carries its speed in `tpdLimed`. Process `limedKeep` on this mod's ledger. The cells are plain and the barrel shows no egg art yet. Modules `TraditionalPreservationDairyLimedEggs.lua` and `client/TraditionalPreservationDairyLimedEggsUI.lua` (its words and window).
+The barrel's record (`tpBrineBarrel`, Core's) holds `eggs` (`fullType`, `keep` in days at a cellar's pace, `speed` 1 or 1.5), `keepMarks`, `eggHour`, `frost`, and Core's `cover`, `air`, `airAt`, `flatAt`. A limed egg carries its speed in `tpdLimed`. Process `limedKeep` on this mod's ledger. The window's cells are eggs on their sides (`TPCell_Eggs`); the open barrel shows the eggs under their limewater, grey once it is flat, or the limewater alone (tiles 216-223, `tools/egg_art.py`, the sheet grown to 28 rows; 220-221, eggs under brine, wait for the salted eggs). Modules `TraditionalPreservationDairyLimedEggs.lua` and `client/TraditionalPreservationDairyLimedEggsUI.lua` (its words and window).
 
 ## Sandbox options
 

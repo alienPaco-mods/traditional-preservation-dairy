@@ -1,7 +1,7 @@
 -- Traditional Preservation (Dairy): eggs kept in limewater on TP Core's Brine Barrel (the barrel's menu and window are
 -- Core's BrineBarrelUI). Its words are this mod's for its barrels: Pour In Limewater, Put In Egg, Take Egg, the oldest
--- egg's keeping, frost, and every refusal. No packing or seal (Core's put-in kind). The cells are plain until the egg
--- art is mocked.
+-- egg's keeping, frost, and every refusal. No packing or seal (Core's put-in kind). The cells are eggs on their sides
+-- (TPCell_Eggs, mock art/egg_barrel_mock.png A).
 local BrineBarrelUI = require "TraditionalPreservationCore/BrineBarrelUI"
 local BrineBarrel = require "TraditionalPreservationCore/BrineBarrel"
 local UI = require "TraditionalPreservationCore/UI"
@@ -12,6 +12,7 @@ local say = UI.say
 local KEY = "IGUI_TraditionalPreservationDairy_"
 local MENU = "ContextMenu_TraditionalPreservationDairy_"
 local EGG_COLOUR, SPOILED_COLOUR = { 0.86, 0.8, 0.66 }, { 0.35, 0.31, 0.24 }
+local PATTERN = "media/textures/TPCell_Eggs.png"
 local WRONG_COLOUR = { 0.86, 0.35, 0.27 }
 
 local REFUSALS = { Stale = KEY .. "LimedStale", Mouldy = KEY .. "LimedFlat", NotBrine = KEY .. "LimedNotLimewater",
@@ -116,16 +117,17 @@ local function judgeDrop()
     return { take = {}, lines = { getText(KEY .. "LimedNoLimewater") } }
 end
 
--- The cells: the eggs' share of a full barrel (plain until the egg art is mocked); eggs dragged on go in.
+-- The cells: the eggs' share of a full barrel, in the eggs' pattern; eggs dragged on go in.
 local function holding(barrel, drop)
     local stage = BrineBarrel.stage(barrel)
     local eggs = M.limedLeft(barrel)
     local cells = { kind = "cells", name = getText("IGUI_TraditionalPreservationCore_BarrelInfoContents"),
-        share = math.min(eggs / M.LIMED_MOST, 1), colour = EGG_COLOUR,
+        share = math.min(eggs / M.LIMED_MOST, 1), colour = EGG_COLOUR, parts = { { pattern = PATTERN, weight = 1 } },
         drop = (stage == BrineBarrel.READY or stage == BrineBarrel.BRINE) and drop or nil }
     if stage == BrineBarrel.SPOILED then
         cells.amount, cells.state, cells.stateColour, cells.colour = say(KEY .. "LimedContents", eggs), getText(KEY .. "LimedHoldsCracked"),
             WRONG_COLOUR, SPOILED_COLOUR
+        cells.parts = nil
     elseif stage == BrineBarrel.READY then
         cells.amount, cells.state = say(KEY .. "LimedHoldsOf", eggs, M.LIMED_MOST), getText(KEY .. "LimedHoldsUnder")
     else

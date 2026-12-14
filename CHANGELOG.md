@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.58
+- **The eggs' art** (mock `art/egg_barrel_mock.png`, user: cells A, looks good): the Info window's cells are eggs on
+  their sides (`TPCell_Eggs`, TP Core's `tools/cell_patterns.py`); the open barrel shows the eggs under limewater, grey
+  under flat limewater, or the limewater alone (tiles 216-223, `tools/egg_art.py`; the sheet grows to 28 rows, every
+  tile keeps its number; 220-221, eggs under brine, are for the salted eggs). The going-flat band is shorter.
+
 ## 0.0.57
 - **Cover the egg barrel** (user, 2026-12-14): TP Core's Cover with a Plank. Uncovered, its limewater goes flat in 30
   days (the band warns the last week, the Station block's *Air* row); flat, no egg goes in and those in it age as any

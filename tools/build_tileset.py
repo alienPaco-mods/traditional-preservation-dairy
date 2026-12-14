@@ -30,13 +30,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cheese_vat_tiles as vat_art  # noqa: E402
 import stomach_art  # noqa: E402
 import cheese_art  # noqa: E402
+import egg_art  # noqa: E402
 from pzart import TILE_W, TILE_H, light_at, shrink  # noqa: E402
 from pzart import tint as shade  # noqa: E402
 
 MOD = "TraditionalPreservationDairy"
 NAME = "traditionalpreservationdairy"
 TILESET = NAME + "_01"
-COLUMNS, ROWS = 8, 27   # 8 a row: more rows keep every tile's number
+COLUMNS, ROWS = 8, 28   # 8 a row: more rows keep every tile's number
 PAGE_SIZE = 1024
 SS = 4  # supersampling
 FOOT_X, FOOT_Y = pzart.FOOT
@@ -81,6 +82,11 @@ BARREL_CHEESE_BRINE = BARREL_CHEESE + len(FACES)
 PRESS = BARREL_CHEESE_BRINE + len(FACES)
 PRESS_WHEELS = PRESS + len(FACES)
 PRESS_WHEY = PRESS_WHEELS + (cheese_art.PRESS_MOST + 1) * len(FACES)
+# Eggs in TP Core's Brine Barrel (tools/egg_art.py): under limewater, under flat limewater, under brine; S and E each.
+BARREL_EGGS = PRESS_WHEY + len(FACES)
+BARREL_EGGS_FLAT = BARREL_EGGS + len(FACES)
+BARREL_EGGS_BRINE = BARREL_EGGS_FLAT + len(FACES)
+BARREL_LIMEWATER = BARREL_EGGS_BRINE + len(FACES)   # limewater alone
 
 
 def stomach_spot(animal, look, slot, face):
@@ -224,6 +230,8 @@ for offset, facing in enumerate(FACES):
     for count in range(cheese_art.PRESS_MOST + 1):
         TILE_PROPS[PRESS_WHEELS + count * len(FACES) + offset] = [("Facing", facing)]
     TILE_PROPS[PRESS_WHEY + offset] = [("Facing", facing)]
+    for eggs in (BARREL_EGGS, BARREL_EGGS_FLAT, BARREL_EGGS_BRINE, BARREL_LIMEWATER):
+        TILE_PROPS[eggs + offset] = [("Facing", facing)]
 
 # --- Drawing ----------------------------------------------------------------------------------------------------
 
@@ -1115,6 +1123,10 @@ def lua_tiles():
         "PRESS_WHEELS": PRESS_WHEELS,
         "PRESS_MOST": cheese_art.PRESS_MOST,
         "PRESS_WHEY": PRESS_WHEY,
+        "BARREL_EGGS": BARREL_EGGS,
+        "BARREL_EGGS_FLAT": BARREL_EGGS_FLAT,
+        "BARREL_EGGS_BRINE": BARREL_EGGS_BRINE,
+        "BARREL_LIMEWATER": BARREL_LIMEWATER,
     }
 
 
@@ -1174,6 +1186,9 @@ def main():
         for count in range(cheese_art.PRESS_MOST + 1):
             tiles[PRESS_WHEELS + count * len(FACES) + face] = cheese_art.paint_press_wheels(count, face)
         tiles[PRESS_WHEY + face] = cheese_art.paint_press_whey(face)
+        for look, index in (("limewater", BARREL_EGGS), ("flat", BARREL_EGGS_FLAT), ("brine", BARREL_EGGS_BRINE)):
+            tiles[index + face] = egg_art.paint_eggs(look, face)
+        tiles[BARREL_LIMEWATER + face] = egg_art.paint_limewater(face)
     assert max(tiles) < COLUMNS * ROWS, "the tileset is full"
     pzart.write_pack(media / "texturepacks" / f"{NAME}.pack", tiles, NAME, TILESET, PAGE_SIZE)
     pzart.write_tiles(media / f"{NAME}.tiles", [(TILESET, COLUMNS, ROWS)], TILE_PROPS)
