@@ -56,8 +56,8 @@ local function egg(fullType, extra)
     function made:setCustomName() end
     function made:setUnhappyChange(v) self.unhappy = v end
     function made:setThirstChange(v) self.thirst = v end
-    function made:getBaseHunger() return self.hunger end
-    function made:setBaseHunger(v) self.hunger = v end
+    function made:getBaseHunger() return self.base or self.hunger end
+    function made:setBaseHunger(v) self.base = v end
     function made:getHungChange() return self.hunger end
     function made:setHungChange(v) self.hunger = v end
     function made:getCalories() return self.kcal end
@@ -108,6 +108,7 @@ check("9 L of Brine into an empty barrel: a barrel of strong brine", near(BrineB
 check("it drains as Brine and water at its strength", BrineBarrel.drainsPlain(barrel))
 
 -- What goes in
+check("a part-eaten egg stays out (it would come out whole)", not M.isSaltableEgg(egg(nil, { base = -0.07, hunger = -0.03 })))
 check("fresh eggs of the three kinds; not fertilised, cooked, stale or another food", M.isSaltableEgg(egg())
     and M.isSaltableEgg(egg("Base.WildEggs")) and M.isSaltableEgg(egg("Base.TurkeyEgg")) and M.isSaltableEgg(egg(nil, { age = 13 }))
     and not M.isSaltableEgg(egg(nil, { age = 14 })) and not M.isSaltableEgg(egg(nil, { fertilized = true }))
@@ -160,6 +161,12 @@ local own = M.takeSalted(barrel, barrel.batches[2].id)
 check("a batch's own take: from the curing batch", own and own.cure == 0 and barrel.batches[2].count == 7)
 local curing = M.saltedEggOf(own)
 check("taken early: (Curing), its salt so far", curing.name == "Salted Egg (Curing)" and curing.thirst == 0)
+check("a 1-day egg taken straight out keeps no more than it had: 1/14 of its fresh days used, of the 40",
+    near(curing.age, 40 / 14, 0.01))
+check("dipped and taken out, a 13-day egg is nearly stale; half cured it has half that; Ready none of it",
+    near(M.saltedEggOf({ fullType = "Base.Egg", cure = 0, used = 13 / 14 }).age, 40 * 13 / 14, 0.01)
+    and near(M.saltedEggOf({ fullType = "Base.Egg", cure = 0.5, used = 13 / 14 }).age, 20 * 13 / 14, 0.01)
+    and M.saltedEggOf({ fullType = "Base.Egg", cure = 1, used = 13 / 14 }).age == 0)
 check("deteriorating: +15 unhappy; rotten: rotten", M.saltedEggOf({ fullType = "Base.Egg", cure = 3.5 }).unhappy == 15
     and M.saltedEggOf({ fullType = "Base.Egg", cure = 4.2 }):isRotten())
 
@@ -198,8 +205,10 @@ check("the last egg out leaves 3 L at 8 in 10", BrineBarrel.stage(last) == "Brin
 check("eggs go back in under it", BrineBarrel.putBackRoom(last) == 27 and M.putSalted(last, egg(), ledger) and BrineBarrel.stage(last) == "Ready")
 M.takeSalted(last, "all")
 BrineBarrel.drainBrine(last, 1)
-check("a litre drained: the 2 L left keep their strength (8 in 10 less the egg's 1/80)", near(last.brine, 2)
-    and near(BrineBarrel.strength(last), 8 - 1 / 80))
+check("a litre drained: the 2 L left keep their strength (8 in 10 less the egg's salt in 3 L)", near(last.brine, 2)
+    and near(BrineBarrel.strength(last), 8 - M.SALT_PER_EGG / 3 * 10))
+check("an egg takes the same salt from any batch: 1/80 of 1 in 10 in 9 L, three times that in 3 L",
+    near(M.SALT_PER_EGG / 9 * 10, 1 / 80) and near(M.SALT_PER_EGG / 3 * 10, 3 / 80))
 
 -- Frost: a day at -8 leaves strong brine be; a day at -20 cracks the eggs
 local cold = {}

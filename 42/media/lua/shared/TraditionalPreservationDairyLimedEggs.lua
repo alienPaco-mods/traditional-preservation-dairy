@@ -87,9 +87,14 @@ end
 
 -- Whether an egg can go in: not cooked, burnt, rotten or fertilised; a fresh one LIMED_FRESH_DAYS old at most, a limed
 -- one not yet stale.
+-- Whether none of an egg is eaten: both barrels give back a whole egg of its kind, so a part-eaten one stays out.
+function M.isWholeEgg(item)
+    return math.abs(item:getHungChange()) >= math.abs(item:getBaseHunger()) - 1e-4
+end
+
 function M.isFreshEgg(item)
     if not M.LIMED_EGGS[item:getFullType()] then return false end
-    if item:isCooked() or item:isBurnt() or item:isRotten() then return false end
+    if item:isCooked() or item:isBurnt() or item:isRotten() or not M.isWholeEgg(item) then return false end
     if item.isFertilized and item:isFertilized() then return false end
     if M.isLimed(item) then return item:getAge() < item:getOffAge() end
     return item:getAge() <= M.LIMED_FRESH_DAYS
@@ -134,7 +139,8 @@ function M.limedStatus(barrel, ledger, place)
         status.rate = barrel.brineSpoiled and FluidAgeing.vanillaRate(place) * M.LIMED_KEEP_DAYS / M.EGG_FRESH_DAYS
             or M.limedKeepRate(temperature)
         status.progress = math.min(egg.keep / M.LIMED_KEEP_DAYS, 1)
-        local perDay = status.rate * (egg.speed or 1)
+        -- Flat, it ages as any egg: its laying season's speed counts only under live limewater (as update).
+        local perDay = status.rate * (barrel.brineSpoiled and 1 or (egg.speed or 1))
         status.daysLeft = perDay > 0 and math.max(M.LIMED_KEEP_DAYS - egg.keep, 0) / perDay or nil
         local past = 0
         for _, each in ipairs(barrel.eggs) do

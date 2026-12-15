@@ -1,5 +1,14 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.61
+- **Salted eggs keep only what their cure earned** (audit, user 2026-12-15): a batch notes the share of its fresh days
+  its oldest egg had used going in, and an egg taken out before Ready is that share of the 40 days old, less by its
+  cure (none at Ready). A 13-day egg dipped and taken straight out is nearly stale, not 40 days fresh.
+- **Each salted egg takes the same salt** from any batch (`M.SALT_PER_EGG`, a full barrel of 80 still about 1 in 10);
+  a small batch's brine weakens by its share, as a full one's.
+- **A part-eaten egg stays out** of both barrels (it came out whole).
+- The limed barrel's window: under flat limewater the days left ignore a summer egg's speed, as its ageing does.
+
 ## 0.0.60
 - The Drying Frame's Stomachs tab: each row gives its share of fully dry with the time left (*25%, usable in 15d*,
   *60%, usable, fully dry in 20d*), as the rack's rows do; a stalled row's share is now the bar's (of fully dry), not

@@ -34,8 +34,10 @@ local Weather = require "TraditionalPreservationCore/Weather"
 local Lime = require "TraditionalPreservationCore/Lime"
 
 local function egg(fullType, extra)
-    local made = { fullType = fullType or "Base.Egg", age = 1, offAge = 14 }
+    local made = { fullType = fullType or "Base.Egg", age = 1, offAge = 14, hunger = -0.07 }
     function made:getFullType() return self.fullType end
+    function made:getBaseHunger() return self.base or self.hunger end
+    function made:getHungChange() return self.hunger end
     function made:getAge() return self.age end
     function made:setAge(days) self.age = days end
     function made:getOffAge() return self.offAge end
@@ -64,6 +66,7 @@ check("a kind of Core's put-in barrel, its liquid Core's Limewater", M.LIMED_KIN
     and M.LIMED_KIND.brine.ageing == Lime.FLUID_KIND)
 
 -- What goes in
+check("a part-eaten egg stays out (it would come out whole)", not M.isFreshEgg(egg(nil, { base = -0.07, hunger = -0.03 })))
 check("fresh eggs of the three kinds", M.isFreshEgg(egg()) and M.isFreshEgg(egg("Base.WildEggs")) and M.isFreshEgg(egg("Base.TurkeyEgg")))
 check("not older than 3 days, fertilised, cooked or another food", not M.isFreshEgg(egg(nil, { age = 3.5 }))
     and M.isFreshEgg(egg(nil, { age = 3 })) and not M.isFreshEgg(egg(nil, { fertilized = true }))
@@ -173,6 +176,14 @@ local keptAtFlat = open.eggs[1].keep
 BrineBarrel.update(open, ledger, "Basement")
 check("under flat limewater an egg ages as any egg: 2 days of vanilla's in keeping days (180 / 14 a day)",
     near(open.eggs[1].keep - keptAtFlat, 2 * 180 / 14, 0.5))
+check("flat, the window's days left ignore a summer egg's speed, as its ageing does", (function()
+    local summer = open.eggs[1].speed
+    for _, each in ipairs(open.eggs) do each.speed = 1.5 end
+    local status = M.limedStatus(open, ledger, "Basement")
+    local days = status.daysLeft and status.daysLeft * status.rate
+    for _, each in ipairs(open.eggs) do each.speed = summer end
+    return status.flat and days ~= nil and near(days, 180 - open.eggs[1].keep, 0.01)
+end)())
 check("the 2 days it went flat in: a day of the cellar's keeping, a day as any egg", near(keptAtFlat - keptBeforeFlat,
     M.limedKeepRate(basementC) + 180 / 14, 1))
 check("uncovered, the plank comes off and the eggs come out", BrineBarrel.uncover(covered, H.hours) and covered.cover == nil

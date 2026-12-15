@@ -324,7 +324,7 @@ Farms put eggs down in spring under limewater and ate them through the winter, w
 
 **To put eggs down**
 1. **Pour In Limewater**: a litre covers 9 eggs, 9 L at most (80 eggs).
-2. **Put In Egg**: eggs 3 days old at most, not fertilised. No salt, no lid.
+2. **Put In Egg**: whole eggs 3 days old at most, not fertilised. No salt, no lid.
 3. Add more eggs all season. Pour in more limewater to cover more.
 4. **Cover with a Plank**: uncovered, the limewater goes flat in a month and stops keeping the eggs. Uncover to reach in.
 5. **Take Egg**: the oldest comes out first, as an **Egg (Limed)**. It cooks as any egg, with a little lime taste.
@@ -343,9 +343,9 @@ Eggs put in from June to August keep two thirds as long. The fresher an egg goes
 A month in strong brine firms the yolk and salts the white. A barrel holds limed or salted eggs, never both.
 
 1. **Pour In Brine** (menu, or drag it onto an empty barrel's tank): Brine, or Brine and water at least 7 parts Brine in 10. A weaker mix starts a cheese barrel instead. A litre covers 9 eggs.
-2. **Put In Egg**: any good egg, not fertilised. The eggs you put in on one day form a batch, each with its own row in the barrel's window.
+2. **Put In Egg**: any good, whole egg, not fertilised. The eggs you put in on one day form a batch, each with its own row in the barrel's window.
 3. The eggs draw salt out of the brine: a full barrel of 80 weakens it by about a tenth. Once it is too weak for fresh eggs, use **Stir In Salt** (about 5 uses brings a weakened barrel back) or pour in stronger brine.
-4. **Take Ready** gives the ready eggs; **Take All** gives any. Right-click a batch's row to take from that batch. Each comes out as a **Salted Egg**. Always cook it: boil it for 15 minutes. It keeps about 40 days.
+4. **Take Ready** gives the ready eggs; **Take All** gives any. Right-click a batch's row to take from that batch. Each comes out as a **Salted Egg**. Always cook it: boil it for 15 minutes. It keeps about 40 days once Ready; taken out sooner, it keeps less.
 
 | The barrel stands at | Ready in |
 |---|---|

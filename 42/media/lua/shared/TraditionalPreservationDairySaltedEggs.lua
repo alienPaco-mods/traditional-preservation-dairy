@@ -3,7 +3,8 @@
 -- 18% salt; Xu 2017 found 20% best), is poured into an empty barrel, SALTED_BRINE_MAX litres at most; fresh eggs (Egg,
 -- Wild Egg, Turkey Egg, not stale, fertilised, cooked or rotten) go straight in under it, SALTED_BRINE_PER_EGG a litre
 -- each, SALTED_MOST at most: no packing, no seal (Core's put-in kind of plain brine). The eggs take up salt: each fresh
--- one weakens the brine by STRENGTH_PER_EGG (about 1 in 10 a full barrel of 80, from the salt in a cured egg), and
+-- one takes the same salt, SALT_PER_EGG litres of Brine's worth (a full barrel of 80 about 1 in 10, from the salt in a
+-- cured egg; a smaller batch weakens its smaller brine the same per egg), and
 -- under SALTED_STRONG no fresh egg goes in until salt is stirred in (Core's Stir In Salt) or stronger brine poured.
 -- The eggs cure in batches, the eggs of a kind put in on one day together (a batch's row in the window's piece list),
 -- each batch on its own clock by place: SALTED_CURE_DAYS at 20 C on CURE_CURVE (half as fast at 10 C, a quarter at 5,
@@ -12,7 +13,9 @@
 -- gives the ready eggs, furthest along first; Take All any, furthest along first; a batch's row takes its own. An egg
 -- comes out as a Salted Egg with its egg's food, its stage in its name, thirst and unhappiness, and keeps
 -- vanilla's way (its script's 40 days); its stage stays as it came out, and put back it cures on from there, its days
--- out kept. Strong brine freezes only at SALTED_FREEZE_C: frozen through there, the eggs crack and the barrel spoils.
+-- out kept. One taken out before it is Ready keeps only what its cure earned: a batch remembers the share of its fresh
+-- days its oldest egg had used going in, and the egg comes out that share of the 40 days old, less by its cure (none
+-- left at Ready), so a stale-ish egg dipped and taken out gains nothing. Strong brine freezes only at SALTED_FREEZE_C: frozen through there, the eggs crack and the barrel spoils.
 -- The last egg out leaves the brine at its strength, to drain (as Brine and water) or take eggs again.
 -- Required by TraditionalPreservationDairy.lua, whose M it adds to.
 TraditionalPreservationDairy = TraditionalPreservationDairy or {}
@@ -29,6 +32,7 @@ M.SALTED_BRINE_PER_EGG = 1 / 9
 M.SALTED_BRINE_MAX = 9
 M.SALTED_STRONG = 7                         -- Brine litres in 10: the weakest the eggs go into (agreed)
 M.STRENGTH_PER_EGG = 1 / 80                 -- a full barrel of fresh eggs takes about 1 in 10 out (agreed)
+M.SALT_PER_EGG = M.SALTED_BRINE_MAX * M.STRENGTH_PER_EGG / 10   -- Brine litres' worth of salt an egg takes, any batch
 M.SALTED_CURE_DAYS = 28                     -- at 20 C (Xu 2017: 28-35 days in 20% brine)
 M.READY_UNTIL = 1.5                         -- days 28-42 at 20 C
 M.OVERCURED_UNTIL = 3
@@ -83,9 +87,9 @@ function M.isSalted(item)
 end
 
 -- Whether an egg can go in: a fresh egg not stale, fertilised, cooked or rotten; a Salted Egg not yet stale, cooked
--- or rotten.
+-- or rotten; neither with any of it eaten (it would come out whole).
 function M.isSaltableEgg(item)
-    if item:isCooked() or item:isBurnt() or item:isRotten() then return false end
+    if item:isCooked() or item:isBurnt() or item:isRotten() or not M.isWholeEgg(item) then return false end
     if M.isSalted(item) then
         local data = item:getModData()[M.SALTED_KEY]
         return item:getAge() < item:getOffAge() and (not data or (data.cure or 0) < M.ROTTEN_FROM)
@@ -168,7 +172,7 @@ function M.takeSalted(barrel, which)
     if not index then return nil end
     local batch = barrel.batches[index]
     batch.count = batch.count - 1
-    local taken = { fullType = batch.fullType, cure = batch.cure, out = batch.out or 0 }
+    local taken = { fullType = batch.fullType, cure = batch.cure, out = batch.out or 0, used = batch.used or 0 }
     if batch.count <= 0 then table.remove(barrel.batches, index) end
     if M.saltedLeft(barrel) == 0 then
         taken.last = true
@@ -213,7 +217,9 @@ function M.saltedEggOf(taken)
         getText("IGUI_TraditionalPreservationDairy_SaltedEggStage" .. stage)) end
     item:setName(name)
     item:setCustomName(true)
-    item:setAge(stage == M.SALTED_ROTTEN and item:getOffAgeMax() or (taken.out or 0))
+    -- Before Ready, the share of its fresh days the egg had used, less by its cure, on top of its days out.
+    local unearned = stage == M.SALTED_CURING and (taken.used or 0) * (1 - math.max(taken.cure, 0)) * item:getOffAge() or 0
+    item:setAge(stage == M.SALTED_ROTTEN and item:getOffAgeMax() or (taken.out or 0) + unearned)
     item:getModData()[M.SALTED_KEY] = { cure = taken.cure, from = taken.fullType }
     return item
 end
@@ -241,15 +247,17 @@ function M.putSalted(barrel, item, ledger)
             out = item:getAge(), day = day, month = time:getMonth(), date = time:getDay(), back = true })
         return true
     end
-    barrel.brineSalt = math.max((barrel.brineSalt or 0) - BrineBarrel.brineOf(barrel) * M.STRENGTH_PER_EGG / 10, 0)
+    barrel.brineSalt = math.max((barrel.brineSalt or 0) - M.SALT_PER_EGG, 0)
+    local used = item:getOffAge() > 0 and math.min(item:getAge() / item:getOffAge(), 1) or 0
     for _, batch in ipairs(barrel.batches) do
         if not batch.back and batch.fullType == item:getFullType() and batch.day == day then
             batch.count = batch.count + 1
+            batch.used = math.max(batch.used or 0, used)
             return true
         end
     end
     table.insert(barrel.batches, { id = barrel.nextBatch, fullType = item:getFullType(), count = 1, cure = 0, day = day,
-        month = time:getMonth(), date = time:getDay() })
+        month = time:getMonth(), date = time:getDay(), used = used })
     return true
 end
 
