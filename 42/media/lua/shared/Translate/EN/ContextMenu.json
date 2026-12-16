@@ -103,5 +103,10 @@
   "ContextMenu_TraditionalPreservationDairy_SaltedPutIn": "Put In %1",
   "ContextMenu_TraditionalPreservationDairy_SaltedPour": "Pour In Brine",
   "ContextMenu_TraditionalPreservationDairy_SaltedDrain": "Drain Brine (%1 L)",
-  "ContextMenu_TraditionalPreservationDairy_SaltedEmpty": "Empty the Cracked Eggs"
+  "ContextMenu_TraditionalPreservationDairy_SaltedEmpty": "Empty the Cracked Eggs",
+  "ContextMenu_TraditionalPreservationDairy_UnwrapTvorog": "Unwrap the Tvorog",
+  "ContextMenu_TraditionalPreservationDairy_UnwrapPaneer": "Unwrap the Paneer",
+  "ContextMenu_TraditionalPreservationDairy_AddVinegarPaneer": "Add Vinegar (%1 uses)",
+  "ContextMenu_TraditionalPreservationDairy_CurdleVinegar": "Curdle with Vinegar",
+  "ContextMenu_TraditionalPreservationDairy_StrainCurd": "Strain the Curd"
 }

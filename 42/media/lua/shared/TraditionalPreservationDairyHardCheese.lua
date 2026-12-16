@@ -86,12 +86,13 @@ local EPSILON = 1e-6
 
 -- True once the cut curd has cooked its COOK_HOURS: it goes to the press.
 function M.curdCooked(vat)
-    return (vat[M.CURD_KG_KEY] or 0) > 0 and (vat[M.COOK_KEY] or 0) >= M.COOK_HOURS - EPSILON
+    return (vat[M.CURD_KG_KEY] or 0) > 0 and (vat[M.COOK_KEY] or 0) >= M.COOK_HOURS - EPSILON and not vat[M.ACID_CURD_KEY]
 end
 
 -- hours of the cut curd at celsius (the step's middle), hottestC the step's highest.
 function M.stepCook(vat, hours, celsius, hottestC)
-    if (vat[M.CURD_KG_KEY] or 0) <= 0 then return end
+    -- An acid curd (TraditionalPreservationDairyAcidCurd) doesn't cook: steamed, tvorog dries instead.
+    if (vat[M.CURD_KG_KEY] or 0) <= 0 or vat[M.ACID_CURD_KEY] then return end
     if hottestC > M.TOUGH_C then vat[M.TOUGH_KEY] = true end
     if celsius >= M.COOK_C and (vat[M.COOK_KEY] or 0) < M.COOK_HOURS then
         vat[M.COOK_KEY] = math.min((vat[M.COOK_KEY] or 0) + hours, M.COOK_HOURS)
@@ -100,7 +101,7 @@ end
 
 -- "Cooking" (at heat, not done), "Cooked", or nil with no cut curd or none cooked yet.
 function M.cookState(vat)
-    if (vat[M.CURD_KG_KEY] or 0) <= 0 then return nil end
+    if (vat[M.CURD_KG_KEY] or 0) <= 0 or vat[M.ACID_CURD_KEY] then return nil end
     if M.curdCooked(vat) then return "Cooked" end
     if (vat[M.COOK_KEY] or 0) > 0 or (vat.tempC or 0) >= M.COOK_C then return "Cooking" end
     return nil

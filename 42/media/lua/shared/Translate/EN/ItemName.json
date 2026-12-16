@@ -34,5 +34,10 @@
   "TraditionalPreservationDairy.HardCheese": "Hard Cheese",
   "TraditionalPreservationDairy.RicottaDraining": "Ricotta (Draining)",
   "TraditionalPreservationDairy.Ricotta": "Ricotta (Fresh)",
-  "TraditionalPreservationDairy.SaltedEgg": "Salted Egg"
+  "TraditionalPreservationDairy.SaltedEgg": "Salted Egg",
+  "TraditionalPreservationDairy.TvorogDraining": "Tvorog (Draining)",
+  "TraditionalPreservationDairy.PaneerDraining": "Paneer (Draining)",
+  "TraditionalPreservationDairy.Tvorog": "Tvorog (Fresh)",
+  "TraditionalPreservationDairy.TvorogDry": "Tvorog (Dry, Fresh)",
+  "TraditionalPreservationDairy.Paneer": "Paneer (Fresh)"
 }

@@ -170,7 +170,7 @@ end
 
 -- Takes uses of carried vinegar a use at a time through the item's own Use(): an emptied Vinegar becomes vanilla's
 -- empty bottle (its ReplaceOnDeplete), as anything else that uses it up.
-local function takeVinegar(character, uses)
+function M.takeVinegar(character, uses)
     for _, item in ipairs(vinegarItems(character)) do
         while uses > 0 and item:getCurrentUses() > 0 do
             item:Use()
@@ -186,7 +186,7 @@ function M.vinegarInto(vat, character, now)
     if refusal then return 0, refusal end
     local uses = math.min(M.vinegarUsesFor(vat), math.floor(M.vinegarCarried(character) + EPSILON))
     if uses <= 0 then return 0, "NoVinegar" end
-    takeVinegar(character, uses)
+    M.takeVinegar(character, uses)
     vat[M.ACID_USES_KEY] = (vat[M.ACID_USES_KEY] or 0) + uses
     M.addAcid(vat, math.min(uses * M.VINEGAR_WHEY_ML, undosedMl(vat)), uses * M.VINEGAR_USE_ML, now)
     return uses

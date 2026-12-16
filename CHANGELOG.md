@@ -1,5 +1,25 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.62
+- **Acid curd: tvorog and paneer**, cheese with no rennet (ROADMAP "Acid curd, decided", user 2026-12-16; mock
+  `art/acid_curd_mock.png`, Tvorog B, Paneer A). New module `TraditionalPreservationDairyAcidCurd.lua`, UI
+  `TraditionalPreservationDairyAcidCurdUI.lua`, action `TPAcidCurd`.
+  - **Tvorog**: soured milk (whole or skim, cow's or sheep's, blends) held warm in the cauldron or the copper vat
+    separates into curd and Soured Whey: 1 h at 40 C or more (the cauldron banked, 50 C), about 3 h at the vat's 35 C,
+    none under 30 C. Steamed (85 C) while forming or after: **Tvorog (Dry)**, the same food, a little unhappiness.
+  - **Paneer**: steaming fresh or scalded milk in the cauldron plus **Add Vinegar** (a use for 3 L; a short dose
+    curdles its share) curdles at once. Not in the copper vat.
+  - **A pot**: carried hot (85 C), soured milk gives **Strain the Curd** (dry tvorog), fresh milk **Curdle with
+    Vinegar** (paneer), straight into a carried cloth; the sour whey stays in the pot.
+  - Yields per 10 L: tvorog 1.8 kg whole, 1.6 skim; paneer 2.0 whole, 1.2 skim. The curd's food is the milk's less its
+    whey's (Soured Whey a litre), so curd and whey never hold more than the milk.
+  - Once formed the kettle holds the curd as a cut rennet curd: **Take the Curd**, the cloth, the Draining Board and
+    Unwrap are the fresh cheese's. **Tvorog (Draining)** drains 8 h, **Paneer (Draining)** 1 h; pieces of 0.25 kg keep
+    by place as Firm Curd (about 2 days at 20 C, 3.5 at 5 C). Vanilla cheese in dishes.
+  - The hard cheese leaves an acid curd alone (no cooking for the press); emptying a kettle clears it.
+  - Console: `TPD.kit("acidcurd")`, `TPD.give("acidCurd", n, "dry" | "paneer")`; `TPD.drain()` drains every bundle kind.
+- `M.takeVinegar` shared (ricotta's and the paneer's).
+
 ## 0.0.61
 - **Salted eggs keep only what their cure earned** (audit, user 2026-12-15): a batch notes the share of its fresh days
   its oldest egg had used going in, and an egg taken out before Ready is that share of the 40 days old, less by its

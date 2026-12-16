@@ -16,13 +16,14 @@
 8. Rennet
 9. The Copper Vat and Fresh Cheese
 10. Whey and Ricotta
-11. Brined Cheese
-12. Hard Cheese
-13. Eggs in Limewater and Brine
-14. How Long It Keeps
-15. Places and Seasons
-16. Tips and Troubleshooting
-17. Sandbox Settings
+11. Tvorog and Paneer
+12. Brined Cheese
+13. Hard Cheese
+14. Eggs in Limewater and Brine
+15. How Long It Keeps
+16. Places and Seasons
+17. Tips and Troubleshooting
+18. Sandbox Settings
 
 ---
 
@@ -253,7 +254,30 @@ What is left is **Scotta**: a thin drink, about 190 kcal a litre, that never age
 
 ---
 
-## 11. Brined Cheese
+## 11. Tvorog and Paneer
+
+Cheese with no rennet. The curd forms in the Stone Hearth's cauldron, and the copper vat can make tvorog too.
+
+**Tvorog**, from soured milk
+1. Pour soured milk (whole or skim) into the cauldron and **Bank the Fire**. At 40 C or more it separates in about **1 hour**. In the copper vat, banked at 35 C, it takes about 3 hours. Below 30 C nothing happens.
+2. **Take the Curd** into a carried cloth: **Tvorog (Draining)**. It drains **8 hours**.
+3. **Unwrap the Tvorog**: pieces of 0.25 kg. What stays in the cauldron is Soured Whey.
+
+Keep it under steaming. Steamed at 85 C, it comes out **Tvorog (Dry)**, drier and less pleasant to eat.
+
+**Paneer**, from hot milk and vinegar
+1. Stoke the cauldron until fresh or scalded milk steams.
+2. **Add Vinegar**: a use for every 3 L of milk. It curdles at once. With less vinegar, less of it curdles.
+3. **Take the Curd**: **Paneer (Draining)**, 1 hour. Then **Unwrap the Paneer**.
+
+**In a pot.** A pot of milk taken hot off a stove: right-click it. Soured milk gives **Strain the Curd** (dry tvorog), fresh milk **Curdle with Vinegar** (paneer). The curd goes straight into a carried cloth, and the whey stays in the pot.
+
+| From 10 L of milk | Whole | Skim |
+|---|---|---|
+| Tvorog | 1.8 kg | 1.6 kg |
+| Paneer | 2.0 kg | 1.2 kg |
+
+## 12. Brined Cheese
 
 The white cheese of the Balkans: feta, sirene, telemea, brynza. It starts from a firmer, sourer curd and ripens under brine in Core's **Brine Barrel**.
 
@@ -286,7 +310,7 @@ The white cheese of the Balkans: feta, sirene, telemea, brynza. It starts from a
 
 ---
 
-## 12. Hard Cheese
+## 13. Hard Cheese
 
 A wheel pressed from cooked curd and ripened for months, then cut into pieces: a farmhouse cheese of the Cheddar and tomme kind. It starts in the copper vat, as the fresh cheese does.
 
@@ -318,7 +342,7 @@ A wheel pressed from cooked curd and ripened for months, then cut into pieces: a
 
 ---
 
-## 13. Eggs in Limewater and Brine
+## 14. Eggs in Limewater and Brine
 
 Farms put eggs down in spring under limewater and ate them through the winter, when hens lay little. They keep in Core's **Brine Barrel**. Make the limewater first: Stir In Slaked Lime turns clean water into Milk of Lime, and left still for a day it settles clear.
 
@@ -359,7 +383,7 @@ A ready egg stays ready for about two more weeks at 20 C. After that it turns **
 
 ---
 
-## 14. How Long It Keeps
+## 15. How Long It Keeps
 
 Days fresh / days to rotten. Everything keeps by the place it stands in; colder is longer.
 
@@ -376,6 +400,7 @@ Days fresh / days to rotten. Everything keeps by the place it stands in; colder 
 | Fresh Cheese | About 4 days | 6 / 9 | About 7 days | |
 | Ricotta (Fresh) | About 3 days | 5 / 7 | About 6 days | |
 | Firm Curd | About 2 days | 3 / 5 | | |
+| Tvorog, Paneer | About 2 days | 3 / 5 | About 3.5 days | |
 | Brined Cheese, out of its brine | About 2 weeks | 21 / 30 | About 5 weeks | |
 | Brined Cheese, under its brine | About 2 months | About 6 months | About a year at 8 C | |
 | Eggs in limewater | About 7 weeks | About 3 months | About 6 months | **Cracked**: all lost |
@@ -388,7 +413,7 @@ A powered freezer keeps all of it for good. A basement never freezes, nor does a
 
 ---
 
-## 15. Places and Seasons
+## 16. Places and Seasons
 
 Every pot, pan and barrel works at the temperature of the place it stands in. The places themselves, and what a fire does to each, are in the Core guide.
 
@@ -416,7 +441,7 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 
 ---
 
-## 16. Tips and Troubleshooting
+## 17. Tips and Troubleshooting
 
 - **Keep one yogurt back. Always.** Otherwise it is a day and a half with the crock.
 - **Set it by the fire in winter.** A lit fire within 2 tiles indoors sets a pot in any month.
@@ -445,7 +470,7 @@ Every pot, pan and barrel works at the temperature of the place it stands in. Th
 
 ---
 
-## 17. Sandbox Settings
+## 18. Sandbox Settings
 
 Under **Traditional Preservation (Dairy)**:
 

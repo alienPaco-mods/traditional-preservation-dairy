@@ -23,7 +23,7 @@ function TPD.help()
     say("TPD.age(hours)       move every loaded Culturing Pot and crock on by this many hours (default 1; a crock's at the best temperature), and age the fluid in every loaded churn and Setting Pan those hours where each stands")
     say("TPD.fast(hours)      setting takes this many hours at the best temperature. TPD.fast() goes back to the sandbox")
     say("TPD.milk(litres, c, fluid) a cooking pot of milk (default 5 L of CowMilk), at c degrees if given; fluid SheepMilk or AnimalMilk for the others, SkimCowMilk, SkimSheepMilk, Cream or Buttermilk, or a kefir (CowKefir, SheepKefir: both read Kefir (Fresh); SkimCowKefir, SkimSheepKefir)")
-    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full), whey (a bucket of 5 L; option \"souring\" or \"soured\", none is sweet), firmCurd, brinedCheese (option \"salty\"), pressing (a Cheese (Pressing) of 2.2 kg; option \"tough\" or \"pressed\"), wheel (option \"unsalted\", \"green\", \"young\", \"mature\", \"tough\" or \"cut\"), hardCheese (option \"mature\"). TPD.give() lists them")
+    say("TPD.give(name, n, option) spawn n of: jar (a full Jar of Yogurt; option \"clay\" or \"glazed\"), starter, cup (an Empty Yogurt Container), butter, salted, clarified, packet (of kefir grains), dried, grains (live kefir grains), cloth (10 grains drying on a Ripped Sheet), pan (a Setting Pan to place), unfired (a Setting Pan to fire), vat (a Copper Vat), calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: the animal's age at slaughter in days, which sets the strength; none is full), liquidRennet (a jar of 100 ml; option: its strength, 0 to 1, none is full), whey (a bucket of 5 L; option \"souring\" or \"soured\", none is sweet), firmCurd, brinedCheese (option \"salty\"), pressing (a Cheese (Pressing) of 2.2 kg; option \"tough\" or \"pressed\"), wheel (option \"unsalted\", \"green\", \"young\", \"mature\", \"tough\" or \"cut\"), hardCheese (option \"mature\"), acidCurd (a Tvorog piece; option \"dry\" or \"paneer\"). TPD.give() lists them")
     say("TPD.cream()          the cream rising in each container of raw milk you carry, and every loaded Setting Pan: rising hours, hours to go and speed where it stands, cream litres")
     say("TPD.rise(hours)      their cream rises this many clock hours more at the speed where each stands (a pan 1 an hour, a deep vessel 1 at 10 C to 0.5 at 20 C), and the milk ages those hours there (it may sour); no number: straight to risen, the milk's age left alone")
     say("TPD.kit(kind)        the things a test of kind needs; TPD.kit() for yogurt, TPD.kit(\"?\") lists the kinds")
@@ -217,10 +217,35 @@ for name, fullType in pairs({ calfStomach = M.STOMACHS.cowcalf, lambStomach = M.
 end
 
 function TPD.give(name, count, option)
-    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1), whey (option \"sweet\", \"souring\" or \"soured\"), firmCurd, brinedCheese (option \"salty\"), pressing (option \"tough\" or \"pressed\"), wheel (option \"unsalted\", \"green\", \"young\", \"mature\", \"tough\" or \"cut\"), hardCheese (option \"mature\")") end
+    if not GIVES[name] then return say("Things: jar (option \"clay\" or \"glazed\"), starter, cup, butter, salted, clarified, packet, dried, grains, cloth, pan, unfired, vat, calfStomach, lambStomach, saltedCalfStomach, saltedLambStomach, driedCalfStomach, driedLambStomach (option: age at slaughter, days), liquidRennet (option: strength 0 to 1), whey (option \"sweet\", \"souring\" or \"soured\"), firmCurd, brinedCheese (option \"salty\"), pressing (option \"tough\" or \"pressed\"), wheel (option \"unsalted\", \"green\", \"young\", \"mature\", \"tough\" or \"cut\"), hardCheese (option \"mature\"), acidCurd (option \"dry\" or \"paneer\", none tvorog)") end
     local inventory = getPlayer():getInventory()
     for _ = 1, count or 1 do GIVES[name](inventory, option) end
     say(string.format("Gave %d %s%s.", count or 1, name, option and (" (" .. option .. ")") or ""))
+end
+
+-- A pot of litres of fluid at celsius (a milk, soured too), for the acid curd's pot rows.
+local function hotPot(inventory, fluid, litres, celsius)
+    local pot = inventory:AddItem("Base.Pot")
+    local container = pot:getFluidContainer()
+    container:Empty()
+    container:addFluid(fluid, litres)
+    pot:setItemHeat(M.itemHeat(celsius))
+end
+
+-- A bucket of litres of fluid.
+local function bucketOf(inventory, fluid, litres)
+    local container = inventory:AddItem("Base.BucketEmpty"):getFluidContainer()
+    container:Empty()
+    container:addFluid(fluid, litres)
+end
+
+-- The acid curd's pieces from whole cow's milk: option "tvorog" (none), "dry" or "paneer".
+local ACID_PIECES = { tvorog = { M.TVOROG, "tvorog" }, dry = { M.TVOROG_DRY, "tvorogDry" }, paneer = { M.PANEER, "paneer" } }
+GIVES.acidCurd = function(inventory, option)
+    local Portions = require "TraditionalPreservationCore/Portions"
+    local piece = ACID_PIECES[option] or ACID_PIECES.tvorog
+    local _, food = M.acidCurdOf({ CowMilk = 10000 }, piece[2])
+    Portions.set(inventory:AddItem(piece[1]), M.pieceFood(food, M.CHEESE_KINDS[piece[2]].pieceHunger), 1, 1)
 end
 
 -- Firm Curd and Brined Cheese as they come out of the cloth and the barrel: cow's whole-milk pieces.
@@ -419,6 +444,20 @@ local KITS = {
             for _ = 1, 2 do inventory:AddItem("Base.Vinegar2") end
             inventory:AddItem("Base.RippedSheets")
             inventory:AddItem("Base.CheeseCloth")
+        end,
+    },
+    acidcurd = {
+        about = string.format("the acid curd: a bucket of 10 L of Soured Cow's Milk and one of 10 L of Soured Skim (pour into the cauldron, bank the fire: tvorog in about %d h at %d C, or into the Copper Vat banked, about 3 h; stoked, dry), a bucket of 9 L of cow's milk (stoke the cauldron to steaming, Add Vinegar: paneer), 3 Vinegar (a use for %g L), a pot of 3 L of soured milk and one of 3 L of milk, both at 95 C (Strain the Curd, Curdle with Vinegar), 3 Cheesecloths, a Tvorog, a Tvorog (Dry) and a Paneer piece",
+            M.TVOROG_HOURS, M.TVOROG_FULL_C, M.PANEER_ML_PER_USE / 1000),
+        give = function(inventory)
+            bucketOf(inventory, "SourCowMilk", 10)
+            bucketOf(inventory, "SourSkimCowMilk", 10)
+            bucketOf(inventory, "CowMilk", 9)
+            for _ = 1, 3 do inventory:AddItem("Base.Vinegar2") end
+            hotPot(inventory, "SourCowMilk", 3, 95)
+            hotPot(inventory, "CowMilk", 3, 95)
+            for _ = 1, 3 do inventory:AddItem("Base.CheeseCloth") end
+            for _, option in ipairs({ "tvorog", "dry", "paneer" }) do GIVES.acidCurd(inventory, option) end
         end,
     },
     brined = {
@@ -796,7 +835,7 @@ end
 function TPD.drain()
     local at = getGameTime():getWorldAgeHours()
     local carried = 0
-    for _, fullType in ipairs({ M.DRAINING_CHEESE, M.DRAINING_RICOTTA }) do
+    for fullType in pairs(M.DRAINING_BUNDLES) do
         local items = getPlayer():getInventory():getAllTypeRecurse(fullType)
         for index = 0, items:size() - 1 do
             local record = items:get(index):getModData()[M.DRAIN_KEY]

@@ -33,5 +33,10 @@
   "Tooltip_craft_CheesePressDesc": "A low bench with two wooden hoops and a bucket under its spout. Cooked curd in its cloth goes in a hoop under a board and a stone block and presses into a wheel in 12 hours; the whey it gives up runs into the bucket.",
   "Tooltip_TraditionalPreservationDairy_RicottaDraining": "Ricotta tied up in its cloth, dripping. Unwrap it once drained.",
   "Tooltip_TraditionalPreservationDairy_Ricotta": "Fresh whey ricotta, soft and light. Keeps a few days, longer in the cold.",
-  "Tooltip_TraditionalPreservationDairy_SaltedEgg": "An egg cured a month in strong brine: firm yolk, salty white. Cook it before eating. Keeps about 40 days."
+  "Tooltip_TraditionalPreservationDairy_SaltedEgg": "An egg cured a month in strong brine: firm yolk, salty white. Cook it before eating. Keeps about 40 days.",
+  "Tooltip_TraditionalPreservationDairy_TvorogDraining": "Tvorog tied up in its cloth, dripping sour whey. Unwrap it once drained.",
+  "Tooltip_TraditionalPreservationDairy_PaneerDraining": "Paneer tied up in its cloth, dripping. Unwrap it once drained.",
+  "Tooltip_TraditionalPreservationDairy_Tvorog": "Soured milk's curd, soft and tangy. Keeps a couple of days, longer in the cold.",
+  "Tooltip_TraditionalPreservationDairy_TvorogDry": "Soured milk's curd, steamed dry and crumbly. Keeps a couple of days, longer in the cold.",
+  "Tooltip_TraditionalPreservationDairy_Paneer": "Hot milk curdled with vinegar, firm and mild. Keeps a couple of days, longer in the cold."
 }

@@ -521,6 +521,25 @@ Eggs cured about a month in strong brine: the yolk firms, the white turns salty 
 
 The barrel's record (`tpBrineBarrel`, Core's) holds `batches` (`id`, `fullType`, `count`, `cure` in cures of 28 days at 20 C, `day`, `month`, `date`, `used` (the share of its fresh days its oldest egg had used), `back` and `out` for eggs put back), `nextBatch`, `cureMarks`, `frost`, and Core's `brine` and `brineSalt` (its strength). A Salted Egg carries `tpdSalted` (`cure`, `from`). Process `saltedCure` on this mod's ledger; frost point `frostAt-15`. The window lists the batches under its buttons (Core's piece list); the open barrel shows the eggs under brine (tiles 220-221). Icon `Item_SaltedEgg` (`tools/egg_art.py`, mock C). Modules `TraditionalPreservationDairySaltedEggs.lua` and `client/TraditionalPreservationDairySaltedEggsUI.lua`.
 
+### 24. Acid curd: tvorog and paneer
+
+Cheese with no rennet and no copper vat needed (`TraditionalPreservationDairyAcidCurd.lua`).
+
+**Tvorog** (cultured). Soured milk, whole or skim, cow's or sheep's or a blend, held warm separates into curd and **Soured Whey**: an hour at 40 C or more, which the Stone Hearth's cauldron gives over banked embers (50 C); the copper vat's banked 35 C takes about 3 hours; nothing under 30 C. Raw milk left in a warm vat sours and goes on to tvorog by itself. Steamed (85 C) while it forms or after, it comes out **Tvorog (Dry)**: the same food, a little unhappiness. The tank says *Tvorog forming: curd in ...*, *too cool to curdle*, then *Separated: take the curd*.
+
+**Paneer** (direct). Fresh or scalded milk steaming in the cauldron: **Add Vinegar** (menu row and window button) takes a use for each 3 L and curdles it at once; short of vinegar, it curdles that share. Not in the copper vat.
+
+**In a pot.** A carried pot of milk at 85 C or more: **Strain the Curd** for soured milk (dry tvorog), **Curdle with Vinegar** for fresh or scalded milk (paneer), straight into a carried cloth. The sour whey stays in the pot.
+
+| Per 10 L of milk | Whole | Skim |
+|---|---|---|
+| Tvorog | 1.8 kg | 1.6 kg |
+| Paneer | 2.0 kg | 1.2 kg |
+
+The rest is Soured Whey, about 1 L of it dripping from the curd. The curd's food is what the milk had less what its whey keeps, so they never hold more than the milk: about 230 kcal per 100 g of whole cow's tvorog, 66 of skim, 210 of whole paneer.
+
+Once formed the cauldron or vat holds the curd as a cut rennet curd (locked until taken): **Take the Curd** into a cloth gives **Tvorog (Draining)**, 8 hours, or **Paneer (Draining)**, 1 hour, on the Draining Board too; **Unwrap** gives 0.25 kg pieces: **Tvorog (Fresh)**, **Tvorog (Dry, Fresh)**, **Paneer (Fresh)**. They keep by place as Firm Curd, about 2 days at 20 C and 3.5 at 5 C, and count as cheese in dishes. The cooked-curd steps of the hard cheese leave an acid curd alone.
+
 ## Sandbox options
 
 Under Traditional Preservation (Dairy):

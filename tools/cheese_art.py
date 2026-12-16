@@ -251,10 +251,82 @@ def hard_cheese_icon():
     return _icon(paint, RIND_DARK)
 
 
+# The acid curd's (mock WIP/TPCore/art/acid_curd_mock.png, user's go 2026-12-16: Tvorog B, Paneer A): Tvorog, a
+# rounded mound shaped by its bag, the cloth's folds pressed in; Tvorog (Dry), a low heap of drier, yellower crumbs;
+# Paneer, a pressed block with the weave on its top.
+TVOROG = (250, 247, 236)
+TVOROG_SHADE = (226, 220, 200)
+TVOROG_EDGE = (126, 118, 98)
+TVOROG_DRY = (240, 228, 190)
+TVOROG_DRY_SHADE = (212, 196, 152)
+PANEER = (248, 246, 238)
+PANEER_SIDE = (224, 220, 204)
+PANEER_EDGE = (120, 116, 100)
+FOLD = (230, 226, 210)
+
+
+def _crumbs(layer, colours, count, box, size, seed):
+    """Lumps of curd over what the layer holds: small blobs clipped to it."""
+    grain = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(grain)
+    rng = random.Random(seed)
+    x0, y0, x1, y1 = box
+    for _ in range(count):
+        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+        r = rng.uniform(size * 0.7, size * 1.3)
+        draw.ellipse(((x - r) * SS, (y - r * 0.8) * SS, (x + r) * SS, (y + r * 0.8) * SS), fill=rng.choice(colours) + (255,))
+    clipped = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    clipped.paste(grain, (0, 0), layer.split()[3])
+    layer.alpha_composite(clipped)
+
+
+def tvorog_icon():
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    draw.polygon([(x * SS, y * SS) for x, y in [(6, 24), (9, 12), (14, 7), (19, 7), (24, 12), (27, 24)]], fill=TVOROG_SHADE + (255,))
+    draw.polygon([(x * SS, y * SS) for x, y in [(7, 23), (10, 12), (14, 8), (18, 8), (21, 12), (22, 23)]], fill=TVOROG + (255,))
+    ellipse(draw, 16.5, 24, 10.5, 3, TVOROG_SHADE)
+    for x0 in (11, 15, 19):
+        draw.line((x0 * SS, 10 * SS, (x0 - 1) * SS, 22 * SS), fill=FOLD + (255,), width=SS // 2)
+    _crumbs(layer, [TVOROG_SHADE, (255, 253, 246)], 25, (7, 8, 26, 24), 0.9, 3)
+    return outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), TVOROG_EDGE)
+
+
+def tvorog_dry_icon(rx=13, height=9):
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    cx, foot = 16, 23
+    ellipse(draw, cx + 0.6, foot, rx + 1, 4.5, TVOROG_DRY_SHADE)
+    draw.chord(((cx - rx) * SS, (foot - height) * SS, (cx + rx) * SS, (foot + height) * SS), 180, 360, fill=TVOROG_DRY_SHADE + (255,))
+    draw.chord(((cx - rx) * SS, (foot - height) * SS, (cx + rx - 2) * SS, (foot + height - 3) * SS), 180, 360, fill=TVOROG_DRY + (255,))
+    ellipse(draw, cx - 0.5, foot - 0.3, rx - 0.3, 3.6, TVOROG_DRY)
+    _crumbs(layer, [TVOROG_DRY_SHADE, (250, 240, 210)], 45, (cx - rx, foot - height, cx + rx, foot + 4), 1.3, 17)
+    return outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), (130, 116, 82))
+
+
+def paneer_icon():
+    layer = Image.new("RGBA", (ICON * SS, ICON * SS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    top = [(5, 13), (17, 8), (28, 13), (16, 18)]
+    for poly, colour in (([(5, 13), (16, 18), (16, 26), (5, 21)], PANEER_SIDE),
+                         ([(16, 18), (28, 13), (28, 21), (16, 26)], (210, 205, 188)), (top, PANEER)):
+        draw.polygon([(x * SS, y * SS) for x, y in poly], fill=colour + (255,))
+    weave = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    weave_draw = ImageDraw.Draw(weave)
+    for step in range(-12, 14, 2):
+        weave_draw.line(((16 + step - 6) * SS, 8 * SS, (16 + step + 6) * SS, 18 * SS), fill=FOLD + (255,), width=SS // 2)
+    mask = Image.new("L", layer.size, 0)
+    ImageDraw.Draw(mask).polygon([(x * SS, y * SS) for x, y in top], fill=255)
+    clipped = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    clipped.paste(weave, (0, 0), mask)
+    layer.alpha_composite(clipped)
+    return outlined(pzart.hard_edges(layer.resize((ICON, ICON), Image.LANCZOS)), PANEER_EDGE)
+
+
 ICONS = {"FreshCheeseDraining": draining_icon, "FreshCheese": cheese_icon, "Ricotta": ricotta_icon,
          "FirmCurd": firm_curd_icon, "BrinedCheese": brined_cheese_icon, "CheesePressing": pressing_icon,
          "GreenCheeseWheel": green_wheel_icon, "CheeseWheel": cheese_wheel_icon, "CheeseWheelCut": cut_wheel_icon,
-         "HardCheese": hard_cheese_icon}
+         "HardCheese": hard_cheese_icon, "Tvorog": tvorog_icon, "TvorogDry": tvorog_dry_icon, "Paneer": paneer_icon}
 
 
 def icon(name):

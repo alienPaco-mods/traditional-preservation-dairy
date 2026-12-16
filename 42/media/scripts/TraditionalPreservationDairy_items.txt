@@ -586,6 +586,101 @@ module TraditionalPreservationDairy
         Tooltip = Tooltip_TraditionalPreservationDairy_Ricotta,
     }
 
+    /* The acid curd (TraditionalPreservationDairyAcidCurd): Take the Curd ladles the tvorog or paneer from the
+       cauldron or the vat, or a pot's curd is strained, into a cloth: these bundles, the fresh cheese's look, weighed
+       in Lua as their curd and cloth; tvorog drains 8 hours, paneer 1. Not food while they drain. */
+    item TvorogDraining
+    {
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = FreshCheeseDraining,
+        StaticModel = RippedSheets,
+        WorldStaticModel = RippedSheets,
+        Tooltip = Tooltip_TraditionalPreservationDairy_TvorogDraining,
+    }
+
+    item PaneerDraining
+    {
+        DisplayCategory = Food,
+        ItemType = base:normal,
+        Weight = 1.0,
+        Icon = FreshCheeseDraining,
+        StaticModel = RippedSheets,
+        WorldStaticModel = RippedSheets,
+        Tooltip = Tooltip_TraditionalPreservationDairy_PaneerDraining,
+    }
+
+    /* A quarter kilo of tvorog, soured milk's curd. Its food is set in Lua: what the milk had less its whey's (about
+       230 kcal per 100 g from whole cow's milk, 66 from skim). Keeps by place (TraditionalPreservationDairyCurd): these
+       days a 15 C cellar's, about 2 at 20 C. */
+    item Tvorog
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.25,
+        Icon = Tvorog,
+        EvolvedRecipe = Soup:10;Stew:10;Sandwich:5;Salad:5;Pasta:10;Bread:5;Toast:5;Omelette:5,
+        FoodType = Cheese,
+        DaysFresh = 3,
+        DaysTotallyRotten = 5,
+        HungerChange = -20.0,
+        Calories = 575.0,
+        Carbohydrates = 9.25,
+        Lipids = 27.0,
+        Proteins = 36.75,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tags = base:cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_Tvorog,
+    }
+
+    /* Tvorog steamed as it formed, or strained from a pot: dry and crumbly, the same food, a little unhappiness. */
+    item TvorogDry
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.25,
+        Icon = TvorogDry,
+        EvolvedRecipe = Soup:10;Stew:10;Sandwich:5;Salad:5;Pasta:10;Bread:5;Toast:5;Omelette:5,
+        FoodType = Cheese,
+        DaysFresh = 3,
+        DaysTotallyRotten = 5,
+        HungerChange = -20.0,
+        UnhappyChange = 5,
+        Calories = 575.0,
+        Carbohydrates = 9.25,
+        Lipids = 27.0,
+        Proteins = 36.75,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_TvorogDry,
+        Tags = base:cheese,
+    }
+
+    /* A quarter kilo of paneer, hot milk curdled with vinegar and pressed in its cloth. Food set in Lua as tvorog's
+       (about 210 kcal per 100 g from whole cow's milk). Keeps as tvorog. */
+    item Paneer
+    {
+        DisplayCategory = Food,
+        ItemType = base:food,
+        Weight = 0.25,
+        Icon = Paneer,
+        EvolvedRecipe = Soup:10;Stew:10;Sandwich:5;Burger:5;Salad:5;Pasta:10;Taco:5;Burrito:5;Bread:5;Toast:5;Omelette:5,
+        FoodType = Cheese,
+        DaysFresh = 3,
+        DaysTotallyRotten = 5,
+        HungerChange = -20.0,
+        Calories = 524.0,
+        Carbohydrates = 9.5,
+        Lipids = 24.5,
+        Proteins = 33.25,
+        StaticModel = Cheese,
+        WorldStaticModel = Cheese,
+        Tags = base:cheese,
+        Tooltip = Tooltip_TraditionalPreservationDairy_Paneer,
+    }
+
     /* The pressed hard cheese (session 91, TraditionalPreservationDairyHardCheese): the cooked curd ladled into a cloth,
        for a hoop of the Cheese Press. Weighed in Lua as its curd and cloth. Not food: it is pressed first. */
     item CheesePressing

@@ -16,6 +16,7 @@ require "TimedActions/TPAddCulture"
 require "TimedActions/TPVatCurd"
 require "TimedActions/TPVatRicotta"
 require "TimedActions/TPUnwrapCheese"
+require "TraditionalPreservationDairyAcidCurdUI"   -- the acid curd in the vat: M.takeAcidCurdAction, M.acidCurdTank, M.acidCurdNotes
 local Action = require "TraditionalPreservationCore/Action"
 local ItemTooltip = require "TraditionalPreservationCore/ItemTooltip"
 local CauldronUI = require "TraditionalPreservationCore/CauldronUI"
@@ -36,6 +37,9 @@ local RICOTTA_ICON = "media/textures/Item_Ricotta.png"
 local VINEGAR_ICON = "Item_Vinegar"
 local CULTURE_ICON = "Item_Yoghurt"
 local FIRM_CURD_ICON = "media/textures/Item_FirmCurd.png"
+-- Unwrap's icon, by the piece it gives (the fresh cheese's otherwise).
+local UNWRAP_ICONS = { [M.RICOTTA] = RICOTTA_ICON, [M.TVOROG] = "media/textures/Item_Tvorog.png",
+    [M.TVOROG_DRY] = "media/textures/Item_TvorogDry.png", [M.PANEER] = "media/textures/Item_Paneer.png" }
 local PRESSING_ICON = "media/textures/Item_CheesePressing.png"
 local CURD_COLOUR = { 0.93, 0.9, 0.75 }
 local RICOTTA_COLOUR = { 0.98, 0.98, 0.95 }
@@ -281,7 +285,7 @@ end
 local function rennetTank(fireView, tank)
     local vat = fireView.part
     if not vat or (vat.ml or 0) <= 0 then return end
-    if ricottaTank(vat, tank) then return end
+    if M.acidCurdTank(vat, tank, CopperVat.KETTLE.ml) or ricottaTank(vat, tank) then return end
     local stage = M.rennetStage(vat)
     if stage == "Cut" then
         local kg = vat[M.CURD_KG_KEY]
@@ -348,6 +352,7 @@ local function curdAction(playerObj, vat)
         return { mode = "cut", title = getText(MENU .. "CutCurd"), icon = KNIFE_ICON, enabled = knife,
             tooltip = getText(KEY .. (knife and "VatCutHelp" or "VatCutNoKnife")) }
     end
+    if stage == "Cut" and M.acidCurdIn(vat) then return M.takeAcidCurdAction(playerObj, vat) end
     if stage == "Cut" then
         local action = { mode = "take", title = getText(MENU .. "TakeCurd"), icon = DRAINING_ICON }
         if M.curdState(vat, now()) == "Settling" then
@@ -513,6 +518,7 @@ end
 local function rennetNotes(fireView, notes)
     local vat = fireView.part
     if not vat or (vat.ml or 0) <= 0 then return end
+    if M.acidCurdNotes(vat, notes, false) then return end
     if M.ricottaIn(vat) then return table.insert(notes, say(KEY .. "VatHelpRicotta", UI.degrees(M.SKIM_C))) end
     if wantsAcid(vat) then return table.insert(notes, say(KEY .. "VatHelpWhey", UI.degrees(M.RICOTTA_C))) end
     local stage = M.rennetStage(vat)
@@ -676,7 +682,7 @@ end)
 
 Events.OnFillInventoryObjectContextMenu.Add(function(playerNum, context, items)
     local bundle = UI.firstSelected(items, function(item)
-        return item:getFullType() == M.DRAINING_CHEESE or item:getFullType() == M.DRAINING_RICOTTA
+        return M.DRAINING_BUNDLES[item:getFullType()] == true
     end)
     if not bundle then return end
     local playerObj = getSpecificPlayer(playerNum)
@@ -685,7 +691,7 @@ Events.OnFillInventoryObjectContextMenu.Add(function(playerNum, context, items)
         ISInventoryPaneContextMenu.transferIfNeeded(player, item)
         ISTimedActionQueue.add(TPUnwrapCheese:new(player, item))
     end, bundle)
-    option.iconTexture = getTexture(kind == M.CHEESE_KINDS.ricotta and RICOTTA_ICON or CHEESE_ICON)
+    option.iconTexture = getTexture(UNWRAP_ICONS[kind.piece] or CHEESE_ICON)
     local record = M.lookBundle(bundle, now())
     local refusal = M.unwrapRefusal(bundle, now())
     if not refusal and M.firms(record) then

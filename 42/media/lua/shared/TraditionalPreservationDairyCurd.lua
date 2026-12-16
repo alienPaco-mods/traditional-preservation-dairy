@@ -82,7 +82,18 @@ M.CHEESE_KINDS = {
         unwrap = "ContextMenu_TraditionalPreservationDairy_UnwrapCheese" },
     ricotta = { bundle = M.DRAINING_RICOTTA, piece = M.RICOTTA, drainHours = 8, pieceHunger = -0.15,
         unwrap = "ContextMenu_TraditionalPreservationDairy_UnwrapRicotta" },
+    -- The acid curd (TraditionalPreservationDairyAcidCurd): tvorog drained 8 hours, paneer 1; the dry tvorog a
+    -- little unhappy.
+    tvorog = { bundle = "TraditionalPreservationDairy.TvorogDraining", piece = "TraditionalPreservationDairy.Tvorog",
+        drainHours = 8, pieceHunger = -0.2, unwrap = "ContextMenu_TraditionalPreservationDairy_UnwrapTvorog" },
+    tvorogDry = { bundle = "TraditionalPreservationDairy.TvorogDraining", piece = "TraditionalPreservationDairy.TvorogDry",
+        drainHours = 8, pieceHunger = -0.2, unwrap = "ContextMenu_TraditionalPreservationDairy_UnwrapTvorog" },
+    paneer = { bundle = "TraditionalPreservationDairy.PaneerDraining", piece = "TraditionalPreservationDairy.Paneer",
+        drainHours = 1, pieceHunger = -0.2, unwrap = "ContextMenu_TraditionalPreservationDairy_UnwrapPaneer" },
 }
+-- Every draining bundle's full type.
+M.DRAINING_BUNDLES = {}
+for _, kind in pairs(M.CHEESE_KINDS) do M.DRAINING_BUNDLES[kind.bundle] = true end
 -- A cloth back from the curd: whey-soaked, the game's dirty or wet one where it has one.
 M.CLOTH_AFTER = { ["Base.RippedSheets"] = "Base.RippedSheetsDirty", ["Base.DishCloth"] = "Base.DishClothWet" }
 -- Save keys: the hour it was cut, the curd's kg in the vat and its food per kg; a draining cheese's record.
@@ -186,7 +197,7 @@ function M.reconcileRennet(vat)
         clearRennet(vat)
         vat[M.CURD_KEY], vat[M.RUINED_KEY] = nil, nil
         vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
-        vat[M.CURD_CULTURE_KEY] = nil
+        vat[M.CURD_CULTURE_KEY], vat[M.ACID_CURD_KEY], vat[M.TVOROG_KEY], vat[M.TVOROG_DRY_KEY] = nil, nil, nil, nil
         M.clearHardCurd(vat)
         return
     end
@@ -228,7 +239,7 @@ function M.advanceVat(vat, now, roomC, fire, kettle)
     local from = vat.lastHour or now
     local working = (vat[M.RENNET_KEY] or 0) > 0 or (vat[M.CURD_KG_KEY] or 0) > 0
     if not working or now <= from or (vat.ml or 0) <= 0 then
-        CauldronFluid.advance(vat, now, roomC, fire, kettle)
+        CauldronFluid.advanceWatched(vat, now, roomC, fire, kettle)
         M.reconcileCulture(vat)
         M.formRicotta(vat, now, kettle)
         return
@@ -237,7 +248,7 @@ function M.advanceVat(vat, now, roomC, fire, kettle)
     local span = (now - from) / steps
     for index = 1, steps do
         local beforeC = vat.tempC or roomC
-        CauldronFluid.advance(vat, from + span * index, roomC, fire, kettle)
+        CauldronFluid.advanceWatched(vat, from + span * index, roomC, fire, kettle)
         local afterC = vat.tempC or beforeC
         M.stepSet(vat, span, (beforeC + afterC) / 2, math.max(beforeC, afterC))
         M.stepCook(vat, span, (beforeC + afterC) / 2, math.max(beforeC, afterC))
@@ -309,9 +320,9 @@ function M.takeCurd(vat, now)
     local state = M.curdState(vat, now)
     if state ~= "Settled" then return nil, state and "Settling" or "NoCurd" end
     local curd = { kg = vat[M.CURD_KG_KEY], food = vat[M.CURD_FOOD_KEY], cutAt = vat[M.CUT_KEY], dripMl = vat[M.CURD_DRIP_KEY] or 0,
-        culture = vat[M.CURD_CULTURE_KEY] }
+        culture = vat[M.CURD_CULTURE_KEY], kind = vat[M.ACID_CURD_KEY] }
     vat[M.CURD_KG_KEY], vat[M.CURD_FOOD_KEY], vat[M.CUT_KEY], vat[M.CURD_DRIP_KEY] = nil, nil, nil, nil
-    vat[M.CURD_CULTURE_KEY] = nil
+    vat[M.CURD_CULTURE_KEY], vat[M.ACID_CURD_KEY] = nil, nil
     M.clearHardCurd(vat)
     return curd
 end
@@ -324,8 +335,7 @@ end
 
 -- True for a draining bundle of any kind with its record.
 function M.isDrainingBundle(item)
-    local fullType = item:getFullType()
-    return (fullType == M.DRAINING_CHEESE or fullType == M.DRAINING_RICOTTA) and item:getModData()[M.DRAIN_KEY] ~= nil
+    return M.DRAINING_BUNDLES[item:getFullType()] == true and item:getModData()[M.DRAIN_KEY] ~= nil
 end
 
 function M.drainRecord(curd, cloth, now)
@@ -514,6 +524,8 @@ M.CHEESE_AGE_CURVE = { { -2, 0 }, { 4, 0.85 }, { 15, 1.2 }, { 20, 1.5 }, { 25, 2
 -- Ricotta a little less: 5 / 7 is about 3.3 days at 20 C and 5.7 at 5 C (agreed session 88: 3 and 6). Firm Curd,
 -- unsalted, is for the barrel: 3 / 5 is 2 days at 20 C (our estimate; user, session 89).
 M.CHEESE_DAYS = { [M.FRESH_CHEESE] = { 6, 9 }, [M.RICOTTA] = { 5, 7 }, [M.FIRM_CURD] = { 3, 5 } }
+-- The acid curds as Firm Curd: about 2 days at 20 C, 3.5 at 5 C (fresh tvorog's 36-72 h cold, paneer's day warm).
+for _, kind in ipairs({ "tvorog", "tvorogDry", "paneer" }) do M.CHEESE_DAYS[M.CHEESE_KINDS[kind].piece] = { 3, 5 } end
 M.CHEESE_KEEPER = PlaceKeeping.new({
     process = "freshCheese", curve = M.CHEESE_AGE_CURVE, ledgerKey = "TraditionalPreservationDairyCheese",
     modDataKey = "tpdCheeseKeep", days = M.CHEESE_DAYS,
