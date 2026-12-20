@@ -269,6 +269,8 @@ Weather.onReading(function(now, climate)
     M.YOGHURT_KEEPER.recordWeather(now, climate:getTemperature())
     M.CHEESE_KEEPER.recordWeather(now, climate:getTemperature())
     M.BRINED_KEEPER.recordWeather(now, climate:getTemperature())
+    -- The hard cheese's pressing, wheels and pieces keep and ripen on their own ledger (TraditionalPreservationDairyHardCheese).
+    M.HARD_KEEPER.recordWeather(now, climate:getTemperature())
     -- Kefir a player carries catches up on its frost (TP Core records the frost ledger itself).
     Station.eachPlayer(function(player) M.keepKefirFrostIn(player:getInventory(), now) end)
     -- Milk a player carries keeps its cream rising up to date (TraditionalPreservationDairyCream).

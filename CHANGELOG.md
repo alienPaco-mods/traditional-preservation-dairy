@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.63
+- **The hard cheese ripens again** (user, 2026-12-20; seen in the long save's snapshot): the World's ten-minute weather
+  reading never recorded the hard cheese keeper's ledger (`M.HARD_KEEPER`), so the pressing's unsalted clock and the
+  wheels' and pieces' ripening and keeping stood still. It is recorded with the other keepers now; the first reading
+  catches up the stretch it missed. New `tests/test_world_weather.lua`: every `M.*_KEEPER` is recorded by the reading.
+
 ## 0.0.62
 - **Acid curd: tvorog and paneer**, cheese with no rennet (ROADMAP "Acid curd, decided", user 2026-12-16; mock
   `art/acid_curd_mock.png`, Tvorog B, Paneer A). New module `TraditionalPreservationDairyAcidCurd.lua`, UI
