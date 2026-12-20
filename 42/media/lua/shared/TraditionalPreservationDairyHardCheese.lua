@@ -322,8 +322,10 @@ local function outOfPress(record, now)
     return record
 end
 
--- One record out (record: a piece list row's), or every one (record nil); done: only the pressed ones, given as
--- unsalted Green Cheese Wheels with their cloths back, else the bundles as they are. Returns how many came out.
+-- One record out (record: a piece list row's), or every one (record nil); done: only the pressed ones. A pressed one
+-- comes out as an unsalted Green Cheese Wheel with its cloth back, Take All or Take Done alike (user, 2026-12-20: Take
+-- All gave a pressed bundle back as a bundle, which only the press could make a wheel); one still pressing comes out
+-- as the bundle it is. Returns how many came out.
 function M.takeFromPress(station, inventory, now, done, record)
     local press, kept, taken = M.updatePress(station, now), {}, {}
     for _, inPress in ipairs(press.wheels) do
@@ -332,8 +334,9 @@ function M.takeFromPress(station, inventory, now, done, record)
     end
     press.wheels = kept
     for _, out in ipairs(taken) do
+        local pressed = M.isPressed(out, now)
         outOfPress(out, now)
-        if done then
+        if pressed then
             M.wheelOf(out, inventory, now)
             inventory:AddItem(M.CLOTH_AFTER[out.cloth] or out.cloth)
         else

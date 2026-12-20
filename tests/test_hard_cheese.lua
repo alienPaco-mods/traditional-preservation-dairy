@@ -178,6 +178,13 @@ local back
 for _, it in ipairs(inventory.items) do if it.fullType == M.PRESSING then back = it end end
 M.bundleIntoPress(station, back, 120)
 check("put back, it presses on: 4 h to go", near(M.pressHoursLeft(press.wheels[1], 120), 4))
+check("Take All once it is pressed: a wheel and its cloth back, not a bundle (user, 2026-12-20)",
+    M.takeFromPress(station, inventory, 125) == 1 and count(M.CHEESE_WHEEL) == 2 and count(M.PRESSING) == 0
+    and count("Base.RippedSheetsDirty") == 1 and #press.wheels == 0)
+-- That second wheel leaves the inventory, so the wheel checks below work on the first one alone.
+for i = #inventory.items, 1, -1 do
+    if inventory.items[i].fullType == M.CHEESE_WHEEL then table.remove(inventory.items, i) break end
+end
 
 -- The wheel
 local wheelItem

@@ -1,5 +1,11 @@
 # Changelog: Traditional Preservation (Dairy)
 
+## 0.0.64
+- **Take All on the Cheese Press gives a pressed bundle as its wheel** (user, 2026-12-20): it gave every bundle back as
+  Cheese (Pressing), pressed or not, and only the press could make a carried pressed bundle a wheel. Now a pressed
+  one comes out as an unsalted Green Cheese Wheel with its cloth back, as with Take Done; one still pressing comes out
+  as the bundle (the piece list's Take Out too). Test in `test_hard_cheese.lua`.
+
 ## 0.0.63
 - **The hard cheese ripens again** (user, 2026-12-20; seen in the long save's snapshot): the World's ten-minute weather
   reading never recorded the hard cheese keeper's ledger (`M.HARD_KEEPER`), so the pressing's unsalted clock and the
